@@ -1,0 +1,310 @@
+/* Lista de imóveis (T10). Só tokens do @imobiliary/ui. */
+.imoveis {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-18);
+  width: 100%;
+  max-width: var(--page-max-width);
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: var(--space-24) var(--space-16) var(--space-54);
+}
+.imoveis-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.imoveis a.ui-button,
+.ui-modal .imoveis-menu a.ui-button {
+  text-decoration: none;
+}
+
+.imoveis-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+.imoveis-topo h1 {
+  margin: 0;
+}
+.imoveis-topo h1:focus-visible {
+  outline: none;
+}
+
+.imoveis-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+.imoveis-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.imoveis-selects {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8);
+  width: 100%;
+}
+.imoveis-erro {
+  margin: 0;
+}
+
+/* Tabela: no celular cada linha é um cartão de três andares; no desktop, uma faixa. */
+.imoveis-tabela {
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-subtle);
+}
+.imoveis[aria-busy='true'] .imoveis-tabela {
+  opacity: 0.6;
+}
+.imoveis-corpo {
+  position: relative;
+}
+.imoveis-linha {
+  display: grid;
+  grid-template-columns: 32px 64px minmax(0, 1fr) auto 44px;
+  grid-template-areas:
+    'sel capa imovel imovel acoes'
+    'sel preco preco status acoes'
+    'sel atualizado atualizado leads acoes';
+  align-items: center;
+  column-gap: var(--space-10);
+  width: 100%;
+  padding: var(--space-8) var(--space-12);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+}
+.imoveis-corpo .imoveis-linha {
+  position: absolute;
+  left: 0;
+  /* A mesma de ALTURA_LISTA. */
+  height: 148px;
+}
+.imoveis-linha[data-marcado] {
+  background: var(--color-action-soft);
+}
+.imoveis-cabeca {
+  grid-template-areas: 'sel capa imovel imovel acoes';
+  min-height: 44px;
+  border-top: 0;
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-medium);
+}
+.imoveis-c-sel {
+  grid-area: sel;
+}
+.imoveis-c-capa {
+  grid-area: capa;
+}
+.imoveis-c-imovel {
+  grid-area: imovel;
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+.imoveis-c-status {
+  grid-area: status;
+  justify-self: end;
+}
+.imoveis-c-preco {
+  grid-area: preco;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: var(--font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.imoveis-c-atualizado {
+  grid-area: atualizado;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+.imoveis-c-leads {
+  grid-area: leads;
+  justify-self: end;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+.imoveis-c-acoes {
+  grid-area: acoes;
+}
+/* No celular os títulos das colunas ficam só para o leitor de tela. */
+.imoveis-cabeca > :not(.imoveis-c-sel) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.imoveis-c-capa img,
+.imoveis-sem-capa {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 48px;
+  border-radius: var(--radius-sm);
+  background: var(--color-fill-subtle);
+  color: var(--color-text-secondary);
+  object-fit: cover;
+}
+.imoveis-nome {
+  min-width: 0;
+  color: var(--color-ink);
+  font-size: var(--text-body-sm);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+}
+/* No celular o título ganha uma segunda linha. */
+.imoveis-nome .ui-truncate {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+a.imoveis-nome:hover {
+  text-decoration: underline;
+}
+.imoveis-sub {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+  color: var(--color-text-secondary);
+}
+.imoveis-sub > * {
+  flex: none;
+}
+.imoveis-sub > .ui-truncate {
+  flex: 1 1 0;
+}
+.imoveis-alerta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-5);
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+.imoveis-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 var(--space-10);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-pill);
+  color: var(--color-ink);
+  font-size: var(--text-caption-sm);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+.imoveis-status[data-status='publicado'] {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+.imoveis-status[data-status='rascunho'],
+.imoveis-status[data-status='pausado'] {
+  border-style: dashed;
+  color: var(--color-text-secondary);
+}
+
+.imoveis-esqueleto {
+  display: grid;
+  gap: var(--space-8);
+}
+.imoveis-paginas {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-12);
+}
+
+/* Ações em lote: na zona do polegar (§8.1, item 6). */
+.imoveis-lote {
+  position: sticky;
+  z-index: 10;
+  bottom: var(--space-12);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+  box-shadow: var(--shadow-panel);
+}
+.imoveis-lote-total {
+  flex: 1 1 100%;
+  margin: 0;
+  font-weight: var(--font-weight-medium);
+}
+.imoveis-lote .ui-button {
+  min-height: 44px;
+  padding: var(--space-8) var(--space-14);
+  font-size: var(--text-caption);
+}
+.imoveis-menu {
+  display: grid;
+  gap: var(--space-10);
+}
+
+@media (min-width: 900px) {
+  .imoveis {
+    padding: var(--space-36) var(--space-32) var(--space-54);
+  }
+  .imoveis-selects {
+    grid-template-columns: repeat(2, 200px);
+    width: auto;
+  }
+  .imoveis-linha,
+  .imoveis-cabeca {
+    grid-template-columns: 32px 64px minmax(0, 1fr) 110px 150px 100px 96px 44px;
+    grid-template-areas: 'sel capa imovel status preco atualizado leads acoes';
+    column-gap: var(--space-16);
+    padding: var(--space-8) var(--space-18);
+  }
+  .imoveis-corpo .imoveis-linha {
+    /* A mesma de ALTURA_TABELA. */
+    height: 72px;
+  }
+  .imoveis-cabeca > :not(.imoveis-c-sel) {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+  .imoveis-c-status {
+    justify-self: start;
+  }
+  .imoveis-c-preco,
+  .imoveis-c-leads {
+    text-align: end;
+    justify-self: end;
+  }
+  .imoveis-rotulo {
+    display: none;
+  }
+  .imoveis-nome .ui-truncate {
+    display: block;
+    white-space: nowrap;
+  }
+  .imoveis-lote-total {
+    flex: 1 1 auto;
+  }
+}

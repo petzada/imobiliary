@@ -198,6 +198,8 @@ describe('telas de entrada', () => {
   });
 
   it('cria a organização e alterna entre duas', async () => {
+    // O formulário devolve o nome da sessão ao hidratar: só então dá para apagar o campo.
+    await page.locator('main[data-pronto]').waitFor();
     await campo('Nome na vitrine').fill('');
     await botao('Continuar').click();
     await page.getByText('Digite o nome').waitFor();
