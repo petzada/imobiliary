@@ -1,0 +1,27 @@
+# Fim de linha estável (LF) em qualquer sistema.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# O protótipo é um registro congelado: não converter.
+prototype/** -text
+
+pnpm-lock.yaml linguist-generated=true
+
+*.avif binary
+*.blend binary
+*.gif binary
+*.glb binary
+*.ico binary
+*.jar binary
+*.jpg binary
+*.jpeg binary
+*.ktx2 binary
+*.pbf binary
+*.pmtiles binary
+*.png binary
+*.tif binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.zip binary

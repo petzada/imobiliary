@@ -2,7 +2,7 @@
 
 > Vitrine digital com mapa 3D interativo para corretores autônomos e imobiliárias, começando pelo Grande ABC.
 > Produto: **Imobiliary**. Versão do documento: 1.2 — 2026-12-02 (decisões fechadas; plano de execução em fases, milestones, épicos e issues para agentes em paralelo).
-> Documentos relacionados: [DESIGN.md](../DESIGN.md) (brief visual), [STYLE-REFERENCE.md](../STYLE-REFERENCE.md) (guia Samara), protótipo em [index.html](../index.html), épicos em [docs/epicos/](epicos/).
+> Documentos relacionados: [DESIGN.md](../DESIGN.md) (brief visual), [STYLE-REFERENCE.md](../STYLE-REFERENCE.md) (guia Samara), protótipo em [prototype/index.html](../prototype/index.html), épicos em [docs/epicos/](epicos/).
 
 ### Como este documento está organizado
 - **Parte 1 — Produto (seções 0 a 18):** o que construir e por quê: decisões, requisitos (RF/RNF), fluxos, telas, mapa, arquitetura, contratos, banco, infraestrutura, legal, preços, riscos.
