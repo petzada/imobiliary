@@ -1,0 +1,146 @@
+/// <reference types="node" />
+// Gera `docs/db.md` a partir do esquema Drizzle (`pnpm db:docs`). Um teste cobra que o
+// arquivo esteja em dia.
+import { writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { is } from 'drizzle-orm';
+import { getTableConfig, isPgEnum, PgTable } from 'drizzle-orm/pg-core';
+import * as auth from './schema/auth';
+import * as enums from './schema/enums';
+import * as geo from './schema/geo';
+import * as leads from './schema/leads';
+import * as listings from './schema/listings';
+import * as operations from './schema/operations';
+
+export const DOCS_PATH = resolve(import.meta.dirname, '../../../docs/db.md');
+
+const groups: [string, Record<string, unknown>][] = [
+  ['Contas e organizações (Better Auth)', auth],
+  ['Imóveis', listings],
+  ['Geografia e caches (globais)', geo],
+  ['Leads, visitas e denúncias', leads],
+  ['Operação, cobrança e LGPD', operations],
+];
+
+const INTRO = `# Banco de dados
+
+<!-- Gerado por \`pnpm db:docs\` (packages/db/src/docs.ts). Não edite à mão. -->
+
+Neon PostgreSQL 17 + PostGIS (D6). Esquema em \`packages/db/src/schema\`, SQL em \`packages/db/migrations\`.
+
+## Comandos
+
+| Comando | O que faz |
+|---|---|
+| \`pnpm db:migrate\` | Aplica as migrações pendentes no banco da \`DATABASE_URL\` |
+| \`pnpm db:rollback\` | Desfaz a última (\`--steps=N\` ou \`--all\`) |
+| \`pnpm db:generate --name <nome>\` | Gera a migração a partir do esquema Drizzle |
+| \`pnpm db:docs\` | Regera este arquivo |
+
+A \`DATABASE_URL\` vem do ambiente ou do \`.dev.vars\` (raiz da worktree; senão, a do repositório principal).
+
+## Nova migração
+
+1. Altere o esquema e rode \`pnpm db:generate --name <nome>\`.
+2. Escreva o \`down\` em \`packages/db/migrations/down/<mesmo nome>.sql\` (obrigatório, RNF-12).
+3. Revise o SQL: nas chaves estrangeiras compostas com \`set null\`, limite a coluna (\`ON DELETE set null ("listing_id")\`).
+4. \`pnpm db:docs\` e \`pnpm verify\`. Migração já publicada não se edita.
+
+## Testes de integração em outros pacotes
+
+Adicione \`@imobiliary/db\` e, no \`vitest.config.ts\`:
+
+\`\`\`ts
+export default defineConfig({
+  test: {
+    globalSetup: ['@imobiliary/db/testing/global-setup'],
+    testTimeout: 60_000,
+    hookTimeout: 120_000,
+  },
+});
+\`\`\`
+
+\`@imobiliary/db/testing\` oferece \`connectTestDatabase()\` (banco temporário da execução, já migrado),
+\`withRollback(db, fn)\` (isola cada teste) e \`createTestDatabase()\` (banco próprio; chame \`drop()\`).
+Sem \`DATABASE_URL\` a execução falha. Uma execução interrompida à força pode deixar um banco
+\`imobiliary_test_*\` para trás.
+
+## Convenções
+
+- Ids são texto opaco (o banco gera um UUID; o Better Auth gera os dele).
+- Momentos em \`timestamptz\`; valores em reais (\`numeric\`, 2 casas); custo de IA em dólares.
+- Enums das entidades vêm de \`@imobiliary/shared/contracts\`: mudar o contrato (ADR) pede migração.
+- A UF do imóvel não é coluna: sai de \`ufFromCodigoIbge\`.
+- Imóvel com lead, visita ou desbloqueio não pode ser apagado: a lixeira é \`excluido_em\`, e a exclusão definitiva só vale para imóvel sem contato.
+- Colunas em \`snake_case\`; no Drizzle, \`camelCase\` (tabelas internas do Better Auth mantêm os nomes dele). Mapeamento em \`packages/db/src/auth.ts\`.
+- Toda tabela de dados de uma organização tem \`org_id\` (base do RLS, E02-02); filhas usam chave composta \`(pai_id, org_id)\`, então não há referência cruzada entre organizações.
+- Geometrias em SRID 4326. \`listing.geom\` é a coordenada exata e nunca sai sem permissão (RNF-20).
+- \`listing.busca\` (\`tsvector\` em português, sem acentos) cobre título, bairro, cidade e descrição. A rua fica fora: na busca pública, não filtre por \`rua\` (índice trigram é para o painel).
+- Compare sem acentos com \`public.f_unaccent(coluna)\`, que usa os índices trigram.
+- \`subscription\` e \`invoice\` impedem apagar a organização; \`audit_log\` não tem chaves estrangeiras.
+
+## Diagramas
+
+As ligações \`org_id → organization\` foram omitidas fora do primeiro diagrama.
+`;
+
+const mermaidType = (sqlType: string) =>
+  sqlType
+    .replace('timestamp with time zone', 'timestamptz')
+    .replace(/^numeric\(.*\)$/, 'numeric')
+    .replace(/\(([^)]*)\)/, (_, args: string) => `_${args.replaceAll(/[ ,]+/g, '_')}`);
+
+// Ordem alfabética: a ordem dos exports de um módulo muda entre o Node e o Vitest.
+const byName = (a: string, b: string) => (a < b ? -1 : 1);
+
+const tablesOf = (module: Record<string, unknown>) =>
+  Object.values(module)
+    .filter((value) => is(value, PgTable))
+    .map((table) => getTableConfig(table))
+    .sort((a, b) => byName(a.name, b.name));
+
+function diagram(module: Record<string, unknown>, index: number): string {
+  const entities: string[] = [];
+  const relations = new Set<string>();
+  for (const table of tablesOf(module)) {
+    const foreign = table.foreignKeys.map((fk) => {
+      const reference = fk.reference();
+      return {
+        columns: reference.columns.map((c) => c.name),
+        parent: getTableConfig(reference.foreignTable).name,
+      };
+    });
+    const primary = new Set(table.primaryKeys.flatMap((pk) => pk.columns.map((c) => c.name)));
+    const attributes = table.columns.map((column) => {
+      const keys = [
+        column.primary || primary.has(column.name) ? 'PK' : '',
+        foreign.some((f) => f.columns[0] === column.name) ? 'FK' : '',
+        column.isUnique ? 'UK' : '',
+      ].filter(Boolean);
+      return `    ${mermaidType(column.getSQLType())} ${column.name}${keys.length ? ` ${keys.join(', ')}` : ''}`;
+    });
+    entities.push(`  ${table.name} {\n${attributes.join('\n')}\n  }`);
+    for (const { columns, parent } of foreign) {
+      if (index > 0 && columns[0] === 'org_id') continue;
+      const required = table.columns.find((c) => c.name === columns[0])?.notNull;
+      relations.add(`  ${parent} ${required ? '||' : '|o'}--o{ ${table.name} : ${columns[0]}`);
+    }
+  }
+  return ['```mermaid', 'erDiagram', ...relations, ...entities, '```'].join('\n');
+}
+
+export function renderDocs(): string {
+  const diagrams = groups.map(
+    ([title, module], index) => `### ${title}\n\n${diagram(module, index)}\n`,
+  );
+  const values = Object.values(enums)
+    .filter(isPgEnum)
+    .sort((a, b) => byName(a.enumName, b.enumName))
+    .map((e) => `| \`${e.enumName}\` | ${e.enumValues.join(', ')} |`);
+  return `${INTRO}\n${diagrams.join('\n')}\n## Enums\n\n| Tipo | Valores |\n|---|---|\n${values.join('\n')}\n`;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
+  writeFileSync(DOCS_PATH, renderDocs());
+  console.log('docs/db.md gerado.');
+}

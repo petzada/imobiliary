@@ -15,7 +15,9 @@
       "dependsOn": ["transit"]
     },
     "test": {
-      "dependsOn": ["transit"]
+      "dependsOn": ["transit"],
+      "passThroughEnv": ["DATABASE_URL"],
+      "cache": false
     },
     "build": {
       "dependsOn": ["^build", "transit"],
