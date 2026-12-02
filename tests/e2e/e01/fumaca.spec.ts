@@ -39,6 +39,15 @@ test('/api/health responde', async ({ request }) => {
   expect(await resposta.json()).toEqual({ ok: true });
 });
 
+// Prova que o app local alcança o banco temporário pelo Hyperdrive, com o papel da aplicação:
+// sem banco, um subdomínio sem organização responderia 503.
+test('subdomínio sem organização consulta o banco e dá 404', async ({ page, baseURL }) => {
+  const endereco = new URL(baseURL!);
+  endereco.hostname = 'sem-organizacao.localhost';
+  const resposta = await page.goto(endereco.href);
+  expect(resposta?.status()).toBe(404);
+});
+
 test('endereço sem rota mostra o 404 do produto', async ({ page }) => {
   const resposta = await page.goto('/nao-existe');
   expect(resposta?.status()).toBe(404);

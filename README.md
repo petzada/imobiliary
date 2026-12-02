@@ -61,12 +61,12 @@ Para um épico acrescentar verificações, basta criar arquivos:
 | `tests/rotas/<exx>.json`: `[{ "caminho": "/x", "tipo": "site\|vitrine\|ficha\|painel", "mapa": true }]` | Lighthouse e mapa (`mapa: true` torna a marca obrigatória) |
 | `tests/seed/*.mjs` (`export default async (databaseUrl) => {}`) | prepara o banco temporário do `verify:full` |
 
-Tempos na máquina de referência (i7-13620H, 16 GB, Windows 11), sem cache do Turborepo e sem fila:
+Tempos na máquina de referência (i7-13620H, 16 GB, Windows 11), sem cache do Turborepo e sem fila, com outros processos rodando:
 
 | Comando | Tempo |
 |---|---|
-| `pnpm verify` | TEMPO_VERIFY |
-| `pnpm verify:full` | TEMPO_FULL |
+| `pnpm verify` | 1 min 10 s a 1 min 40 s |
+| `pnpm verify:full` | cerca de 7 min (Lighthouse: 4 a 5 min; Playwright: 15 a 40 s) |
 
 ## Workers locais
 
