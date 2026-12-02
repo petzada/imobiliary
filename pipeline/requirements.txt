@@ -8,6 +8,7 @@ duckdb==2.0.1
 idna==3.20
 numpy==2.5.5
 osmium==4.3.2
+pmtiles==3.8.1
 pyparsing==3.3.3
 pyproj==3.8.0
 rasterio==1.5.2
