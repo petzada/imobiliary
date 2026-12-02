@@ -1,5 +1,5 @@
 {
-  "id": "325509ee-d56b-47dd-b334-c9084a0b8cf9",
+  "id": "4a3ca52a-72ed-41c6-aa27-6e286331a1fc",
   "prevId": "8f1ec979-4123-4a78-9427-5d4514fc3460",
   "version": "7",
   "dialect": "postgresql",
@@ -102,9 +102,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "account_provedor_uq": {
           "name": "account_provedor_uq",
@@ -123,20 +123,20 @@
             }
           ],
           "isUnique": true,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "account_user_id_user_id_fk": {
           "name": "account_user_id_user_id_fk",
           "tableFrom": "account",
-          "columnsFrom": ["user_id"],
           "tableTo": "user",
+          "columnsFrom": ["user_id"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -222,9 +222,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "invitation_email_idx": {
           "name": "invitation_email_idx",
@@ -237,37 +237,37 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "invitation_org_id_organization_id_fk": {
           "name": "invitation_org_id_organization_id_fk",
           "tableFrom": "invitation",
-          "columnsFrom": ["org_id"],
           "tableTo": "organization",
+          "columnsFrom": ["org_id"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "invitation_convidado_por_user_id_fk": {
           "name": "invitation_convidado_por_user_id_fk",
           "tableFrom": "invitation",
-          "columnsFrom": ["convidado_por"],
           "tableTo": "user",
+          "columnsFrom": ["convidado_por"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "invitation_token_unique": {
           "name": "invitation_token_unique",
-          "columns": ["token"],
-          "nullsNotDistinct": false
+          "nullsNotDistinct": false,
+          "columns": ["token"]
         }
       },
       "policies": {},
@@ -345,9 +345,9 @@
             }
           ],
           "isUnique": true,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "membership_user_idx": {
           "name": "membership_user_idx",
@@ -360,29 +360,29 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "membership_org_id_organization_id_fk": {
           "name": "membership_org_id_organization_id_fk",
           "tableFrom": "membership",
-          "columnsFrom": ["org_id"],
           "tableTo": "organization",
+          "columnsFrom": ["org_id"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "membership_user_id_user_id_fk": {
           "name": "membership_user_id_user_id_fk",
           "tableFrom": "membership",
-          "columnsFrom": ["user_id"],
           "tableTo": "user",
+          "columnsFrom": ["user_id"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -541,8 +541,8 @@
       "uniqueConstraints": {
         "organization_slug_unique": {
           "name": "organization_slug_unique",
-          "columns": ["slug"],
-          "nullsNotDistinct": false
+          "nullsNotDistinct": false,
+          "columns": ["slug"]
         }
       },
       "policies": {},
@@ -585,8 +585,8 @@
       "uniqueConstraints": {
         "rate_limit_key_unique": {
           "name": "rate_limit_key_unique",
-          "columns": ["key"],
-          "nullsNotDistinct": false
+          "nullsNotDistinct": false,
+          "columns": ["key"]
         }
       },
       "policies": {},
@@ -667,28 +667,28 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "session_user_id_user_id_fk": {
           "name": "session_user_id_user_id_fk",
           "tableFrom": "session",
-          "columnsFrom": ["user_id"],
           "tableTo": "user",
+          "columnsFrom": ["user_id"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "session_token_unique": {
           "name": "session_token_unique",
-          "columns": ["token"],
-          "nullsNotDistinct": false
+          "nullsNotDistinct": false,
+          "columns": ["token"]
         }
       },
       "policies": {},
@@ -757,9 +757,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "two_factor_secret_idx": {
           "name": "two_factor_secret_idx",
@@ -772,20 +772,20 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "two_factor_user_id_user_id_fk": {
           "name": "two_factor_user_id_user_id_fk",
           "tableFrom": "two_factor",
-          "columnsFrom": ["user_id"],
           "tableTo": "user",
+          "columnsFrom": ["user_id"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -916,8 +916,8 @@
       "uniqueConstraints": {
         "user_email_unique": {
           "name": "user_email_unique",
-          "columns": ["email"],
-          "nullsNotDistinct": false
+          "nullsNotDistinct": false,
+          "columns": ["email"]
         }
       },
       "policies": {},
@@ -985,9 +985,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {},
@@ -1154,9 +1154,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {},
@@ -1220,9 +1220,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "gist",
-          "concurrently": false
+          "with": {}
         },
         "neighborhood_municipio_idx": {
           "name": "neighborhood_municipio_idx",
@@ -1235,24 +1235,24 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "neighborhood_nome_trgm": {
           "name": "neighborhood_nome_trgm",
           "columns": [
             {
               "expression": "public.f_unaccent(\"nome\") gin_trgm_ops",
-              "isExpression": true,
               "asc": true,
+              "isExpression": true,
               "nulls": "last"
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "gin",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {},
@@ -1328,9 +1328,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "gist",
-          "concurrently": false
+          "with": {}
         },
         "poi_categoria_idx": {
           "name": "poi_categoria_idx",
@@ -1343,9 +1343,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "poi_municipio_idx": {
           "name": "poi_municipio_idx",
@@ -1364,9 +1364,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {},
@@ -1430,9 +1430,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "gist",
-          "concurrently": false
+          "with": {}
         },
         "street_segment_municipio_idx": {
           "name": "street_segment_municipio_idx",
@@ -1451,24 +1451,24 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "street_segment_nome_trgm": {
           "name": "street_segment_nome_trgm",
           "columns": [
             {
               "expression": "public.f_unaccent(\"nome\") gin_trgm_ops",
-              "isExpression": true,
               "asc": true,
+              "isExpression": true,
               "nulls": "last"
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "gin",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {},
@@ -1782,8 +1782,8 @@
           "primaryKey": false,
           "notNull": false,
           "generated": {
-            "type": "stored",
-            "as": "setweight(to_tsvector('portuguese'::regconfig, public.f_unaccent(coalesce(titulo, ''))), 'A') || setweight(to_tsvector('portuguese'::regconfig, public.f_unaccent(coalesce(bairro, '') || ' ' || coalesce(cidade, ''))), 'B') || setweight(to_tsvector('portuguese'::regconfig, public.f_unaccent(coalesce(descricao, ''))), 'C')"
+            "as": "setweight(to_tsvector('portuguese'::regconfig, public.f_unaccent(coalesce(titulo, ''))), 'A') || setweight(to_tsvector('portuguese'::regconfig, public.f_unaccent(coalesce(bairro, '') || ' ' || coalesce(cidade, ''))), 'B') || setweight(to_tsvector('portuguese'::regconfig, public.f_unaccent(coalesce(descricao, ''))), 'C')",
+            "type": "stored"
           }
         }
       },
@@ -1799,9 +1799,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "gist",
-          "concurrently": false
+          "with": {}
         },
         "listing_geom_publica_gist": {
           "name": "listing_geom_publica_gist",
@@ -1814,9 +1814,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "gist",
-          "concurrently": false
+          "with": {}
         },
         "listing_filtros_idx": {
           "name": "listing_filtros_idx",
@@ -1853,9 +1853,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "listing_responsavel_idx": {
           "name": "listing_responsavel_idx",
@@ -1868,9 +1868,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "listing_municipio_idx": {
           "name": "listing_municipio_idx",
@@ -1883,9 +1883,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "listing_ciclo_idx": {
           "name": "listing_ciclo_idx",
@@ -1904,9 +1904,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "listing_busca_gin": {
           "name": "listing_busca_gin",
@@ -1919,77 +1919,77 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "gin",
-          "concurrently": false
+          "with": {}
         },
         "listing_bairro_trgm": {
           "name": "listing_bairro_trgm",
           "columns": [
             {
               "expression": "public.f_unaccent(\"bairro\") gin_trgm_ops",
-              "isExpression": true,
               "asc": true,
+              "isExpression": true,
               "nulls": "last"
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "gin",
-          "concurrently": false
+          "with": {}
         },
         "listing_rua_trgm": {
           "name": "listing_rua_trgm",
           "columns": [
             {
               "expression": "public.f_unaccent(\"rua\") gin_trgm_ops",
-              "isExpression": true,
               "asc": true,
+              "isExpression": true,
               "nulls": "last"
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "gin",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "listing_org_id_organization_id_fk": {
           "name": "listing_org_id_organization_id_fk",
           "tableFrom": "listing",
-          "columnsFrom": ["org_id"],
           "tableTo": "organization",
+          "columnsFrom": ["org_id"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "listing_responsavel_id_user_id_fk": {
           "name": "listing_responsavel_id_user_id_fk",
           "tableFrom": "listing",
-          "columnsFrom": ["responsavel_id"],
           "tableTo": "user",
+          "columnsFrom": ["responsavel_id"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "restrict"
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "listing_id_org_uq": {
           "name": "listing_id_org_uq",
-          "columns": ["id", "org_id"],
-          "nullsNotDistinct": false
+          "nullsNotDistinct": false,
+          "columns": ["id", "org_id"]
         },
         "listing_org_codigo_uq": {
           "name": "listing_org_codigo_uq",
-          "columns": ["org_id", "codigo"],
-          "nullsNotDistinct": false
+          "nullsNotDistinct": false,
+          "columns": ["org_id", "codigo"]
         },
         "listing_org_import_uq": {
           "name": "listing_org_import_uq",
-          "columns": ["org_id", "import_fonte", "import_id_externo"],
-          "nullsNotDistinct": false
+          "nullsNotDistinct": false,
+          "columns": ["org_id", "import_fonte", "import_id_externo"]
         }
       },
       "policies": {},
@@ -2082,38 +2082,38 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "listing_nearby_org_id_organization_id_fk": {
           "name": "listing_nearby_org_id_organization_id_fk",
           "tableFrom": "listing_nearby",
-          "columnsFrom": ["org_id"],
           "tableTo": "organization",
+          "columnsFrom": ["org_id"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "listing_nearby_poi_id_poi_id_fk": {
           "name": "listing_nearby_poi_id_poi_id_fk",
           "tableFrom": "listing_nearby",
-          "columnsFrom": ["poi_id"],
           "tableTo": "poi",
+          "columnsFrom": ["poi_id"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "listing_nearby_listing_fk": {
           "name": "listing_nearby_listing_fk",
           "tableFrom": "listing_nearby",
-          "columnsFrom": ["listing_id", "org_id"],
           "tableTo": "listing",
+          "columnsFrom": ["listing_id", "org_id"],
           "columnsTo": ["id", "org_id"],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -2273,9 +2273,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "listing_photo_capa_uq": {
           "name": "listing_photo_capa_uq",
@@ -2288,38 +2288,38 @@
             }
           ],
           "isUnique": true,
-          "with": {},
-          "method": "btree",
           "where": "\"listing_photo\".\"capa\"",
-          "concurrently": false
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
         "listing_photo_org_id_organization_id_fk": {
           "name": "listing_photo_org_id_organization_id_fk",
           "tableFrom": "listing_photo",
-          "columnsFrom": ["org_id"],
           "tableTo": "organization",
+          "columnsFrom": ["org_id"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "listing_photo_listing_fk": {
           "name": "listing_photo_listing_fk",
           "tableFrom": "listing_photo",
-          "columnsFrom": ["listing_id", "org_id"],
           "tableTo": "listing",
+          "columnsFrom": ["listing_id", "org_id"],
           "columnsTo": ["id", "org_id"],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "listing_photo_r2_key_unique": {
           "name": "listing_photo_r2_key_unique",
-          "columns": ["r2_key"],
-          "nullsNotDistinct": false
+          "nullsNotDistinct": false,
+          "columns": ["r2_key"]
         }
       },
       "policies": {},
@@ -2465,9 +2465,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "lead_org_status_idx": {
           "name": "lead_org_status_idx",
@@ -2486,9 +2486,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "lead_listing_idx": {
           "name": "lead_listing_idx",
@@ -2501,9 +2501,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "lead_atribuido_idx": {
           "name": "lead_atribuido_idx",
@@ -2516,9 +2516,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "lead_retencao_idx": {
           "name": "lead_retencao_idx",
@@ -2531,46 +2531,46 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "lead_org_id_organization_id_fk": {
           "name": "lead_org_id_organization_id_fk",
           "tableFrom": "lead",
-          "columnsFrom": ["org_id"],
           "tableTo": "organization",
+          "columnsFrom": ["org_id"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "lead_atribuido_a_user_id_fk": {
           "name": "lead_atribuido_a_user_id_fk",
           "tableFrom": "lead",
-          "columnsFrom": ["atribuido_a"],
           "tableTo": "user",
+          "columnsFrom": ["atribuido_a"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         },
         "lead_listing_fk": {
           "name": "lead_listing_fk",
           "tableFrom": "lead",
-          "columnsFrom": ["listing_id", "org_id"],
           "tableTo": "listing",
+          "columnsFrom": ["listing_id", "org_id"],
           "columnsTo": ["id", "org_id"],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "lead_id_org_uq": {
           "name": "lead_id_org_uq",
-          "columns": ["id", "org_id"],
-          "nullsNotDistinct": false
+          "nullsNotDistinct": false,
+          "columns": ["id", "org_id"]
         }
       },
       "policies": {},
@@ -2651,38 +2651,38 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "lead_event_org_id_organization_id_fk": {
           "name": "lead_event_org_id_organization_id_fk",
           "tableFrom": "lead_event",
-          "columnsFrom": ["org_id"],
           "tableTo": "organization",
+          "columnsFrom": ["org_id"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "lead_event_autor_id_user_id_fk": {
           "name": "lead_event_autor_id_user_id_fk",
           "tableFrom": "lead_event",
-          "columnsFrom": ["autor_id"],
           "tableTo": "user",
+          "columnsFrom": ["autor_id"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         },
         "lead_event_lead_fk": {
           "name": "lead_event_lead_fk",
           "tableFrom": "lead_event",
-          "columnsFrom": ["lead_id", "org_id"],
           "tableTo": "lead",
+          "columnsFrom": ["lead_id", "org_id"],
           "columnsTo": ["id", "org_id"],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -2758,9 +2758,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "location_unlock_lead_idx": {
           "name": "location_unlock_lead_idx",
@@ -2773,9 +2773,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "location_unlock_ip_idx": {
           "name": "location_unlock_ip_idx",
@@ -2794,38 +2794,38 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "location_unlock_org_id_organization_id_fk": {
           "name": "location_unlock_org_id_organization_id_fk",
           "tableFrom": "location_unlock",
-          "columnsFrom": ["org_id"],
           "tableTo": "organization",
+          "columnsFrom": ["org_id"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "location_unlock_lead_fk": {
           "name": "location_unlock_lead_fk",
           "tableFrom": "location_unlock",
-          "columnsFrom": ["lead_id", "org_id"],
           "tableTo": "lead",
+          "columnsFrom": ["lead_id", "org_id"],
           "columnsTo": ["id", "org_id"],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "location_unlock_listing_fk": {
           "name": "location_unlock_listing_fk",
           "tableFrom": "location_unlock",
-          "columnsFrom": ["listing_id", "org_id"],
           "tableTo": "listing",
+          "columnsFrom": ["listing_id", "org_id"],
           "columnsTo": ["id", "org_id"],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -2928,9 +2928,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "report_org_idx": {
           "name": "report_org_idx",
@@ -2943,9 +2943,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "report_listing_idx": {
           "name": "report_listing_idx",
@@ -2958,39 +2958,39 @@
             }
           ],
           "isUnique": false,
-          "with": {},
-          "method": "btree",
           "where": "\"report\".\"listing_id\" IS NOT NULL",
-          "concurrently": false
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
         "report_org_id_organization_id_fk": {
           "name": "report_org_id_organization_id_fk",
           "tableFrom": "report",
-          "columnsFrom": ["org_id"],
           "tableTo": "organization",
+          "columnsFrom": ["org_id"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "report_resolvido_por_user_id_fk": {
           "name": "report_resolvido_por_user_id_fk",
           "tableFrom": "report",
-          "columnsFrom": ["resolvido_por"],
           "tableTo": "user",
+          "columnsFrom": ["resolvido_por"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         },
         "report_listing_fk": {
           "name": "report_listing_fk",
           "tableFrom": "report",
-          "columnsFrom": ["listing_id", "org_id"],
           "tableTo": "listing",
+          "columnsFrom": ["listing_id", "org_id"],
           "columnsTo": ["id", "org_id"],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -3100,9 +3100,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "visit_lead_idx": {
           "name": "visit_lead_idx",
@@ -3115,46 +3115,46 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "visit_org_id_organization_id_fk": {
           "name": "visit_org_id_organization_id_fk",
           "tableFrom": "visit",
-          "columnsFrom": ["org_id"],
           "tableTo": "organization",
+          "columnsFrom": ["org_id"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "visit_lead_fk": {
           "name": "visit_lead_fk",
           "tableFrom": "visit",
-          "columnsFrom": ["lead_id", "org_id"],
           "tableTo": "lead",
+          "columnsFrom": ["lead_id", "org_id"],
           "columnsTo": ["id", "org_id"],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "visit_listing_fk": {
           "name": "visit_listing_fk",
           "tableFrom": "visit",
-          "columnsFrom": ["listing_id", "org_id"],
           "tableTo": "listing",
+          "columnsFrom": ["listing_id", "org_id"],
           "columnsTo": ["id", "org_id"],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "visit_token_confirmacao_unique": {
           "name": "visit_token_confirmacao_unique",
-          "columns": ["token_confirmacao"],
-          "nullsNotDistinct": false
+          "nullsNotDistinct": false,
+          "columns": ["token_confirmacao"]
         }
       },
       "policies": {},
@@ -3282,9 +3282,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "ai_job_listing_idx": {
           "name": "ai_job_listing_idx",
@@ -3297,38 +3297,38 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "ai_job_org_id_organization_id_fk": {
           "name": "ai_job_org_id_organization_id_fk",
           "tableFrom": "ai_job",
-          "columnsFrom": ["org_id"],
           "tableTo": "organization",
+          "columnsFrom": ["org_id"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "ai_job_user_id_user_id_fk": {
           "name": "ai_job_user_id_user_id_fk",
           "tableFrom": "ai_job",
-          "columnsFrom": ["user_id"],
           "tableTo": "user",
+          "columnsFrom": ["user_id"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         },
         "ai_job_listing_fk": {
           "name": "ai_job_listing_fk",
           "tableFrom": "ai_job",
-          "columnsFrom": ["listing_id", "org_id"],
           "tableTo": "listing",
+          "columnsFrom": ["listing_id", "org_id"],
           "columnsTo": ["id", "org_id"],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -3410,9 +3410,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {},
@@ -3503,9 +3503,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "consent_org_idx": {
           "name": "consent_org_idx",
@@ -3518,26 +3518,31 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "consent_org_id_organization_id_fk": {
           "name": "consent_org_id_organization_id_fk",
           "tableFrom": "consent",
-          "columnsFrom": ["org_id"],
           "tableTo": "organization",
+          "columnsFrom": ["org_id"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "consent_ip_hash_chk": {
+          "name": "consent_ip_hash_chk",
+          "value": "\"consent\".\"ip_hash\" ~ '^[0-9a-f]{64}$'"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.creci_review": {
@@ -3602,29 +3607,29 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "creci_review_org_id_organization_id_fk": {
           "name": "creci_review_org_id_organization_id_fk",
           "tableFrom": "creci_review",
-          "columnsFrom": ["org_id"],
           "tableTo": "organization",
+          "columnsFrom": ["org_id"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "creci_review_revisor_id_user_id_fk": {
           "name": "creci_review_revisor_id_user_id_fk",
           "tableFrom": "creci_review",
-          "columnsFrom": ["revisor_id"],
           "tableTo": "user",
+          "columnsFrom": ["revisor_id"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -3722,9 +3727,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "domain_proprio_uq": {
           "name": "domain_proprio_uq",
@@ -3737,29 +3742,29 @@
             }
           ],
           "isUnique": true,
-          "with": {},
-          "method": "btree",
           "where": "\"domain\".\"tipo\" = 'proprio'",
-          "concurrently": false
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
         "domain_org_id_organization_id_fk": {
           "name": "domain_org_id_organization_id_fk",
           "tableFrom": "domain",
-          "columnsFrom": ["org_id"],
           "tableTo": "organization",
+          "columnsFrom": ["org_id"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "domain_host_unique": {
           "name": "domain_host_unique",
-          "columns": ["host"],
-          "nullsNotDistinct": false
+          "nullsNotDistinct": false,
+          "columns": ["host"]
         }
       },
       "policies": {},
@@ -3854,29 +3859,29 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "export_job_org_id_organization_id_fk": {
           "name": "export_job_org_id_organization_id_fk",
           "tableFrom": "export_job",
-          "columnsFrom": ["org_id"],
           "tableTo": "organization",
+          "columnsFrom": ["org_id"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "export_job_criado_por_user_id_fk": {
           "name": "export_job_criado_por_user_id_fk",
           "tableFrom": "export_job",
-          "columnsFrom": ["criado_por"],
           "tableTo": "user",
+          "columnsFrom": ["criado_por"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -3927,19 +3932,19 @@
         "feature_flag_org_id_organization_id_fk": {
           "name": "feature_flag_org_id_organization_id_fk",
           "tableFrom": "feature_flag",
-          "columnsFrom": ["org_id"],
           "tableTo": "organization",
+          "columnsFrom": ["org_id"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "feature_flag_uq": {
           "name": "feature_flag_uq",
-          "columns": ["chave", "org_id"],
-          "nullsNotDistinct": true
+          "nullsNotDistinct": true,
+          "columns": ["chave", "org_id"]
         }
       },
       "policies": {},
@@ -3996,24 +4001,24 @@
         "feed_export_org_id_organization_id_fk": {
           "name": "feed_export_org_id_organization_id_fk",
           "tableFrom": "feed_export",
-          "columnsFrom": ["org_id"],
           "tableTo": "organization",
+          "columnsFrom": ["org_id"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "feed_export_token_unique": {
           "name": "feed_export_token_unique",
-          "columns": ["token"],
-          "nullsNotDistinct": false
+          "nullsNotDistinct": false,
+          "columns": ["token"]
         },
         "feed_export_org_formato_uq": {
           "name": "feed_export_org_formato_uq",
-          "columns": ["org_id", "formato"],
-          "nullsNotDistinct": false
+          "nullsNotDistinct": false,
+          "columns": ["org_id", "formato"]
         }
       },
       "policies": {},
@@ -4094,38 +4099,38 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "import_item_org_id_organization_id_fk": {
           "name": "import_item_org_id_organization_id_fk",
           "tableFrom": "import_item",
-          "columnsFrom": ["org_id"],
           "tableTo": "organization",
+          "columnsFrom": ["org_id"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "import_item_job_fk": {
           "name": "import_item_job_fk",
           "tableFrom": "import_item",
-          "columnsFrom": ["job_id", "org_id"],
           "tableTo": "import_job",
+          "columnsFrom": ["job_id", "org_id"],
           "columnsTo": ["id", "org_id"],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "import_item_listing_fk": {
           "name": "import_item_listing_fk",
           "tableFrom": "import_item",
-          "columnsFrom": ["listing_id", "org_id"],
           "tableTo": "listing",
+          "columnsFrom": ["listing_id", "org_id"],
           "columnsTo": ["id", "org_id"],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -4236,37 +4241,37 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "import_job_org_id_organization_id_fk": {
           "name": "import_job_org_id_organization_id_fk",
           "tableFrom": "import_job",
-          "columnsFrom": ["org_id"],
           "tableTo": "organization",
+          "columnsFrom": ["org_id"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "import_job_criado_por_user_id_fk": {
           "name": "import_job_criado_por_user_id_fk",
           "tableFrom": "import_job",
-          "columnsFrom": ["criado_por"],
           "tableTo": "user",
+          "columnsFrom": ["criado_por"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "import_job_id_org_uq": {
           "name": "import_job_id_org_uq",
-          "columns": ["id", "org_id"],
-          "nullsNotDistinct": false
+          "nullsNotDistinct": false,
+          "columns": ["id", "org_id"]
         }
       },
       "policies": {},
@@ -4373,37 +4378,37 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "invoice_org_id_organization_id_fk": {
           "name": "invoice_org_id_organization_id_fk",
           "tableFrom": "invoice",
-          "columnsFrom": ["org_id"],
           "tableTo": "organization",
+          "columnsFrom": ["org_id"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "restrict"
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         },
         "invoice_subscription_fk": {
           "name": "invoice_subscription_fk",
           "tableFrom": "invoice",
-          "columnsFrom": ["subscription_id", "org_id"],
           "tableTo": "subscription",
+          "columnsFrom": ["subscription_id", "org_id"],
           "columnsTo": ["id", "org_id"],
-          "onUpdate": "no action",
-          "onDelete": "restrict"
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "invoice_asaas_id_unique": {
           "name": "invoice_asaas_id_unique",
-          "columns": ["asaas_id"],
-          "nullsNotDistinct": false
+          "nullsNotDistinct": false,
+          "columns": ["asaas_id"]
         }
       },
       "policies": {},
@@ -4517,9 +4522,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "notification_user_idx": {
           "name": "notification_user_idx",
@@ -4538,9 +4543,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "notification_status_idx": {
           "name": "notification_status_idx",
@@ -4553,9 +4558,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "notification_externo_idx": {
           "name": "notification_externo_idx",
@@ -4568,38 +4573,38 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "notification_org_id_organization_id_fk": {
           "name": "notification_org_id_organization_id_fk",
           "tableFrom": "notification",
-          "columnsFrom": ["org_id"],
           "tableTo": "organization",
+          "columnsFrom": ["org_id"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "notification_user_id_user_id_fk": {
           "name": "notification_user_id_user_id_fk",
           "tableFrom": "notification",
-          "columnsFrom": ["user_id"],
           "tableTo": "user",
+          "columnsFrom": ["user_id"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "notification_lead_fk": {
           "name": "notification_lead_fk",
           "tableFrom": "notification",
-          "columnsFrom": ["lead_id", "org_id"],
           "tableTo": "lead",
+          "columnsFrom": ["lead_id", "org_id"],
           "columnsTo": ["id", "org_id"],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -4697,9 +4702,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "privacy_request_org_idx": {
           "name": "privacy_request_org_idx",
@@ -4718,20 +4723,20 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "privacy_request_org_id_organization_id_fk": {
           "name": "privacy_request_org_id_organization_id_fk",
           "tableFrom": "privacy_request",
-          "columnsFrom": ["org_id"],
           "tableTo": "organization",
+          "columnsFrom": ["org_id"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -4789,28 +4794,28 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "push_subscription_user_id_user_id_fk": {
           "name": "push_subscription_user_id_user_id_fk",
           "tableFrom": "push_subscription",
-          "columnsFrom": ["user_id"],
           "tableTo": "user",
+          "columnsFrom": ["user_id"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "push_subscription_endpoint_unique": {
           "name": "push_subscription_endpoint_unique",
-          "columns": ["endpoint"],
-          "nullsNotDistinct": false
+          "nullsNotDistinct": false,
+          "columns": ["endpoint"]
         }
       },
       "policies": {},
@@ -4940,33 +4945,33 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "subscription_org_id_organization_id_fk": {
           "name": "subscription_org_id_organization_id_fk",
           "tableFrom": "subscription",
-          "columnsFrom": ["org_id"],
           "tableTo": "organization",
+          "columnsFrom": ["org_id"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "restrict"
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "subscription_asaas_id_unique": {
           "name": "subscription_asaas_id_unique",
-          "columns": ["asaas_id"],
-          "nullsNotDistinct": false
+          "nullsNotDistinct": false,
+          "columns": ["asaas_id"]
         },
         "subscription_id_org_uq": {
           "name": "subscription_id_org_uq",
-          "columns": ["id", "org_id"],
-          "nullsNotDistinct": false
+          "nullsNotDistinct": false,
+          "columns": ["id", "org_id"]
         }
       },
       "policies": {},
@@ -5034,29 +5039,29 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "support_grant_org_id_organization_id_fk": {
           "name": "support_grant_org_id_organization_id_fk",
           "tableFrom": "support_grant",
-          "columnsFrom": ["org_id"],
           "tableTo": "organization",
+          "columnsFrom": ["org_id"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "support_grant_concedido_por_user_id_fk": {
           "name": "support_grant_concedido_por_user_id_fk",
           "tableFrom": "support_grant",
-          "columnsFrom": ["concedido_por"],
           "tableTo": "user",
+          "columnsFrom": ["concedido_por"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -5114,28 +5119,28 @@
         "usage_daily_org_id_organization_id_fk": {
           "name": "usage_daily_org_id_organization_id_fk",
           "tableFrom": "usage_daily",
-          "columnsFrom": ["org_id"],
           "tableTo": "organization",
+          "columnsFrom": ["org_id"],
           "columnsTo": ["id"],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "usage_daily_listing_fk": {
           "name": "usage_daily_listing_fk",
           "tableFrom": "usage_daily",
-          "columnsFrom": ["listing_id", "org_id"],
           "tableTo": "listing",
+          "columnsFrom": ["listing_id", "org_id"],
           "columnsTo": ["id", "org_id"],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "usage_daily_uq": {
           "name": "usage_daily_uq",
-          "columns": ["org_id", "listing_id", "dia", "evento"],
-          "nullsNotDistinct": true
+          "nullsNotDistinct": true,
+          "columns": ["org_id", "listing_id", "dia", "evento"]
         }
       },
       "policies": {},
@@ -5185,8 +5190,8 @@
       "uniqueConstraints": {
         "webhook_event_uq": {
           "name": "webhook_event_uq",
-          "columns": ["fonte", "evento_id"],
-          "nullsNotDistinct": false
+          "nullsNotDistinct": false,
+          "columns": ["fonte", "evento_id"]
         }
       },
       "policies": {},
@@ -5425,10 +5430,233 @@
     }
   },
   "schemas": {},
-  "views": {},
   "sequences": {},
   "roles": {},
   "policies": {},
+  "views": {
+    "vitrine.listing_public": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "responsavel_id": {
+          "name": "responsavel_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "codigo": {
+          "name": "codigo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "listing_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "finalidade": {
+          "name": "finalidade",
+          "type": "finalidade",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tipo": {
+          "name": "tipo",
+          "type": "imovel_tipo",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "titulo": {
+          "name": "titulo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "descricao": {
+          "name": "descricao",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "preco": {
+          "name": "preco",
+          "type": "numeric(15, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "condominio": {
+          "name": "condominio",
+          "type": "numeric(15, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "iptu_anual": {
+          "name": "iptu_anual",
+          "type": "numeric(15, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "area_util": {
+          "name": "area_util",
+          "type": "numeric(12, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "area_total": {
+          "name": "area_total",
+          "type": "numeric(12, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "quartos": {
+          "name": "quartos",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "suites": {
+          "name": "suites",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "banheiros": {
+          "name": "banheiros",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "vagas": {
+          "name": "vagas",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "andar": {
+          "name": "andar",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "pavimentos": {
+          "name": "pavimentos",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ano": {
+          "name": "ano",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "aceita_pet": {
+          "name": "aceita_pet",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "mobiliado": {
+          "name": "mobiliado",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "caracteristicas": {
+          "name": "caracteristicas",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tour_url": {
+          "name": "tour_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "bairro": {
+          "name": "bairro",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cidade": {
+          "name": "cidade",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "codigo_ibge": {
+          "name": "codigo_ibge",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "nivel_localizacao": {
+          "name": "nivel_localizacao",
+          "type": "nivel_localizacao",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rua": {
+          "name": "rua",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "building_ref": {
+          "name": "building_ref",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "geom_publica": {
+          "name": "geom_publica",
+          "type": "geometry(Point,4326)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "publicado_em": {
+          "name": "publicado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "atualizado_em": {
+          "name": "atualizado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "busca": {
+          "name": "busca",
+          "type": "tsvector",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "name": "listing_public",
+      "schema": "vitrine",
+      "isExisting": true,
+      "materialized": false
+    }
+  },
   "_meta": {
     "columns": {},
     "schemas": {},
