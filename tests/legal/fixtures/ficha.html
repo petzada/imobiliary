@@ -1,0 +1,72 @@
+<!doctype html>
+<!-- Exemplo aprovado: é também o contrato de marcação das telas de vitrine e ficha (E07, E08). -->
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ficha de exemplo</title>
+    <style>
+      body {
+        font: 14px sans-serif;
+        margin: 0;
+        padding: 16px;
+      }
+      .nome {
+        font-size: 40px;
+        margin: 0;
+      }
+      .creci {
+        font-size: 12px;
+      }
+      .entorno li {
+        display: flex;
+        gap: 12px;
+      }
+      .distancia {
+        display: flex;
+        flex-direction: column;
+      }
+    </style>
+  </head>
+  <body>
+    <header data-legal="cabecalho">
+      <p class="nome">Marina Toledo Imóveis (Exemplo)</p>
+      <span class="creci">CRECI-SP <span>000000</span>-F</span>
+    </header>
+
+    <article data-legal="ficha" data-status="publicado">
+      <h1 data-legal="texto-livre">Casa de 3 dormitórios com 10 m de frente</h1>
+      <p>R$ 720.000</p>
+      <p data-legal="texto-livre">
+        Quintal com pé-direito de 3 m. A 400 m em linha reta do parque.
+      </p>
+      <ul class="entorno">
+        <li><span>Parque</span> <span>250 m linha reta</span> <span>4 min a pé</span></li>
+        <li>
+          <span>Estação</span>
+          <span class="distancia" data-legal="distancia"
+            ><b>1,25 km</b> <small>linha reta</small></span
+          >
+        </li>
+      </ul>
+      <p data-medida="altitude">≈ 785 m (modelo de terreno 30 m)</p>
+      <div id="corretor">
+        <h2 class="nome">Marina Toledo</h2>
+        <p class="creci" id="creci-f">CRECI-SP 000000-F</p>
+      </div>
+      <div>
+        <h3>Horizonte Exemplo</h3>
+        <p class="creci">CRECI-SP 111111-J</p>
+      </div>
+      <a href="https://wa.me/5511900000000">WhatsApp</a>
+    </article>
+
+    <section data-legal="anuncio" data-status="vendido">
+      <strong>Vendido</strong>
+      <p>Sobrado na Vila Alpina</p>
+      <a href="/imovel">Ver fotos</a>
+    </section>
+
+    <footer>© OpenStreetMap contributors (ODbL) · Overture Maps · Copernicus/ANADEM</footer>
+  </body>
+</html>

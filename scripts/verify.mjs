@@ -71,9 +71,11 @@ export async function verify({ full = false, args = [], env = process.env } = {}
       ],
       options,
     );
-    if (code === 0 && full) {
-      console.log(`verify: OK em ${seconds(Date.now() - start)}. Seguindo para o verify:full.`);
-      code = await runNode(['--import', 'tsx', 'full/run.mjs'], {
+    if (code === 0) {
+      if (full)
+        console.log(`verify: OK em ${seconds(Date.now() - start)}. Seguindo para o verify:full.`);
+      // Depois do build: as checagens legais no DOM (E18-05) barram o push também no `verify`.
+      code = await runNode(['--import', 'tsx', 'full/run.mjs', ...(full ? [] : ['legal'])], {
         ...options,
         cwd: join(root, 'tests'),
       });

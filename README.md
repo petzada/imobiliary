@@ -21,10 +21,10 @@ Os testes de integração precisam de `DATABASE_URL` (PostgreSQL com PostGIS) no
 
 | Comando | O que faz |
 |---|---|
-| `pnpm verify` | Lint, tipos, testes unitários e de integração e build de tudo. Tem de estar verde antes de qualquer PR |
+| `pnpm verify` | Lint, tipos, testes unitários e de integração, build de tudo e checagens legais. Tem de estar verde antes de qualquer PR |
 | `pnpm verify:full` | `verify` + Playwright + Lighthouse CI + performance do mapa, contra o app servido localmente |
 | `pnpm e2e` | Só o build do app e o Playwright (`pnpm e2e -- --project=celular e2e/e01` filtra) |
-| `pnpm --filter @imobiliary/tests lighthouse` / `mapa` | Só o Lighthouse ou o mapa, depois de um build |
+| `pnpm --filter @imobiliary/tests legal` / `lighthouse` / `mapa` | Só as checagens legais no DOM, o Lighthouse ou o mapa, depois de um build |
 | `pnpm db:migrate` / `pnpm db:rollback` | Aplica as migrações pendentes / desfaz a última |
 | `pnpm lint` | ESLint e checagem do Prettier |
 | `pnpm typecheck` | TypeScript em todos os workspaces |
@@ -43,6 +43,8 @@ Não há CI/CD ([ADR 0002](docs/adr/0002-execucao-local.md)): o que vale é o qu
 
 **Prazos dos testes.** `vitest.shared.ts` dá 30 s por teste e por hook. O Vitest não procura configuração nas pastas de cima: pacote novo cria `vitest.config.mjs` com `export { default } from '../../vitest.shared.ts';` (ou usa `mergeConfig` sobre essa base), e um teste da raiz cobra.
 
+O `verify` também precisa do Chromium do Playwright (comando abaixo), para as checagens legais.
+
 **`verify:full`** cria um banco temporário migrado (apagado ao final), sobe o app construído com `wrangler dev` numa porta livre e roda:
 
 - Playwright em desktop e celular (CPU 4x mais lenta). Precisa do Chromium: `pnpm --filter @imobiliary/tests exec playwright install chromium`.
@@ -58,6 +60,7 @@ Para um épico acrescentar verificações, basta criar arquivos:
 | `tests/e2e/<exx>/*.spec.ts` (importe `test` e `expect` de `../fixtures`) | `verify:full`, desktop e celular |
 | `tests/visual/**/*.spec.ts` (teste visual do mapa, E20-02) | `verify:full`, WebGL por software |
 | `tests/legal/*.test.ts` (checagens legais, E18-05) | `verify` |
+| `tests/legal/rotas/<exx>.json` (telas conferidas pelas regras legais, abaixo) | `verify` e `verify:full` |
 | `tests/rotas/<exx>.json`: `[{ "caminho": "/x", "tipo": "site\|vitrine\|ficha\|painel", "mapa": true }]` | Lighthouse e mapa (`mapa: true` torna a marca obrigatória) |
 | `tests/seed/*.mjs` (`export default async (databaseUrl) => {}`) | prepara o banco temporário do `verify:full` |
 
@@ -67,6 +70,43 @@ Tempos na máquina de referência (i7-13620H, 16 GB, Windows 11), sem cache do T
 |---|---|
 | `pnpm verify` | 1 min 10 s a 1 min 40 s |
 | `pnpm verify:full` | cerca de 7 min (Lighthouse: 4 a 5 min; Playwright: 15 a 40 s) |
+
+## Checagens legais
+
+Regras em `@imobiliary/shared/legal` (PRD §16): CRECI visível, F/J e com pelo menos 25% do tamanho do nome (piso de 10 px); publicação bloqueada sem CRECI validado (`bloqueiosPorCreci`, que o E10 e o servidor chamam); distância sempre com "linha reta"; vendido e alugado com selo, sem preço e sem contato; atribuições OpenStreetMap, Overture e ANADEM/Copernicus no mapa. O texto gerado por IA entra com o E14-02.
+
+**Registrar uma tela** (E07, E08): crie `tests/legal/rotas/<exx>.json`. O `verify` sobe o app construído e abre cada tela em 1440, 1024, 768 e 375 px; sem nenhum registro, avisa `SEM ALVO`. Uma vitrine ou ficha em `tests/rotas` sem registro legal reprova assim que deixa de ser provisória.
+
+```json
+[
+  {
+    "tipo": "ficha",
+    "org": "marina-toledo",
+    "caminho": "/slug-do-imovel-CODIGO",
+    "mapa": true,
+    "cabecalho": [{ "nome": "Marina Toledo Imóveis (Exemplo)", "creci": "CRECI-SP 000000-F" }],
+    "ficha": {
+      "status": "publicado",
+      "distancias": true,
+      "identificacoes": [{ "nome": "Marina Toledo", "creci": "CRECI-SP 000000-F" }]
+    }
+  }
+]
+```
+
+Na vitrine, `cabecalho` é obrigatório e `mapa` vale `true`. Na ficha, `ficha` é obrigatória (com o CRECI-J em `identificacoes` quando houver imobiliária). Estado que só abre com cliques: no spec do Playwright, `checarTela(page, esperado)` de `tests/legal/dom.ts`.
+
+**Marcação das telas** (exemplo completo em [tests/legal/fixtures/ficha.html](tests/legal/fixtures/ficha.html)):
+
+| Atributo | Onde |
+|---|---|
+| `data-legal="cabecalho"` | cabeçalho da vitrine |
+| `data-legal="ficha"` ou `"anuncio"` (card), com `data-status` | `publicado`, `reservado`, `vendido` ou `alugado` |
+| `data-legal="distancia"` | une número e "linha reta" quando ficam em linhas ou colunas separadas |
+| `data-legal="texto-livre"` | título e descrição do corretor: só a afirmação de proximidade ("a 300 m do…") exige o rótulo |
+| `data-medida="altitude\|escala\|raio\|dimensao"` | comprimento que não é distância até um lugar (a escala do MapLibre já é reconhecida) |
+| `data-legal="contato"` / `"preco"` | controle de contato ou preço que o texto e o link não revelam |
+| `data-legal="nome"` com `alt` | logotipo usado no lugar do nome: a altura dele é o tamanho do nome |
 
 ## Workers locais
 
