@@ -11,11 +11,13 @@ Portfólio para corretores e imobiliárias. O corretor cria um perfil e cadastra
 - Voz: português do Brasil, direta, sem jargão de classificados. Números claros (R$, m², quartos).
 
 ## Mood
-Claro e limpo. O mapa é o protagonista; a interface fica discreta por cima, como vidro fosco claro. Confiável, calmo, preciso.
+Claro e limpo, "maquete arquitetônica ao sol" (guia Samara). O mapa é o protagonista; painéis flutuantes brancos com sombra simples por cima. Títulos grandes e leves, sem subtítulos nem textos longos.
 
 ## Brand
-- Cores: neutros claros quentes + um acento (verde-petróleo) para ação e imóveis de venda; âmbar para locação. (assumed)
-- Tipografia: Inter (interface) + Fraunces só para títulos de imóvel. (assumed)
+- Base: guia Samara (STYLE-REFERENCE.md), adaptado.
+- Cores: fundo e painéis #fefefe, cards só branco #ffffff, texto preto #000, secundário #666; azul #0096f7 é a única cor de ação (botões, seleção, imóveis clicáveis no 3D); Evergreen #375033 marca locação e áreas verdes.
+- Tipografia: Plus Jakarta Sans (substituta da Regola), títulos em peso 300 com tracking negativo; números tabulares.
+- Forma: raio 12px (botões, cards, inputs), 24px em pílulas, 18px nos painéis grandes; sombras curtas e suaves.
 - Sem logo definido — usar marca de exemplo do corretor. (assumed)
 
 ## References
@@ -37,11 +39,14 @@ Claro e limpo. O mapa é o protagonista; a interface fica discreta por cima, com
 - 2026-12-02 — Telhados cerâmicos dessaturados nas casas — detalhe regional sem cair no cartoon.
 - 2026-12-02 — Coordenadas em SIRGAS 2000/WGS84 + UTM 23S + altitude e declividade — é o que matrícula georreferenciada usa.
 - 2026-12-02 — Simulador de sol (2/dez) — insolação é argumento de venda real.
-- 2026-12-02 — Guia de estilo Samara adicionado ao repositório como referência (ainda não aplicado ao protótipo).
+- 2026-12-02 — Guia de estilo Samara aplicado ao protótipo — decisão do usuário.
+- 2026-12-02 — Fundo #fefefe (não o Parchment #fdfdf7 do guia) e cards só brancos — pedido do usuário.
+- 2026-12-02 — Painéis flutuantes com sombra simples; títulos grandes; sem subtítulos, descrições longas e notas — pedido do usuário.
+- 2026-12-02 — Venda = ponto preto, locação = ponto Evergreen; azul reservado para ação e seleção — o guia pede uma cor de ação só.
+- 2026-12-02 — Cena 3D neutralizada (prédios quase brancos, telhados cerâmicos bem suaves, árvores Evergreen, imóveis em azul claro) — combinar com a paleta contida.
 - 2026-12-02 — Celular: ficha ocupa os 60% de baixo e a câmera desloca o alvo para o prédio aparecer em cima.
 
 ## Open questions
-- Adotar o guia de estilo Samara (STYLE-REFERENCE.md) no protótipo? Ele conflita com as escolhas atuais: azul #0096f7 como única cor de ação (hoje verde-petróleo/âmbar), fundo #fdfdf7, fonte Regola/Plus Jakarta Sans (hoje Inter + Fraunces), raio 12px.
 - Nome/marca real do corretor para o protótipo?
-- Cores e fontes definitivas (hoje assumidas).
+- Licenciar a fonte Regola ou manter a Plus Jakarta Sans?
 - Fotos reais dos imóveis (protótipo usa fotos de exemplo).
