@@ -207,7 +207,7 @@ export const demoListings: readonly ListingPublic[] = [
     mobiliado: true,
     caracteristicas: ['ar_condicionado', 'lavanderia', 'dispensa_fiador'],
     fotos: [2, 18, 10],
-    localizacao: street('Centro', 'Rua Coronel Fernando Prestes', -23.65989, -46.527755),
+    localizacao: street('Centro', 'Rua Coronel Fernando Prestes', -23.660516, -46.528442),
   }),
   listing('a4', 22, {
     ...apartment,
