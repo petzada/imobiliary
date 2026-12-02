@@ -239,6 +239,8 @@ const inputs: { [K in Exclude<ServerFnName, 'admin.enterSupport'>]: FnInput<K> }
   },
   'notifications.unsubscribePush': { endpoint: 'https://push.example.com/1' },
   'notifications.preferences': { alterar: { push: true } },
+  'privacy.list': page,
+  'privacy.resolve': { requestId: 'pedido-demo', decisao: 'resolvido' },
   'admin.creciQueue': page,
   'admin.creciDecide': { orgId: 'org-fila', decisao: 'aprovado' },
   'admin.orgs': page,
@@ -257,6 +259,18 @@ describe('stubs das server functions', () => {
     }
     expect(() => callServerFnStub('admin.enterSupport', { orgId: 'org-demo' })).toThrow(
       'O cliente não autorizou',
+    );
+  });
+
+  it('resolve pedidos do titular e enfileira a exportação completa (ADR 0003)', () => {
+    const resolve = (requestId: string) =>
+      callServerFnStub('privacy.resolve', { requestId, decisao: 'resolvido' });
+    expect(resolve('pedido-demo').arquivo).toBeNull();
+    expect(resolve('pedido-demo-2').arquivo?.nomeArquivo).toBe('titular.csv');
+    const { id } = callServerFnStub('exports.requestFullExport', {});
+    const meta = { id: 'msg-2', ocorridoEm: '2026-12-02T12:00:00Z' };
+    expect(queueMessage('export.run', { orgId: 'org-demo', exportJobId: id }, meta).tipo).toBe(
+      'export.run',
     );
   });
 

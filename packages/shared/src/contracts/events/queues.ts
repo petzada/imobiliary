@@ -27,6 +27,8 @@ export const QUEUE_PAYLOADS = {
   ]),
   'poi.updated': z.strictObject({ codigoIbge: CodigoIbge, versao: text(40) }),
   'import.run': z.strictObject({ orgId: Id, importJobId: Id }),
+  /** Exportação completa da conta (E13-06, ADR 0003). */
+  'export.run': z.strictObject({ orgId: Id, exportJobId: Id }),
   'retention.run': cron,
   'listing.lifecycle': cron,
 };
@@ -58,6 +60,7 @@ export const QUEUE_ROUTES: Record<QueueEventName, QueueRoute> = {
   'coverage.published': { produz: ['E04'], consome: ['E04-09', 'E07-09'] },
   'poi.updated': { produz: ['E04'], consome: ['E07-04'] },
   'import.run': { produz: ['E13'], consome: ['E13'] },
+  'export.run': { produz: ['E13'], consome: ['E13'] },
   'retention.run': { produz: ['cron'], consome: ['E18-04'] },
   'listing.lifecycle': { produz: ['cron'], consome: ['E10-06'] },
 };
@@ -78,6 +81,7 @@ export const QueueMessage = z.discriminatedUnion('tipo', [
   message('coverage.published'),
   message('poi.updated'),
   message('import.run'),
+  message('export.run'),
   message('retention.run'),
   message('listing.lifecycle'),
 ]);

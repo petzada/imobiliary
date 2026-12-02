@@ -5,6 +5,7 @@ import type {
   LeadEvent,
   LeadSummary,
   ListingPrivate,
+  PrivacyRequestItem,
   Org,
   PanelPhoto,
   User,
@@ -185,6 +186,25 @@ export const demoVisits: readonly VisitSummary[] = [
     imovel: ref('h1'),
     lead: { id: 'lead-2', nome: 'Ana Exemplo', telefone: '11900000001' },
   },
+];
+
+const privacyRequest = (
+  id: string,
+  tipo: PrivacyRequestItem['tipo'],
+  leadId: string,
+): PrivacyRequestItem => ({
+  id,
+  tipo,
+  status: 'aberto',
+  criadoEm: DEMO_NOW,
+  prazoEm: '2026-12-17T12:00:00-03:00',
+  resolvidoEm: null,
+  leads: demoLeads.filter((item) => item.id === leadId),
+});
+
+export const demoPrivacyRequests: readonly PrivacyRequestItem[] = [
+  privacyRequest('pedido-demo', 'exclusao', 'lead-2'),
+  privacyRequest('pedido-demo-2', 'portabilidade', 'lead-3'),
 ];
 
 export const demoLeadEvents = (leadId: string): LeadEvent[] => [

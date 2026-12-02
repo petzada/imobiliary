@@ -32,6 +32,7 @@ import {
   demoLeads,
   demoOrgPrivate,
   demoPanelPhotos,
+  demoPrivacyRequests,
   demoPrivateListings,
   demoUser,
   demoVisits,
@@ -528,6 +529,35 @@ export const serverFnStubs: Handlers = {
     ...{ whatsapp: true, email: true, push: false, resumoDiario: false },
     ...defined(alterar ?? {}),
   }),
+
+  'privacy.list': (input) =>
+    page(
+      demoPrivacyRequests.filter((item) => !input.status || item.status === input.status),
+      input,
+    ),
+  'privacy.resolve': (input) => {
+    const request = byId(demoPrivacyRequests, input.requestId);
+    const correction = input.decisao === 'resolvido' ? input.correcao : undefined;
+    if (correction && request.tipo !== 'correcao') {
+      throw new ApiException('validacao', 'Correção só em pedido de correção');
+    }
+    const wantsData =
+      input.decisao === 'resolvido' && ['acesso', 'portabilidade'].includes(request.tipo);
+    return {
+      pedido: {
+        ...request,
+        status: input.decisao,
+        resolvidoEm: DEMO_NOW,
+        leads: request.leads.map((lead) => ({ ...lead, ...defined(correction ?? {}) })),
+      },
+      arquivo: wantsData
+        ? csv('titular.csv', [
+            ['Nome', 'Telefone', 'Imóvel'],
+            ...request.leads.map((lead) => [lead.nome, lead.telefone, lead.imovel.titulo]),
+          ])
+        : null,
+    };
+  },
 
   'admin.creciQueue': (input) =>
     page(

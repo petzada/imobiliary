@@ -1,4 +1,5 @@
-// Cada item do PRD §10.5, transcrito, contra o que o pacote exporta. Falta ou sobra quebra.
+// Cada item do PRD §10.5 e do ADR 0003, transcrito, contra o que o pacote exporta. Falta ou sobra
+// quebra.
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
@@ -46,7 +47,7 @@ GET /{arquivo}/{z}/{x}/{y} E01
 GET /coverage.json E04
 `;
 
-/** §10.5.2: épico, namespace e funções. */
+/** §10.5.2: épico, namespace e funções. A última linha vem do ADR 0003. */
 const SERVER = `
 E10 listings list get createDraft updateStep publish setStatus duplicate trash restore confirmAvailable
 E10 photos createUploadUrl completeUpload reorder setCover remove
@@ -63,9 +64,10 @@ E09 org get update checkSlug grantSupportAccess revokeSupportAccess
 E10 geo cep nearestStreet buildingAt
 E11 notifications subscribePush unsubscribePush preferences
 E16 admin creciQueue creciDecide orgs enterSupport reports coverage reprocessCoverage whatsappStatus aiCosts setBeta
+E18 privacy list resolve
 `;
 
-/** §10.5.5: evento, quem produz e quem consome. */
+/** §10.5.5: evento, quem produz e quem consome. `export.run` vem do ADR 0003. */
 const QUEUES = `
 photo.process | E10 | E10
 photo.ready | E10 | E10 E14
@@ -78,6 +80,7 @@ coverage.expand | E04 | E04-09
 coverage.published | E04 | E04-09 E07-09
 poi.updated | E04 | E07-04
 import.run | E13 | E13
+export.run | E13 | E13
 retention.run | cron | E18-04
 listing.lifecycle | cron | E10-06
 `;

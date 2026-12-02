@@ -12,6 +12,7 @@ import { leadsFns, visitsFns } from './leads';
 import { listingsFns } from './listings';
 import { notificationsFns } from './notifications';
 import { photosFns } from './photos';
+import { privacyFns } from './privacy';
 import { teamFns } from './team';
 import { exportsFns, importsFns } from './transfers';
 
@@ -26,6 +27,7 @@ export * from './leads';
 export * from './listings';
 export * from './notifications';
 export * from './photos';
+export * from './privacy';
 export * from './team';
 export * from './transfers';
 
@@ -44,6 +46,7 @@ export const SERVER_NAMESPACES = {
   org: orgFns,
   geo: geoFns,
   notifications: notificationsFns,
+  privacy: privacyFns,
   admin: adminFns,
 };
 
