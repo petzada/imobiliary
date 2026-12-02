@@ -17,7 +17,6 @@ import {
   usdEmCentavos,
 } from '@imobiliary/shared/ai';
 import {
-  type AccountStatus,
   AI_ORG_MONTHLY_CAP_USD,
   AI_TEXTS_PER_SEAT_MONTH,
   type AiTone,
@@ -28,15 +27,10 @@ import {
   type QueueMessage,
 } from '@imobiliary/shared/contracts';
 import { and, desc, eq, gte, inArray, isNull, lt, sql } from 'drizzle-orm';
+import type { ContextoMembro } from '../org/acesso';
 
 /** O recorte do contexto de membro (E09-02) que a IA usa: organização e usuário vêm da sessão. */
-export interface ContextoDeIa {
-  orgId: string;
-  userId: string;
-  statusConta: AccountStatus;
-  /** Transação com o contexto do RLS da organização. */
-  noBanco: <T>(run: (tx: Transaction) => Promise<T>) => Promise<T>;
-}
+export type ContextoDeIa = Pick<ContextoMembro, 'orgId' | 'userId' | 'statusConta' | 'noBanco'>;
 
 type MensagemDeIa = Extract<QueueMessage, { tipo: 'ai.text' | 'ai.photos' }>;
 export type PublicarNaFila = (mensagem: MensagemDeIa) => Promise<unknown>;
