@@ -17,7 +17,7 @@ O dump tem dados pessoais, hashes de senha e o segredo da localização: o bucke
 
 ### Preparar a máquina
 
-Precisa do cliente do PostgreSQL 17 (`pg_dump`, `pg_restore`).
+Precisa do cliente do PostgreSQL 17 (`pg_dump`, `pg_restore`, `psql`).
 
 - Windows: `pnpm db:pg-tools` baixa os binários portáteis oficiais (EDB, indicados em <https://www.postgresql.org/download/windows/>) de <https://get.enterprisedb.com/postgresql/postgresql-17.12-2-windows-x64-binaries.zip>, confere o SHA-256 publicado e extrai em `pipeline/.cache/tools/` do checkout principal (`PIPELINE_CACHE` muda o lugar). São 370 MB de download.
 - Outros sistemas: pacote `postgresql-client-17` ou `PG_BIN=<pasta dos binários>`.
@@ -66,7 +66,7 @@ A restauração cria um banco **novo** e nunca grava por cima de um existente. N
    PowerShell: `$env:RESTORE_DATABASE_URL = '<conexão>'`; bash: `export RESTORE_DATABASE_URL='<conexão>'`.
 3. Escolha o backup: `pnpm db:backup --list`.
 4. Restaure: `pnpm db:restore [--backup=<id>] [--database=<nome>]` (padrão: o último, no banco `imobiliary_restore_<id>`).
-5. O comando só termina com sucesso se contagens, somas e catálogo baterem com o manifesto. Se falhar, apaga o banco que criou.
+5. O comando só termina com sucesso se contagens, somas e catálogo baterem com o manifesto. Se falhar, apaga o banco que criou. Se for interrompido, ou avisar que não conseguiu apagar, apague o banco na mão: nunca aponte nada para uma restauração que não terminou com sucesso.
 6. Limpe a variável (`Remove-Item Env:RESTORE_DATABASE_URL` ou `unset RESTORE_DATABASE_URL`).
 
 Teste de restauração (faça todo mês): passos 1 a 6 e apague a branch.
@@ -99,6 +99,15 @@ Nada disto existe ainda; até lá não há backup de produção.
 4. **Vigia no Worker**: ligar `watchBackups` a um cron de `apps/jobs`, com o binding do bucket de backups.
 5. **Restauração num projeto Neon sem os papéis** (o teste usou uma branch, que já os tem; os papéis são criados pelos mesmos blocos das migrações 0002 e 0003) e medição do RTO.
 6. Decidir se o dump também é cifrado antes do upload (o R2 já cifra em repouso).
+
+## Painel instalável e Web Push (E09-05, RF-52)
+
+- **Chaves VAPID locais:** `pnpm --filter @imobiliary/web vapid` grava o par no `.dev.vars` da raiz, sem imprimir. `pnpm dev` leva as chaves ao Worker; `pnpm preview` usa um par descartável. Sem chaves, a tela não oferece os avisos.
+- **No deploy:** gerar um par próprio e gravar `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e, opcionalmente, `VAPID_SUBJECT` (`mailto:` do suporte) com `wrangler secret put` no Worker do app e no dos jobs (E11-04). Trocar o par invalida todas as inscrições.
+- **Ícones e manifesto:** `pnpm --filter @imobiliary/web pwa` regenera `apps/web/public/pwa/` a partir dos tokens.
+- **Service worker** (`apps/web/public/sw-painel.js`): só no domínio raiz; guarda apenas `/assets/` e `/pwa/`. Ao mudar o que ele guarda, troque o nome do cache. Tela nova na raiz do grupo `(painel)` entra na lista `TELAS` (o teste `pwa.test.ts` cobra).
+- **Provas locais:** `pnpm --filter @imobiliary/web test:e2e` (instalabilidade pelo Chromium, inscrição e entrega com serviço de push falso).
+- **Conferência em aparelho (pendente do primeiro deploy, exige HTTPS):** no Android, abrir `/painel` no Chrome, instalar, ativar os avisos e receber um envio real; no iPhone (iOS 16.4+), Safari › Compartilhar › Adicionar à Tela de Início, abrir pelo ícone, entrar e ativar os avisos.
 
 ## Segredo do `ip_hash` (E18-01)
 

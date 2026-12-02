@@ -1,6 +1,6 @@
 # Laboratório de aparelhos (E20-04, RNF-52)
 
-Referência fixa para as metas da §9.7. Estado: laboratório pronto; **a primeira medição do M0 está pendente** (depende da página do E05-01 e, para valer em aparelho, de uma pessoa).
+Referência fixa para as metas da §9.7. Estado: primeira medição do M0 feita no substituto (E05-01, [ADR 0001](../../adr/0001-prova-mapa.md)); **a medição em aparelho está pendente** e depende de uma pessoa.
 
 ## Aparelhos de referência
 

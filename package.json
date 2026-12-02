@@ -9,6 +9,7 @@
   "scripts": {
     "verify": "node scripts/verify.mjs",
     "verify:full": "node scripts/verify.mjs --full",
+    "orcamento-js": "node scripts/orcamento-js.mjs",
     "e2e": "turbo run build --filter=@imobiliary/web --output-logs=errors-only && pnpm --filter @imobiliary/tests e2e",
     "prepare": "node scripts/install-hooks.mjs",
     "build": "turbo run build",
