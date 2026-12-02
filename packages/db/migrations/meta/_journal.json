@@ -64,6 +64,13 @@
       "when": 1796206251839,
       "tag": "0008_feed_token",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796216813692,
+      "tag": "0009_cobranca_asaas",
+      "breakpoints": true
     }
   ]
 }

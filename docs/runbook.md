@@ -112,3 +112,32 @@ Nada disto existe ainda; até lá não há backup de produção.
 ## Segredo do `ip_hash` (E18-01)
 
 `IP_HASH_SALT` (32 caracteres ou mais, aleatório, um por ambiente) é o sal do `hashIp` (`@imobiliary/shared/consent`). Gere com `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"` e guarde como Wrangler secret (local: `.dev.vars`). Sem ele, a captura falha. Trocá-lo não apaga a prova, mas os hashes novos deixam de bater com os antigos (limite de taxa por IP).
+## Cobrança com o Asaas (E15-01, RF-81)
+
+Código em `apps/web/src/server/billing`. `subscription` e `invoice` são o espelho do Asaas, gravados só pelo login de jobs (`HYPERDRIVE_JOBS` no app; local: `DATABASE_JOBS_URL`). Cartão é digitado na fatura do Asaas.
+
+### Variáveis (Worker do app)
+
+| Nome | Uso |
+|---|---|
+| `ASAAS_AMBIENTE` | `sandbox` (preview) ou `producao`, já no `wrangler.jsonc` |
+| `ASAAS_API_KEY` | Segredo (`wrangler secret put`). No modo local, sem ela vale o Asaas falso, em memória |
+| `ASAAS_WEBHOOK_TOKEN` | Segredo, aleatório, de 32 a 255 caracteres; o mesmo cadastrado no webhook do Asaas. Sem ele, todo webhook recebe 401 |
+| `ASAAS_NFSE_CODIGO`, `ASAAS_NFSE_SERVICO`, `ASAAS_NFSE_ISS` | Serviço municipal e ISS (%) da NFS-e, definidos com a contabilidade. Sem eles não se cria assinatura. O envio supõe Simples Nacional |
+
+### Webhook
+
+No painel do Asaas: URL `https://imobiliary.com.br/api/webhooks/asaas`, token acima, eventos de cobranças, assinaturas e notas fiscais, envio sequencial.
+
+- Cada evento só dispara a releitura do estado no Asaas: repetição e ordem trocada não mudam o resultado. Os ids recebidos ficam em `webhook_event` (`fonte = 'asaas'`).
+- Falha nossa ou do Asaas responde 503 e o Asaas reentrega. Depois de 15 falhas seguidas ele pausa a fila e guarda os eventos por 14 dias: corrija a causa (Sentry, `origem: asaas`) e reative no painel.
+
+### Conferir no sandbox antes de produção
+
+Nada foi provado contra o Asaas real (o falso segue a documentação pública). Com a conta sandbox:
+
+1. Assinatura em cartão criada sem dados de cartão gera fatura (`invoiceUrl`) que guarda o cartão para as renovações.
+2. `GET` de assinatura e de cobrança removidas devolve o objeto com `deleted: true`.
+3. `GET /subscriptions/{id}/invoiceSettings` responde 404 quando não há configuração, e a NFS-e sai na confirmação do pagamento.
+4. Pix copia e cola disponível para cobrança com vencimento no fim do teste.
+5. Ciclo: assinar (Pix, boleto, cartão), renovar, vencer, pagar, cancelar.
