@@ -3,6 +3,7 @@ import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { applyLocalEnv } from '../../scripts/local-env.mjs';
+import { varsLocais } from './src/server/auth/vars-locais.mjs';
 
 // Ambiente do wrangler.jsonc usado por dev, preview e build.
 process.env.CLOUDFLARE_ENV ??= 'dev';
@@ -13,7 +14,12 @@ export default defineConfig(({ command }) => {
   return {
     plugins: [
       // O plugin do Cloudflare vem antes do Start.
-      cloudflare({ viteEnvironment: { name: 'ssr' }, inspectorPort: false }),
+      cloudflare({
+        viteEnvironment: { name: 'ssr' },
+        inspectorPort: false,
+        // Variáveis de autenticação do `.dev.vars`; pelo mesmo motivo, fora do build.
+        ...(command === 'serve' && { config: { vars: varsLocais() } }),
+      }),
       tanstackStart(),
       react(),
     ],
