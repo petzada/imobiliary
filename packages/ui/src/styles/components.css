@@ -410,3 +410,9 @@ textarea.ui-input {
     animation: ui-pulse 1.4s ease-in-out infinite;
   }
 }
+
+/* Icon */
+.ui-icon {
+  flex: none;
+  vertical-align: middle;
+}
