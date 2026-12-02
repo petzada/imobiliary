@@ -102,6 +102,8 @@ export default {
 `,
     );
     write('src/start.ts', `export { startInstance } from '../../../src/start';\n`);
+    // A entrada do Worker é o `main` do wrangler.jsonc.
+    write('src/worker.ts', `export { default } from '../../../src/worker';\n`);
     write(
       'src/routes/contexto.ts',
       `import { createFileRoute } from '@tanstack/react-router';

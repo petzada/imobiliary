@@ -12,6 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@imobiliary/observability": "workspace:*",
     "@imobiliary/shared": "workspace:*"
   },
   "devDependencies": {

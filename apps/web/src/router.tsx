@@ -2,6 +2,7 @@ import { QueryClient } from '@tanstack/react-query';
 import { createRouter } from '@tanstack/react-router';
 import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query';
 import { NotFound } from './not-found';
+import { observeRouter, sendError } from './observability/client';
 import { routeTree } from './routeTree.gen';
 import { hostRewrite } from './tenant/rewrite';
 
@@ -13,9 +14,11 @@ export function getRouter() {
     context: { queryClient },
     rewrite: hostRewrite,
     defaultNotFoundComponent: NotFound,
+    defaultOnCatch: sendError,
     defaultPreload: 'intent',
     scrollRestoration: true,
   });
   setupRouterSsrQueryIntegration({ router, queryClient });
+  observeRouter(router);
   return router;
 }
