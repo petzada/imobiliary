@@ -117,8 +117,8 @@ Status: pendente · em andamento · PR aberto · no épico · na main · bloquea
 
 | Issue | Status | PR | Agente/modelo | Observações |
 |---|---|---|---|---|
-| E09-01 Autenticação | PR aberto | [#29](https://github.com/petzada/imobiliary/pull/29) | sonnet/high | resolvendo conflito com E01-06 |
-| E09-02 Organizações e papéis | pendente | | | |
+| E09-01 Autenticação | no épico | [#29](https://github.com/petzada/imobiliary/pull/29) | sonnet/high | Resend, Turnstile e Google atrás de interfaces |
+| E09-02 Organizações e papéis | em andamento |  | sonnet/high |  |
 | E09-03 Onboarding | pendente | | | |
 | E09-04 Perfil e marca | pendente | | | |
 | E09-05 Painel instalável (PWA) | pendente | | | |
