@@ -1,0 +1,6 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { OkPage } from '../../../ok-page';
+
+export const Route = createFileRoute('/(admin)/admin/')({
+  component: () => <OkPage id="admin" />,
+});

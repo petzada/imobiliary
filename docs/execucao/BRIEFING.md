@@ -27,7 +27,7 @@ Deploy (`wrangler deploy` e afins), criar contas, comprar, enviar mensagens ou e
 4. Sem dado pessoal em log, sem coordenada exata em resposta pública, RLS respeitado.
 
 ## Entrega
-- Commits em português, no imperativo, **sem linhas de atribuição**. Antes do push final, `git fetch` e rebase sobre `origin/<epic>`.
+- Commits em português, no imperativo, **sem linhas de atribuição**. Antes do push final, `git fetch` e atualize com o épico: rebase se a branch ainda não foi enviada; se já foi, `git merge origin/<epic>` (nunca force push). Conflito em `pnpm-lock.yaml`: regenere com `pnpm i`.
 - `git push -u origin <branch>` e `gh pr create --base <epic> --title "[Exx-yy] ..."`; no corpo, a "Entrega esperada" marcada item a item, como foi provada, RF/RNF cobertos. Sem linhas de atribuição. PR ideal ≤ 400 linhas úteis. Não faça merge.
 - Escalonamento: depois de 2 tentativas falhas no mesmo problema, ou bloqueio técnico, **pare** e devolva `STATUS: BLOQUEADO` com o diagnóstico (deixe o trabalho commitado na branch). Não chame outros agentes. Não pergunte nada à pessoa responsável: escolha a opção conservadora e reversível e relate.
 
