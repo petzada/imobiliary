@@ -10,17 +10,18 @@ import { destinoSeguro } from '../../../server/auth/regras';
 import { NovaOrganizacao } from '../../../server/org/entradas';
 import { criarMinhaOrganizacao } from '../../../server/org/funcoes';
 import { cabecalho } from '../-auth/cabecalho';
-import { authClient } from '../-auth/cliente';
+import { titulosOrg } from '../-titulos';
 import { Enviar, Erro, Tela } from '../-auth/Tela';
 import { textos } from '../-auth/textos';
 import { textosOrg } from '../-org/textos';
 import { useFuncao } from '../-org/useFuncao';
+import { sair } from '../-pwa/sair';
 
 export const Route = createFileRoute('/(painel)/cadastro/organizacao')({
   validateSearch: (busca: Record<string, unknown>): { redirecionar?: string } => ({
     ...(typeof busca.redirecionar === 'string' && { redirecionar: busca.redirecionar }),
   }),
-  head: cabecalho(textosOrg.criarTitulo),
+  head: cabecalho(titulosOrg.criarTitulo),
   component: CriarOrganizacao,
 });
 
@@ -92,11 +93,7 @@ function CriarOrganizacao() {
       </form>
       <nav className="auth-links">
         {painel?.atual && <Link to="/painel">{textos.voltar}</Link>}
-        <button
-          type="button"
-          className="auth-elo"
-          onClick={() => void authClient.signOut().then(() => window.location.assign('/entrar'))}
-        >
+        <button type="button" className="auth-elo" onClick={() => void sair()}>
           {textos.sair}
         </button>
       </nav>

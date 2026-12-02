@@ -66,6 +66,7 @@ O dono do banco ignora o RLS (\`BYPASSRLS\` no Neon): **o produto nunca conecta 
 - Domínio (\`domain\`): a aplicação cadastra pendente, pede nova verificação (\`verificando\`) e remove; não troca host nem tipo. \`ativo\`, \`erro\` e \`verificado_em\` são dos jobs e da administração. Antes de ativar, o job confere no provedor que o host verificado é o da linha (\`cf_hostname_id\` é escrito pela aplicação).
 - Tabela nova com \`org_id\`: na mesma migração, ligue o RLS, crie as políticas e dê os \`GRANT\`; acrescente em \`test/fixtures.ts\`. Sem \`GRANT\`, ninguém acessa.
 - Consulta sem contexto (token de feed, webhook): crie uma função \`SECURITY DEFINER\` que devolva só o \`org_id\`, como \`app.org_por_host\`.
+- A view pública e o desbloqueio são do papel \`imobiliary_vitrine\`, que o dono do banco não herda. Para mudar privilégios deles numa migração: \`SET LOCAL ROLE imobiliary_vitrine\` e depois \`RESET ROLE\`; sem isso o \`GRANT\`/\`REVOKE\` só avisa e não vale. Não ligue \`INHERIT\`: papéis são do servidor inteiro.
 
 ## Localização pública (RNF-20)
 

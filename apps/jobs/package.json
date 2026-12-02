@@ -12,11 +12,15 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.14.0",
     "@imobiliary/db": "workspace:*",
     "@imobiliary/observability": "workspace:*",
-    "@imobiliary/shared": "workspace:*"
+    "@imobiliary/shared": "workspace:*",
+    "drizzle-orm": "0.45.4",
+    "pg": "8.23.1"
   },
   "devDependencies": {
+    "@types/pg": "8.23.1",
     "wrangler": "4.169.1"
   }
 }
