@@ -6,15 +6,18 @@
   "exports": {
     ".": "./src/index.ts",
     "./styles.css": "./src/styles/index.css",
-    "./tokens.css": "./src/styles/tokens.css"
+    "./tokens.css": "./src/styles/tokens.css",
+    "./pins": "./src/pins.ts",
+    "./sprite/*": "./dist/sprite/*"
   },
   "scripts": {
     "lint": "eslint . && node scripts/lint-cores.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "catalog": "ladle serve",
-    "catalog:build": "ladle build",
-    "catalog:check": "ladle build && node scripts/verifica-catalogo.mjs"
+    "build": "node scripts/gera-sprite.mjs",
+    "catalog": "pnpm build && ladle serve",
+    "catalog:build": "pnpm build && ladle build",
+    "catalog:check": "pnpm build && ladle build && node scripts/verifica-catalogo.mjs"
   },
   "peerDependencies": {
     "react": "^19.0.0",
@@ -23,6 +26,7 @@
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@ladle/react": "5.1.1",
+    "@resvg/resvg-js": "2.6.2",
     "@testing-library/react": "16.3.3",
     "@testing-library/user-event": "14.6.13",
     "@types/react": "19.3.3",
@@ -34,6 +38,7 @@
     "react-dom": "19.3.1"
   },
   "dependencies": {
+    "lucide-react": "1.85.0",
     "radix-ui": "1.8.1"
   }
 }
