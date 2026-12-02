@@ -2,10 +2,10 @@
 // Sem APIs do Worker: os testes rodam este mesmo código.
 import { pushSubscription } from '@imobiliary/db';
 import { ApiException, type FnParsed } from '@imobiliary/shared/contracts';
+import { deBase64Url } from '@imobiliary/shared/notify';
 import { and, desc, eq, inArray } from 'drizzle-orm';
 
 import type { ContextoUsuario } from '../org/acesso';
-import { deBase64Url } from './web-push';
 
 export const LIMITE_DE_APARELHOS = 10;
 

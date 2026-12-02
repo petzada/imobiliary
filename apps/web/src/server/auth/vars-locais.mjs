@@ -42,6 +42,9 @@ const NOMES = [
   'VAPID_PUBLIC_KEY',
   'VAPID_PRIVATE_KEY',
   'VAPID_SUBJECT',
+  // Webhook do WhatsMiau (E11-04).
+  'WHATSMIAU_WEBHOOK_SECRET',
+  'WHATSMIAU_INSTANCE',
 ];
 
 export function varsLocais(arquivo = RAIZ) {
