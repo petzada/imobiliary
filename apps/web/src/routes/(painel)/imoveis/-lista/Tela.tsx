@@ -180,6 +180,8 @@ function Lista() {
     } catch (falha) {
       setAberto(null);
       setErro(isApiFailure(falha) ? falha.body.message : SEM_CONEXAO);
+      // Um lote pode ter sido gravado antes da falha: a lista mostra o que ficou.
+      await router.invalidate().catch(() => undefined);
     } finally {
       setEnviando(false);
     }
