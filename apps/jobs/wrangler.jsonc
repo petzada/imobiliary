@@ -14,9 +14,13 @@
   // Bindings não são herdados: todo ambiente declara os seus. Hyperdrive: a mesma
   // configuração do apps/web, com o cache de consultas DESLIGADO (PRD §11.3).
   // Mensagem que esgota as 3 reentregas vai para a fila `-dlq` do ambiente.
+  // Avisos (E11-04): segredos `RESEND_API_KEY`, `EMAIL_REMETENTE` e o par VAPID; `PAINEL_URL` se o
+  // domínio não for o de produção. `AVISOS_SEM_CHAVE=falso` finge o envio em dev e preview. A fila
+  // `notify-send` fecha o lote em 1 s: o aviso de lead tem 1 minuto (RF-52). WhatsApp: segredo
+  // `WHATSMIAU_API_KEY` e variável `WHATSMIAU_INSTANCE` (docs/runbook.md).
   "env": {
     "dev": {
-      "vars": { "AI_SEM_CHAVE": "gravado" },
+      "vars": { "AI_SEM_CHAVE": "gravado", "AVISOS_SEM_CHAVE": "falso" },
       "triggers": { "crons": ["0 6 * * *", "0 11 * * *"] },
       "hyperdrive": [
         {
@@ -57,7 +61,12 @@
           },
           { "queue": "imobiliary-dev-ai-text", "dead_letter_queue": "imobiliary-dev-dlq" },
           { "queue": "imobiliary-dev-ai-photos", "dead_letter_queue": "imobiliary-dev-dlq" },
-          { "queue": "imobiliary-dev-notify-send", "dead_letter_queue": "imobiliary-dev-dlq" },
+          {
+            "queue": "imobiliary-dev-notify-send",
+            "dead_letter_queue": "imobiliary-dev-dlq",
+            "max_batch_size": 5,
+            "max_batch_timeout": 1,
+          },
           { "queue": "imobiliary-dev-coverage-expand", "dead_letter_queue": "imobiliary-dev-dlq" },
           {
             "queue": "imobiliary-dev-coverage-published",
@@ -75,7 +84,7 @@
       },
     },
     "preview": {
-      "vars": { "AI_SEM_CHAVE": "gravado" },
+      "vars": { "AI_SEM_CHAVE": "gravado", "AVISOS_SEM_CHAVE": "falso" },
       "triggers": { "crons": ["0 6 * * *", "0 11 * * *"] },
       "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "PLACEHOLDER_HYPERDRIVE_ID_PREVIEW" }],
       "r2_buckets": [
@@ -127,6 +136,8 @@
           {
             "queue": "imobiliary-preview-notify-send",
             "dead_letter_queue": "imobiliary-preview-dlq",
+            "max_batch_size": 5,
+            "max_batch_timeout": 1,
           },
           {
             "queue": "imobiliary-preview-coverage-expand",
@@ -196,7 +207,12 @@
           },
           { "queue": "imobiliary-prod-ai-text", "dead_letter_queue": "imobiliary-prod-dlq" },
           { "queue": "imobiliary-prod-ai-photos", "dead_letter_queue": "imobiliary-prod-dlq" },
-          { "queue": "imobiliary-prod-notify-send", "dead_letter_queue": "imobiliary-prod-dlq" },
+          {
+            "queue": "imobiliary-prod-notify-send",
+            "dead_letter_queue": "imobiliary-prod-dlq",
+            "max_batch_size": 5,
+            "max_batch_timeout": 1,
+          },
           {
             "queue": "imobiliary-prod-coverage-expand",
             "dead_letter_queue": "imobiliary-prod-dlq",

@@ -1,7 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { webhookStub } from '../../../../server/stubs/http';
+import { whatsmiauWebhookHandler } from '../../../../server/notifications/whatsmiau-http';
 
-// E11: troque o stub pelo handler real.
 export const Route = createFileRoute('/api/webhooks/whatsmiau/')({
-  server: { handlers: { POST: webhookStub('whatsmiau') } },
+  server: { handlers: { POST: whatsmiauWebhookHandler } },
 });
