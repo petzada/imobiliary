@@ -18,6 +18,7 @@
     "db:generate": "pnpm --filter @imobiliary/db generate",
     "db:migrate": "pnpm --filter @imobiliary/db migrate",
     "db:rollback": "pnpm --filter @imobiliary/db rollback",
+    "db:logins": "pnpm --filter @imobiliary/db logins",
     "db:docs": "pnpm --filter @imobiliary/db gen:docs"
   },
   "devDependencies": {

@@ -14,23 +14,29 @@ import {
   organization as organizationTable,
   user,
 } from '../src';
-import { createTestDatabase, type TestDatabase } from '../src/testing';
+import { connectAs, createTestDatabase, type TestDatabase } from '../src/testing';
 
 // Gerados na hora: não há credencial no repositório.
 const password = randomBytes(18).toString('base64url');
 const baseURL = 'http://localhost:3000';
 
 let database: TestDatabase;
+/** O Better Auth conecta com o papel próprio dele (E02-02). */
+let login: Awaited<ReturnType<typeof connectAs>>;
 beforeAll(async () => {
   database = await createTestDatabase();
+  login = await connectAs(database.url, 'auth');
 });
-afterAll(() => database?.drop());
+afterAll(async () => {
+  await login?.close();
+  await database?.drop();
+});
 
 const createAuth = () =>
   betterAuth({
     baseURL,
     secret: randomBytes(32).toString('base64url'),
-    database: drizzleAdapter(database.db, { provider: 'pg', schema: authSchema }),
+    database: drizzleAdapter(login.db, { provider: 'pg', schema: authSchema }),
     user: authUserOptions,
     emailAndPassword: { enabled: true },
     rateLimit: { enabled: true, storage: 'database' },

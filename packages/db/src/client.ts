@@ -3,7 +3,7 @@ import * as schema from './schema';
 
 export type Database = NodePgDatabase<typeof schema>;
 
-/** Recebe um `Pool` ou `Client` do `pg`. Contexto de organização (RLS) é da E02-02. */
+/** Recebe um `Pool` ou `Client` do `pg`. Consultas do produto rodam em `./access` (RLS). */
 export function createDatabase(client: NodePgClient): Database {
   return drizzle(client, { schema });
 }
