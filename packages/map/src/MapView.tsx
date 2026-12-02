@@ -73,7 +73,8 @@ export function MapView(props: MapViewComponentProps) {
     // Um mapa por montagem: o MapLibre ocupa um elemento próprio, trocado a cada remontagem.
     const element = document.createElement('div');
     element.style.cssText = 'width:100%;height:100%';
-    container.current!.append(element);
+    // `appendChild`: no app, os tipos do Workers trocam a assinatura de `Element.append`.
+    container.current!.appendChild(element);
     void import('./engine/engine')
       .then(({ createEngine }) =>
         createEngine({ container: element, props: () => latest.current, signal: abort.signal }),

@@ -118,6 +118,8 @@ R2, filas e Hyperdrive são simulados pelo Miniflare: nada é criado na Cloudfla
 | `pnpm --filter @imobiliary/web preview` | Build e `wrangler dev` do app |
 | `pnpm --filter @imobiliary/jobs dev` | `wrangler dev` das filas; dispare um cron em `/cdn-cgi/local/scheduled?cron=0+6+*+*+*` |
 
+**Vitrine local.** Sem banco, abra a demonstração em `http://marina-toledo.localhost:<porta>/` (no domínio raiz, `/vitrine` mostra a mesma demonstração enquanto `STUBS=demo`). O mapa só aparece com o Worker de tiles no ar (`pnpm --filter @imobiliary/tiles dev`, porta 8788); sem ele a vitrine mostra a lista e o aviso "Mapa indisponível no momento". Outra origem de tiles: `VITE_TILES_URL` no build. O sprite de pins é gerado em `apps/web/public/sprites` pelo `dev` e pelo `build`.
+
 No `apps/web`, cada grupo de rotas (`(site)`, `(vitrine)`, `(painel)`, `(admin)`) tem seu layout em `route.tsx`; rota nova é só um arquivo na pasta do épico. `routeTree.gen.ts` e `worker-configuration.d.ts` são gerados pelo `pnpm turbo` (lint, tipos, teste e build) e não vão para o git. Em `apps/jobs`, o épico dono preenche o consumidor em `src/<domínio>`.
 
 ## Observabilidade

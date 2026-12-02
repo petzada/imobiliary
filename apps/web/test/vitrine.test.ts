@@ -104,6 +104,65 @@ async function visibleAfter(path: string, titulo: string) {
   return performance.now() - start;
 }
 
+/** A tela da vitrine (`/`), como o navegador a recebe. */
+async function screen(org = 'alfa') {
+  const response = await server.fetch(`http://${org}-exemplo.imobiliary.com.br/`);
+  const html = await response.text();
+  const [header = ''] = /<header[^>]*data-legal="cabecalho"[^]*?<\/header>/.exec(html) ?? [];
+  return { status: response.status, html, header: header.replace(/<[^>]+>/g, ' ') };
+}
+
+describe('tela da vitrine', () => {
+  it('o cabeçalho vem do banco: nome e CRECI da conta, sem selo de exemplo (RF-03)', async () => {
+    const { organization } = alfa;
+    const { status, html, header } = await screen();
+    expect(status).toBe(200);
+    expect(header).toContain(organization.nomeVitrine);
+    expect(header).toContain(
+      `CRECI-${organization.creci.uf} ${organization.creci.numero}-${organization.creci.tipo}`,
+    );
+    expect(header).not.toMatch(/\bExemplo\b\s*$/);
+    expect(html.match(/data-legal="anuncio"/g)).toHaveLength(visible.length);
+    expect(html).toContain(`<title>${organization.nomeVitrine}</title>`);
+    // Nada de quem não aparece na vitrine: e-mail e telefone dos corretores ficam no banco.
+    for (const user of alfa.users) {
+      expect(html).not.toContain(user.email);
+      expect(html).not.toContain(user.telefone);
+    }
+  });
+
+  it('cada organização vê o próprio cabeçalho, também com o cache quente', async () => {
+    for (let i = 0; i < 2; i++) {
+      expect((await screen('alfa')).header).toContain(alfa.organization.nomeVitrine);
+      const other = await screen('beta');
+      expect(other.header).toContain(beta.organization.nomeVitrine);
+      expect(other.header).not.toContain(alfa.organization.nomeVitrine);
+    }
+  });
+
+  it('sem CRECI aprovado não há vitrine pública: 404 (RF-01)', async () => {
+    await database.pool.query(
+      `UPDATE organization SET creci_validado_em = NULL WHERE id = 'fix-beta'`,
+    );
+    try {
+      await publish('listing.changed', { orgId: 'fix-beta', listingId: beta.listings[0]!.id });
+      await vi.waitFor(async () => expect((await screen('beta')).status).toBe(404), {
+        timeout: 30_000,
+        interval: 250,
+      });
+    } finally {
+      await database.pool.query(
+        `UPDATE organization SET creci_validado_em = now() WHERE id = 'fix-beta'`,
+      );
+      await publish('listing.changed', { orgId: 'fix-beta', listingId: beta.listings[0]!.id });
+      await vi.waitFor(async () => expect((await screen('beta')).status).toBe(200), {
+        timeout: 30_000,
+        interval: 250,
+      });
+    }
+  });
+});
+
 describe('leitura pública', () => {
   it('a carteira traz só o que a vitrine mostra, no contrato', async () => {
     const { cards, headers } = await portfolio();
@@ -171,11 +230,18 @@ describe('leitura pública', () => {
     const texts = [all.text, ...sheets.map((sheet) => sheet.text)].join('\n');
     expect(texts).not.toMatch(/SEGREDO|\(Exemplo\), 98765|"geom[A-Z"_]|"cep"|"complemento"/);
 
+    // A tela leva os mesmos dados no HTML (lista e dados da hidratação): vale a mesma regra.
+    const html = (await screen()).html;
+    expect(html).toContain('data-legal="anuncio"');
+    expect(html).not.toMatch(/SEGREDO|98765|geom|complemento/);
+
     const hidden = exact.rows.filter((row) => row.nivel !== 'exata');
     expect(new Set(hidden.map((row) => row.nivel))).toEqual(new Set(['rua', 'aproximada']));
     for (const { id, lat, lon } of hidden) {
       expect(texts).not.toContain(`"lat":${lat},"lon":${lon}`);
       expect(texts).not.toContain(`[${lon},${lat}]`);
+      expect(html).not.toContain(String(lat));
+      expect(html).not.toContain(String(lon));
       const card = all.cards.find((item) => item.id === id);
       if (!card) continue;
       const north = (card.localizacao.ponto.lat - lat) * 111_000;

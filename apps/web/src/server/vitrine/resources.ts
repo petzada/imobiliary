@@ -9,9 +9,12 @@ import {
 } from '@imobiliary/shared/contracts';
 import { cacheKey } from '../tenant/resolve';
 
-export type Resource = { tipo: 'carteira'; filtros: Filters } | { tipo: 'imovel'; id: string };
+export type Resource =
+  { tipo: 'cabecalho' } | { tipo: 'carteira'; filtros: Filters } | { tipo: 'imovel'; id: string };
 
 const PORTFOLIO = httpPath('vitrineListings');
+/** Só chave de cache: o cabeçalho sai no HTML, não existe rota HTTP neste caminho. */
+const HEADER = '/api/v1/vitrine/cabecalho';
 const LISTING = /^\/api\/v1\/listings\/([^/]+)\/?$/;
 
 export const contentTypeOf = ({ tipo }: Resource): string =>
@@ -29,7 +32,9 @@ export function resourceFromUrl(url: URL): Resource | null {
  */
 export function resourceKey(host: string, resource: Resource): string {
   const url = new URL(`https://${host}`);
-  if (resource.tipo === 'carteira') {
+  if (resource.tipo === 'cabecalho') {
+    url.pathname = HEADER;
+  } else if (resource.tipo === 'carteira') {
     url.pathname = PORTFOLIO;
     url.search = serializeFilters(resource.filtros);
   } else {

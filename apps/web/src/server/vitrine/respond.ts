@@ -15,7 +15,7 @@ import { env } from 'cloudflare:workers';
 import { Client } from 'pg';
 import { BASE_DOMAINS, classifyHost } from '../../tenant/host';
 import { captureError, orgTags } from '../observability/report';
-import { publicStub } from '../stubs/fn';
+import { publicStub, vitrineHeaderStub } from '../stubs/fn';
 import { stubsEnabled } from '../stubs/gate';
 import { isDemoHost } from '../stubs/tenant';
 import type { TenantContext } from '../tenant/resolve';
@@ -26,7 +26,7 @@ import {
   visitorResponse,
   writeCache,
 } from './edge-cache';
-import { type Read, readListing, readPortfolio, type VitrineHost } from './queries';
+import { type Read, readHeader, readListing, readPortfolio, type VitrineHost } from './queries';
 import { contentTypeOf, type Resource, resourceFromUrl, resourceKey } from './resources';
 
 export async function withDatabase<T>(run: (db: Database) => Promise<T>): Promise<T> {
@@ -54,14 +54,18 @@ const query = (
   target: VitrineHost,
   resource: Resource,
 ): Promise<Read<unknown> | null> =>
-  resource.tipo === 'carteira'
-    ? readPortfolio(db, target, resource.filtros)
-    : readListing(db, target, resource.id);
+  resource.tipo === 'cabecalho'
+    ? readHeader(db, target)
+    : resource.tipo === 'carteira'
+      ? readPortfolio(db, target, resource.filtros)
+      : readListing(db, target, resource.id);
 
 const stub = (resource: Resource): unknown =>
-  resource.tipo === 'carteira'
-    ? publicStub('vitrineListings', { query: serializeFilters(resource.filtros) })
-    : publicStub('listing', { params: { id: resource.id } });
+  resource.tipo === 'cabecalho'
+    ? vitrineHeaderStub()
+    : resource.tipo === 'carteira'
+      ? publicStub('vitrineListings', { query: serializeFilters(resource.filtros) })
+      : publicStub('listing', { params: { id: resource.id } });
 
 /** `orgId: null` = demonstração, que não é cacheada. */
 async function load(
@@ -159,6 +163,8 @@ export const listingHandler = ({
 
 /** Para as server functions: mesma leitura e mesmo cache dos HTTP públicos. */
 export async function respondJson<T>(resource: Resource, tenant: TenantContext): Promise<T> {
+  // No site de vendas, `/vitrine` é a demonstração (RF-06): só existe onde os stubs estão ligados.
+  if (!tenant.org && stubsEnabled()) return stub(resource) as T;
   const response = await respond(resource, tenant, getRequest());
   return response.json();
 }

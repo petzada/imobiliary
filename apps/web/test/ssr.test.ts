@@ -17,17 +17,32 @@ beforeAll(async () => {
 });
 afterAll(() => server.close());
 
-describe.each([
-  ['/', 'site'],
-  ['/vitrine', 'vitrine'],
-])('rota %s', (path, id) => {
+describe('rota /', () => {
   it('responde com HTML renderizado no servidor', async () => {
-    const response = await server.fetch(path);
+    const response = await server.fetch('/');
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type')).toContain('text/html');
     const html = await response.text();
     expect(html).toContain('<html lang="pt-BR">');
-    expect(html).toContain(`<main data-ok="${id}">ok</main>`);
+    expect(html).toContain('<main data-ok="site">ok</main>');
+  });
+});
+
+// No site de vendas, `/vitrine` é a demonstração (RF-06). Tudo o que a tela mostra antes do mapa
+// já vem no HTML: cabeçalho com CRECI, lista e fontes do mapa (E07-01, §8.1 item 1).
+describe('rota /vitrine', () => {
+  it('traz cabeçalho com CRECI, lista e fontes no HTML do servidor', async () => {
+    const response = await server.fetch('/vitrine');
+    expect(response.status).toBe(200);
+    const html = await response.text();
+    expect(html).toContain('<html lang="pt-BR">');
+    expect(html).toContain('data-tela="vitrine"');
+    const [cabecalho] = /<header[^>]*data-legal="cabecalho"[^]*?<\/header>/.exec(html) ?? [];
+    expect(cabecalho).toContain('Marina Toledo Imóveis (Exemplo)');
+    expect(cabecalho).toContain('CRECI-SP 000000-F');
+    expect(html.match(/data-legal="anuncio"/g)).toHaveLength(8);
+    expect(html).toContain('OpenStreetMap');
+    expect(html).toContain('<title>Marina Toledo Imóveis (Exemplo)</title>');
   });
 });
 

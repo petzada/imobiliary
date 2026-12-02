@@ -249,6 +249,9 @@ importers:
       '@imobiliary/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@imobiliary/map':
+        specifier: workspace:*
+        version: link:../../packages/map
       '@imobiliary/observability':
         specifier: workspace:*
         version: link:../../packages/observability
@@ -522,6 +525,9 @@ importers:
         specifier: 1.65.1
         version: 1.65.1
     devDependencies:
+      '@axe-core/playwright':
+        specifier: 4.14.1
+        version: 4.14.1(playwright-core@1.65.1)
       '@imobiliary/db':
         specifier: workspace:*
         version: link:../packages/db

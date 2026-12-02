@@ -8,9 +8,7 @@ import { lerRotas } from '../full/rotas.mjs';
 import { lerRotasLegais } from './rotas';
 
 /** Rotas medidas que ainda mostram o `OkPage` do esqueleto: sem alvo para as regras. */
-const PROVISORIAS: Record<string, string> = {
-  '/vitrine': '../../apps/web/src/routes/(vitrine)/vitrine.tsx',
-};
+const PROVISORIAS: Record<string, string> = {};
 
 describe('registro das telas', () => {
   it('toda vitrine ou ficha de tests/rotas tem registro legal ou é provisória', () => {
