@@ -2,7 +2,7 @@
 // 500 imóveis virtualizados, filtros, ações por teclado, lote, lixeira com desfazer e os estados
 // vazio, carregando, erro e offline. Cada estado passa pelo axe e é capturado em 1280 e 375 px.
 import { randomBytes } from 'node:crypto';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import { AxeBuilder } from '@axe-core/playwright';
@@ -219,9 +219,8 @@ describe('lista de imóveis', () => {
       }
       return { pior, maximoDeLinhas, altura: document.documentElement.scrollHeight };
     });
-    console.info(
-      `500 imóveis: pior quadro ${Math.round(medida.pior)} ms, até ${medida.maximoDeLinhas} linhas no DOM`,
-    );
+    // Fica junto das capturas: é a medida que vai para o PR.
+    writeFileSync(join(capturas, 'medida-500.json'), JSON.stringify(medida));
     expect(medida.altura).toBeGreaterThan(TOTAL * 72);
     expect(medida.maximoDeLinhas).toBeLessThan(40);
     // Folga para máquina dividida; travar seria passar de segundos.
