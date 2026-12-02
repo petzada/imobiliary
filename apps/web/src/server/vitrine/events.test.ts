@@ -64,7 +64,7 @@ describe('evento aceito', () => {
   it('a visita é da vitrine: o imóvel enviado junto não conta', async () => {
     const d = deps();
     await handleUsageEvent(request(event('vitrine_view', { listingId: 'a3' })), d);
-    expect(d.record.mock.calls[0]![1].listingId).toBeUndefined();
+    expect(d.record).toHaveBeenCalledWith(org, { ...event('vitrine_view'), listingId: undefined });
   });
 
   it('aceita o Origin do próprio host quando não há sec-fetch-site, com porta', async () => {
