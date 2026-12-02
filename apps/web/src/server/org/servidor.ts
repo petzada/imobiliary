@@ -2,12 +2,14 @@
 // importam; uso no `README.md` desta pasta.
 import '@tanstack/react-start/server-only';
 import { createDatabase, type Database } from '@imobiliary/db';
+import { log } from '@imobiliary/observability';
 import { ApiException, type ServerFnName } from '@imobiliary/shared/contracts';
 import { getRequest } from '@tanstack/react-start/server';
 import { env } from 'cloudflare:workers';
 import { Pool } from 'pg';
 
 import { comAuth } from '../auth/requisicao';
+import { isExpected } from '../observability/report';
 import {
   comoMembro,
   comoPlataforma,
@@ -42,9 +44,15 @@ export async function comAmbiente<T>(
       }
     });
   } catch (erro) {
-    if (erro instanceof ApiException) throw erro;
-    console.error(`[painel] ${rotulo}: ${erro instanceof Error ? erro.name : 'erro'}`);
-    throw new ApiException('erro_interno');
+    // Respostas do contrato e desvios do roteador (`redirect`, `notFound`) passam como estão.
+    if (erro instanceof ApiException || isExpected(erro)) throw erro;
+    const tipo = erro instanceof Error ? erro.name : typeof erro;
+    log.error({ outcome: 'painel-falhou', funcao: rotulo, error: tipo });
+    // A captura global (E01-04) registra a falha com a pilha de origem, sem a mensagem.
+    const falha = new ApiException('erro_interno');
+    const quadros = erro instanceof Error ? erro.stack?.match(/^\s+at .+$/gm) : null;
+    if (quadros) falha.stack = [`${falha.name}: ${falha.message}`, ...quadros].join('\n');
+    throw falha;
   }
 }
 

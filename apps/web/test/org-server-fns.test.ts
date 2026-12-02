@@ -102,6 +102,7 @@ export default {
 };
 `,
     'src/start.ts': `export { startInstance } from '../../../src/start';\n`,
+    'src/worker.ts': `export { default } from '../../../src/worker';\n`,
     'src/router.tsx': `import { createRouter } from '@tanstack/react-router';
 import { routeTree } from './routeTree.gen';
 export const getRouter = () => createRouter({ routeTree });
