@@ -1,7 +1,12 @@
 {
-  // Só o R2 local do seed (`src/seed/local-r2.ts`). Não é um Worker: nada daqui é publicado.
+  // Só o R2 local do seed (`src/seed/local-r2.ts`) e dos backups (`src/backup/local-store.ts`).
+  // Não é um Worker: nada daqui é publicado.
   "name": "imobiliary-seed-local",
   "compatibility_date": "2026-11-23",
   "send_metrics": false,
-  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "imobiliary-dev-media" }],
+  "r2_buckets": [
+    { "binding": "MEDIA", "bucket_name": "imobiliary-dev-media" },
+    // Privado e separado das fotos: o dump tem dados pessoais.
+    { "binding": "BACKUPS", "bucket_name": "imobiliary-dev-backups" },
+  ],
 }

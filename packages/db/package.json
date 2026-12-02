@@ -5,6 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./backup": "./src/backup/index.ts",
+    "./backup/layout": "./src/backup/layout.ts",
     "./fixtures": "./src/fixtures/index.ts",
     "./fixtures/insert": "./src/fixtures/insert.ts",
     "./migrator": "./src/migrator.ts",
@@ -22,6 +24,9 @@
     "rollback": "tsx src/cli.ts rollback",
     "logins": "tsx src/cli.ts logins",
     "seed": "tsx src/cli.ts seed",
+    "backup": "tsx src/cli.ts backup",
+    "restore": "tsx src/cli.ts restore",
+    "pg-tools": "tsx src/cli.ts pg-tools",
     "gen:docs": "tsx src/docs.ts"
   },
   "dependencies": {

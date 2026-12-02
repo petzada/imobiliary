@@ -1,0 +1,11 @@
+{
+  "name": "@imobiliary/pipeline",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "node python.mjs -m compileall -q ibge lib osm tests",
+    "test": "node python.mjs -m unittest discover -s tests -t . -q"
+  }
+}

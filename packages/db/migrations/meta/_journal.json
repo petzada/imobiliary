@@ -36,6 +36,20 @@
       "when": 1796196615218,
       "tag": "0004_protege_organizacao",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796198355830,
+      "tag": "0005_localizacao_por_local",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796198357920,
+      "tag": "0006_protege_dominio_cobranca",
+      "breakpoints": true
     }
   ]
 }
