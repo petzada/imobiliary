@@ -1,0 +1,24 @@
+/* Instalação e avisos (E09-05). Só tokens do @imobiliary/ui. */
+.pwa-aparelho {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding-top: var(--space-12);
+  border-top: 1px solid var(--color-border);
+}
+.pwa-aparelho h2 {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+.pwa-aparelho [role='status']:empty {
+  position: absolute;
+}
+.pwa-instalar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+.pwa-instalar > p {
+  flex-basis: 100%;
+}
