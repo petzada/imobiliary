@@ -8,7 +8,9 @@ import { createTestHarness, unstable_readConfig } from 'wrangler';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 // Os testes sobem o workerd: folga para máquina carregada.
-vi.setConfig({ testTimeout: 60_000, hookTimeout: 120_000 });
+vi.setConfig({ testTimeout: 180_000, hookTimeout: 240_000 });
+/** Prazo das esperas e do envio no Worker: só é gasto inteiro quando há defeito. */
+const FOLGA = 60_000;
 
 const root = join(import.meta.dirname, '..');
 const harness = (vars: Record<string, string>) =>
@@ -37,6 +39,8 @@ beforeAll(async () => {
   const origin = `127.0.0.1:${(collector.address() as AddressInfo).port}`;
   withKeys = harness({
     ERRO_FORCADO: 'on',
+    // O padrão de 2 s abandona o envio quando a máquina está carregada, e o evento se perde.
+    TELEMETRY_TIMEOUT_MS: String(FOLGA),
     SENTRY_DSN: `http://chave@${origin}/1`,
     POSTHOG_KEY: 'phc_teste',
     POSTHOG_HOST: `http://${origin}`,
@@ -49,15 +53,14 @@ afterAll(async () => {
   collector?.close();
 });
 
+const until = <T>(check: () => T) => vi.waitFor(check, { timeout: FOLGA, interval: 100 });
+
 const arrived = (path: string) =>
-  vi.waitFor(
-    () => {
-      const found = received.find((r) => r.path === path);
-      expect(found).toBeDefined();
-      return found!.body;
-    },
-    { timeout: 30_000, interval: 100 },
-  );
+  until(() => {
+    const found = received.find((r) => r.path === path);
+    expect(found, `nada chegou em ${path}\n${logs(withKeys)}`).toBeDefined();
+    return found!.body;
+  });
 
 const pageView = (target: typeof regular, site = 'same-origin') =>
   target.fetch(`${VITRINE}/api/telemetria`, {
@@ -72,6 +75,14 @@ const logs = (target: typeof regular) =>
     .map((log) => log.message)
     .join('\n');
 
+/** Os logs vêm do workerd por outro canal, que pode chegar depois da resposta: espera por eles. */
+const logged = (target: typeof regular, ...expected: RegExp[]) =>
+  until(() => {
+    const output = logs(target);
+    for (const pattern of expected) expect(output).toMatch(pattern);
+    return output;
+  });
+
 describe('com chaves', () => {
   it('erro forçado responde 500 sem detalhes e chega ao Sentry com org_id', async () => {
     const response = await withKeys.fetch(`${VITRINE}/api/erro-forcado`);
@@ -85,7 +96,7 @@ describe('com chaves', () => {
       tags: { org_id: DEMO_ORG_ID, org_slug: 'marina-toledo', runtime: 'web' },
       exception: { values: [{ type: 'Error', value: 'Erro forçado: [email] em [coordenada]' }] },
     });
-    expect(logs(withKeys)).not.toMatch(/contato@|23\.663912/);
+    expect(await logged(withKeys, /erro-capturado/)).not.toMatch(/contato@|23\.663912/);
   });
 
   it('evento de página chega ao PostHog anônimo, com org_id e sem cookie', async () => {
@@ -109,12 +120,12 @@ describe('sem chaves', () => {
   it('erro e evento ficam no console estruturado do Worker', async () => {
     expect((await withoutKeys.fetch(`${VITRINE}/api/erro-forcado`)).status).toBe(500);
     expect((await pageView(withoutKeys)).status).toBe(204);
-    await vi.waitFor(() => {
-      const output = logs(withoutKeys);
-      expect(output).toMatch(/erro-capturado[\s\S]*org_id: 'org-demo/);
-      expect(output).toMatch(/analytics-local[\s\S]*\$pageview/);
-      expect(output).not.toMatch(/contato@|23\.663912/);
-    });
+    const output = await logged(
+      withoutKeys,
+      /erro-capturado[\s\S]*org_id: 'org-demo/,
+      /analytics-local[\s\S]*\$pageview/,
+    );
+    expect(output).not.toMatch(/contato@|23\.663912/);
   });
 
   it('a rota de erro forçado não existe sem ERRO_FORCADO', async () => {
