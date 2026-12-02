@@ -29,6 +29,12 @@
           "id": "PLACEHOLDER_HYPERDRIVE_AUTH_ID_DEV",
           "localConnectionString": "postgresql://sem-banco:sem-banco@127.0.0.1:1/sem-banco",
         },
+        // Login do papel `imobiliary_admin`: só o admin (E16). Local: DATABASE_ADMIN_URL.
+        {
+          "binding": "HYPERDRIVE_ADMIN",
+          "id": "PLACEHOLDER_HYPERDRIVE_ADMIN_ID_DEV",
+          "localConnectionString": "postgresql://sem-banco:sem-banco@127.0.0.1:1/sem-banco",
+        },
       ],
       "r2_buckets": [
         { "binding": "MEDIA", "bucket_name": "imobiliary-dev-media" },
@@ -56,6 +62,7 @@
       "hyperdrive": [
         { "binding": "HYPERDRIVE", "id": "PLACEHOLDER_HYPERDRIVE_ID_PREVIEW" },
         { "binding": "HYPERDRIVE_AUTH", "id": "PLACEHOLDER_HYPERDRIVE_AUTH_ID_PREVIEW" },
+        { "binding": "HYPERDRIVE_ADMIN", "id": "PLACEHOLDER_HYPERDRIVE_ADMIN_ID_PREVIEW" },
       ],
       "r2_buckets": [
         { "binding": "MEDIA", "bucket_name": "imobiliary-preview-media" },
@@ -84,7 +91,7 @@
     "prod": {
       // Site na raiz e uma vitrine por subdomínio (§10.3); `tiles.` é do apps/tiles. Domínios
       // próprios (Cloudflare for SaaS) são do E17. `HYPERDRIVE` usa o login do papel da aplicação;
-      // `HYPERDRIVE_AUTH`, o do Better Auth.
+      // `HYPERDRIVE_AUTH`, o do Better Auth; `HYPERDRIVE_ADMIN`, o da administração.
       "routes": [
         { "pattern": "imobiliary.com.br/*", "zone_name": "imobiliary.com.br" },
         { "pattern": "*.imobiliary.com.br/*", "zone_name": "imobiliary.com.br" },
@@ -92,6 +99,7 @@
       "hyperdrive": [
         { "binding": "HYPERDRIVE", "id": "PLACEHOLDER_HYPERDRIVE_ID_PROD" },
         { "binding": "HYPERDRIVE_AUTH", "id": "PLACEHOLDER_HYPERDRIVE_AUTH_ID_PROD" },
+        { "binding": "HYPERDRIVE_ADMIN", "id": "PLACEHOLDER_HYPERDRIVE_ADMIN_ID_PROD" },
       ],
       "r2_buckets": [
         { "binding": "MEDIA", "bucket_name": "imobiliary-prod-media" },

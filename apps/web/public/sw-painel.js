@@ -15,6 +15,7 @@ const TELAS = [
   'importar',
   'plano',
   'dominio',
+  'ajuda',
   'perfil',
   'onboarding',
   'entrar',

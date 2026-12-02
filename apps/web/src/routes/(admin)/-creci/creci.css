@@ -1,0 +1,108 @@
+/* Fila do CRECI (E16-01). Só tokens do @imobiliary/ui. Celular primeiro. */
+.admin {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--space-16) var(--space-16) var(--space-36);
+}
+.admin-topo,
+.admin-item-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+.admin-marca {
+  font-weight: var(--font-weight-semibold);
+}
+.admin-aviso,
+.admin-contagem {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.admin-aviso:empty {
+  position: absolute;
+}
+.admin-alerta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin: 0;
+  color: var(--color-danger);
+  font-weight: var(--font-weight-medium);
+}
+.admin-alerta svg {
+  flex: none;
+}
+.admin-fila,
+.admin-carregando {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.admin-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-14);
+}
+.admin-item h2 {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.admin-selo {
+  padding: var(--space-5) var(--space-10);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-pill);
+  color: var(--color-danger);
+  font-size: var(--text-caption);
+  font-weight: var(--font-weight-medium);
+}
+.admin-dados {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-12);
+  margin: 0;
+}
+.admin-dados dt {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+}
+.admin-dados dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.admin-busca {
+  justify-content: center;
+  text-decoration: none;
+}
+.admin-acoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-12);
+}
+.admin-paginas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+.admin-decisao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-14);
+}
+.admin-decisao p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+/* Valor longo não alarga o campo. */
+.admin-decisao .ui-field {
+  grid-template-columns: minmax(0, 1fr);
+}

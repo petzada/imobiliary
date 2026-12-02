@@ -1,7 +1,20 @@
-// Entradas das funções de conta que não estão no §10.5.2 (criar e trocar de organização).
-// Sem imports de servidor: o formulário usa o mesmo esquema.
-import { Creci, Id, OrgType, Uf } from '@imobiliary/shared/contracts';
+// Entradas das funções de conta que não estão no §10.5.2 (criar e trocar de organização e o
+// onboarding). Sem imports de servidor: o formulário usa o mesmo esquema.
+import { Creci, Id, OrgType, PersonName, PhoneBr, Uf } from '@imobiliary/shared/contracts';
 import { z } from 'zod';
+
+/** Versão do texto que a pessoa marcou (`consentCheckbox`); `null` = caixa desmarcada. */
+const aceite = z.string().max(20).nullable();
+
+export const DadosPessoais = z.strictObject({
+  nome: PersonName,
+  /** WhatsApp. */
+  telefone: PhoneBr,
+  termos: aceite,
+  dpa: aceite,
+  avisoWhatsapp: aceite,
+});
+export type DadosPessoais = z.input<typeof DadosPessoais>;
 
 export const NovaOrganizacao = z.strictObject({
   tipo: OrgType,

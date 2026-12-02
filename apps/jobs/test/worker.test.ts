@@ -59,6 +59,12 @@ describe('Worker de filas', () => {
     await acked(event);
   });
 
+  it('o cron de hora em hora confere a fila do CRECI com o login de jobs', async () => {
+    await expect(server.getWorker().scheduled({ cron: '15 * * * *' })).resolves.toMatchObject({
+      outcome: 'ok',
+    });
+  });
+
   it('entrega uma mensagem de cada fila ao consumidor', async () => {
     const env = await server.getWorker<Env>().getEnv();
     await Promise.all(EVENTS.map((event) => producer(env, event).send(sample(event))));
