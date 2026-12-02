@@ -53,7 +53,8 @@ describe('vitrine no navegador', () => {
     const bodies: unknown[] = [];
     page.on('request', (request) => {
       const url = new URL(request.url());
-      if (url.origin !== vitrine) external.push(url.href);
+      // Os tiles do mapa são do próprio produto (aqui, o Worker local de tiles): não é terceiro.
+      if (url.origin !== vitrine && url.origin !== 'http://127.0.0.1:8788') external.push(url.href);
       if (url.pathname === '/api/v1/events') bodies.push(request.postDataJSON());
     });
 

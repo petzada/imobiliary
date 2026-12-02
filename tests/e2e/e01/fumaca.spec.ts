@@ -2,11 +2,8 @@
 // faltando. O épico que der conteúdo a uma rota troca a linha dela pelo seu próprio spec.
 import { expect, test } from '../fixtures';
 
-// Entrada, painel e admin: `e2e/e09` (têm tela própria ou exigem sessão).
-const ROTAS = [
-  ['/', 'site'],
-  ['/vitrine', 'vitrine'],
-] as const;
+// Entrada, painel e admin: `e2e/e09` (têm tela própria ou exigem sessão). Vitrine: `e2e/e07`.
+const ROTAS = [['/', 'site']] as const;
 
 for (const [caminho, id] of ROTAS) {
   test(`${caminho} abre sem erros`, async ({ page }) => {

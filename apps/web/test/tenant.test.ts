@@ -27,9 +27,11 @@ beforeAll(async () => {
 
   database = await createTestDatabase();
   await database.pool.query(`
-    INSERT INTO organization (id, nome, slug) VALUES
-      ('org-alfa', 'Alfa', 'alfa-imoveis'), ('org-beta', 'Beta', 'beta-imoveis'),
-      ('org-gama', 'Gama', 'gama-imoveis');
+    -- Com CRECI aprovado: sem ele a vitrine não é pública (RF-01) e a tela responde 404.
+    INSERT INTO organization (id, nome, slug, creci_numero, creci_uf, creci_tipo, creci_validado_em)
+    VALUES ('org-alfa', 'Alfa Imóveis', 'alfa-imoveis', '111', 'SP', 'F', now()),
+      ('org-beta', 'Beta Imóveis', 'beta-imoveis', '222', 'SP', 'F', now()),
+      ('org-gama', 'Gama Imóveis', 'gama-imoveis', '333', 'SP', 'F', now());
     INSERT INTO domain (org_id, host, tipo, status_ssl) VALUES
       ('org-gama', 'gamaimoveis.com.br', 'proprio', 'ativo'),
       ('org-beta', 'betaimoveis.com.br', 'proprio', 'pendente'),
@@ -55,7 +57,7 @@ const page = async (url: string, target = server) => {
     headers: response.headers,
     html,
     org: /<meta name="imobiliary:org" content="([^"]+)"/.exec(html)?.[1],
-    rota: /<main data-ok="([^"]+)">/.exec(html)?.[1],
+    rota: /<main [^>]*data-(?:ok|tela)="([^"]+)"/.exec(html)?.[1],
   };
 };
 

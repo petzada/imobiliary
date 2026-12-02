@@ -2,6 +2,11 @@
 import { lerRotas } from '../full/rotas.mjs';
 
 export const NUMERO_DE_EXECUCOES = 3;
+/**
+ * A vitrine só baixa o código do mapa depois de ler o manifesto dos tiles (E07-01). Com o
+ * manifesto recusado, a medição não depende de haver um Worker de tiles no ar nesta máquina.
+ */
+export const SEM_MAPA = ['*/coverage.json'];
 
 const PERFIS = {
   desktop: { lcpMs: 2000, dadosBytes: 1.5e6 },
@@ -21,8 +26,8 @@ export function orcamentos(tipo, perfil) {
   if (tipo === 'painel') return { ...comum, 'resource-summary:script:size': max(250e3) };
   const publico = { ...comum, 'largest-contentful-paint': max(p.lcpMs) };
   if (tipo === 'site') return publico;
-  // A §9.7 conta o JS da vitrine sem o mapa. Hoje não há mapa e todo script entra; quando ele
-  // chegar (E05/E07), a biblioteca precisa sair desta conta, sem afrouxar o número.
+  // A §9.7 conta o JS da vitrine sem o mapa: `SEM_MAPA` tira a biblioteca desta conta, sem
+  // afrouxar o número. O mapa é medido à parte, no laboratório (`tests/mapa`).
   return {
     ...publico,
     'resource-summary:script:size': max(120e3),
@@ -47,6 +52,7 @@ export function configurar({ base, perfil, rotas = lerRotas() }) {
         settings: {
           ...(perfil === 'desktop' ? { preset: 'desktop' } : {}),
           onlyCategories: ['performance'],
+          blockedUrlPatterns: SEM_MAPA,
           chromeFlags: '--headless=new',
         },
       },

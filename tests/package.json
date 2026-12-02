@@ -18,6 +18,7 @@
     "playwright": "1.65.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@imobiliary/db": "workspace:*",
     "@imobiliary/shared": "workspace:*",
     "@lhci/cli": "0.16.1",

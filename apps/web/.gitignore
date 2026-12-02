@@ -1,3 +1,5 @@
 # Gerados por `pnpm turbo build` e `types`: fora do git para as trilhas não disputarem.
 src/routeTree.gen.ts
+# Sprite de pins do mapa, gerado de `@imobiliary/ui` (`pnpm sprites`).
+public/sprites/
 worker-configuration.d.ts

@@ -1,5 +1,5 @@
-// Dados da vitrine no servidor (E07). Carteira e ficha leem o banco, com o mesmo cache de edge
-// dos HTTP públicos; cabeçalho e entorno ainda são de demonstração. Saídas só com tipos públicos
+// Dados da vitrine no servidor (E07). Cabeçalho, carteira e ficha leem o banco, com o mesmo cache
+// de edge dos HTTP públicos; o entorno ainda é de demonstração. Saídas só com tipos públicos
 // (RNF-20).
 import {
   type FiltersInput,
@@ -9,10 +9,13 @@ import {
   parseInput,
 } from '@imobiliary/shared/contracts';
 import { createServerFn } from '@tanstack/react-start';
-import { publicStub, vitrineHeaderStub } from '../stubs/fn';
+import type { VitrineHeader } from '../../features/vitrine/tipos';
+import { publicStub } from '../stubs/fn';
 import { respondJson } from './respond';
 
-export const vitrineHeader = createServerFn({ method: 'GET' }).handler(() => vitrineHeaderStub());
+export const vitrineHeader = createServerFn({ method: 'GET' }).handler(({ context }) =>
+  respondJson<VitrineHeader>({ tipo: 'cabecalho' }, context),
+);
 
 export const vitrineListings = createServerFn({ method: 'GET' })
   .validator((data: { filtros: FiltersInput }) => data)

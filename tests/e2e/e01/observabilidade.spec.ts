@@ -29,7 +29,9 @@ test('a vitrine manda página e erro sem cookie nem identificador', async ({
   const external: string[] = [];
   const cookiesSet: string[] = [];
   page.on('request', (r) => {
-    if (new URL(r.url()).origin !== address.origin) external.push(r.url());
+    const { origin } = new URL(r.url());
+    // Os tiles do mapa são do próprio produto (aqui, o Worker local de tiles): não é terceiro.
+    if (origin !== address.origin && origin !== 'http://127.0.0.1:8788') external.push(r.url());
   });
   page.on('response', async (r) => {
     const cookie = await r.headerValue('set-cookie').catch(() => null);
