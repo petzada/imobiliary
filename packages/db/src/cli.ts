@@ -1,14 +1,47 @@
 /// <reference types="node" />
-// `pnpm db:migrate`, `pnpm db:rollback [--steps=N | --all]` e `pnpm db:logins [--rotate]`.
+// `pnpm db:migrate`, `pnpm db:rollback [--steps=N | --all]`, `pnpm db:logins [--rotate]` e
+// `pnpm db:seed [--imoveis=N] [--persist-to=<pasta>]`.
 import { parseArgs } from 'node:util';
 import { resolveDatabaseUrl } from './env';
 import { provisionLogins } from './logins';
 import { migrateUp, rollback } from './migrator';
 
+async function seed(imoveis = '200', persistTo?: string) {
+  const total = Number(imoveis);
+  if (!(Number.isInteger(total) && total >= 0)) {
+    throw new Error('--imoveis precisa ser um número inteiro.');
+  }
+  const started = Date.now();
+  const url = resolveDatabaseUrl();
+  // Carregado só aqui: as migrações não precisam do wrangler.
+  const { localR2Dir, openLocalR2 } = await import('./seed/local-r2');
+  const { seedDatabase } = await import('./seed/seed');
+  const persist = localR2Dir({ persistTo });
+  const storage = await openLocalR2(persist);
+  try {
+    const done = await seedDatabase(url, { storage, imoveisImobiliaria: total });
+    console.log(
+      `Banco ${new URL(url).pathname.slice(1)}: ${done.organizacoes} organizações, ` +
+        `${done.imoveis} imóveis, ${done.ruas} trechos de rua, ${done.pontos} pontos de ` +
+        `interesse, ${done.bairros} bairros. Vitrines: ${done.vitrines.join(', ')}.`,
+    );
+    console.log(`R2 local: ${persist} (${done.fotos} fotos)`);
+    console.log(`Pronto em ${((Date.now() - started) / 1000).toFixed(1)} s.`);
+  } finally {
+    await storage.close();
+  }
+}
+
 async function main() {
   const { values, positionals } = parseArgs({
     args: process.argv.slice(2).filter((arg) => arg !== '--'),
-    options: { steps: { type: 'string' }, all: { type: 'boolean' }, rotate: { type: 'boolean' } },
+    options: {
+      steps: { type: 'string' },
+      all: { type: 'boolean' },
+      rotate: { type: 'boolean' },
+      imoveis: { type: 'string' },
+      'persist-to': { type: 'string' },
+    },
     allowPositionals: true,
   });
   const command = positionals[0];
@@ -17,8 +50,14 @@ async function main() {
     console.log(`.dev.vars: ${keys.length} string(s) gravada(s). ${keys.join(', ')}`);
     return;
   }
+  if (command === 'seed') {
+    await seed(values.imoveis, values['persist-to']);
+    return;
+  }
   if (command !== 'migrate' && command !== 'rollback') {
-    throw new Error('Use: cli.ts migrate | rollback [--steps=N | --all] | logins [--rotate]');
+    throw new Error(
+      'Use: cli.ts migrate | rollback [--steps=N | --all] | logins [--rotate] | seed',
+    );
   }
   const steps = values.all ? 'all' : Number(values.steps ?? 1);
   if (steps !== 'all' && !(Number.isInteger(steps) && steps > 0)) {

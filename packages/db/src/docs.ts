@@ -36,6 +36,7 @@ Neon PostgreSQL 17 + PostGIS (D6). Esquema em \`packages/db/src/schema\`, SQL em
 | \`pnpm db:rollback\` | Desfaz a última (\`--steps=N\` ou \`--all\`) |
 | \`pnpm db:generate --name <nome>\` | Gera a migração a partir do esquema Drizzle |
 | \`pnpm db:logins [--rotate]\` | Gera os logins dos papéis e grava as strings no \`.dev.vars\` |
+| \`pnpm db:seed\` | Recria os dados de demonstração (abaixo) |
 | \`pnpm db:docs\` | Regera este arquivo |
 
 A \`DATABASE_URL\` (dono do banco: migrações, seed, backup) vem do ambiente ou do \`.dev.vars\` (raiz da worktree; senão, a do repositório principal).
@@ -103,6 +104,21 @@ export default defineConfig({
 \`connectAs(url, 'app')\` (login temporário de um papel; é assim que se testa com RLS; chame \`close()\`).
 Sem \`DATABASE_URL\` a execução falha. Uma execução interrompida à força pode deixar um banco
 \`imobiliary_test_*\` para trás.
+
+## Seed e fixtures (E02-05)
+
+\`pnpm db:seed [--imoveis=2000] [--persist-to=<pasta>]\` migra o banco da \`DATABASE_URL\` e recria, numa transação:
+
+- "Marina Toledo Imóveis (Exemplo)" (\`marina-toledo\`): os 8 imóveis do protótipo, com os mesmos ids e slugs dos stubs, fotos, leads, visita e entorno;
+- "Imobiliária Horizonte (Exemplo)" (\`imobiliaria-exemplo\`): dono, 3 corretores e 200 imóveis aleatórios no ABC (\`--imoveis\` muda o total);
+- ruas, pontos de interesse e bairros de Santo André vindos do protótipo (versão \`m0-prototipo\`).
+
+Só apaga o que é dele (\`org-demo\`, ids \`fix-*\` e essa versão geográfica). Recusa banco que pareça de produção (ambiente ou nome com \`prod\`, ou conta com e-mail que não é de teste). Tudo é fictício.
+
+As fotos vão para o bucket \`imobiliary-dev-media\` do R2 local, na pasta de \`apps/tiles\` (\`$PIPELINE_CACHE/r2\` ou \`pipeline/.cache/r2\` do checkout principal), chave \`demo/{imovel}/{foto}\`. Um \`wrangler dev\` só as enxerga com \`--persist-to\` nessa pasta.
+
+Em testes: \`@imobiliary/db/fixtures\` (sem banco: \`brokerageFixture()\`, \`abcFixture(200 | 2000)\`, \`loadFixtures()\` para o teste de carga, \`fixtureCards()\` para o mapa), \`insertFixtures\`/\`removeFixtures\` em \`@imobiliary/db/fixtures/insert\` (conexão do dono) e \`seedDatabase\` em \`@imobiliary/db/seed\`. A mesma \`semente\` e o mesmo \`agora\` geram os mesmos dados.
+
 
 ## Convenções
 
