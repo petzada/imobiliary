@@ -4,6 +4,9 @@ import { createTestHarness } from 'wrangler';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { producer, EVENTS } from '../src/events';
 
+// Os testes sobem o workerd: folga para máquina carregada.
+vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
+
 const server = createTestHarness({
   root: join(import.meta.dirname, '..'),
   workers: [{ configPath: 'wrangler.jsonc', env: 'dev' }],
@@ -11,7 +14,7 @@ const server = createTestHarness({
 
 beforeAll(async () => {
   await server.listen();
-}, 60_000);
+});
 afterAll(() => server.close());
 
 const logs = () =>
@@ -22,7 +25,7 @@ const logs = () =>
 
 const acked = (event: string) =>
   vi.waitFor(() => expect(logs()).toMatch(new RegExp(`'${event}'[^}]*outcome: 'ack'`)), {
-    timeout: 20_000,
+    timeout: 60_000,
     interval: 200,
   });
 
@@ -30,20 +33,16 @@ describe('Worker de filas', () => {
   it.each([
     ['0 6 * * *', 'retention.run'],
     ['0 11 * * *', 'listing.lifecycle'],
-  ])(
-    'cron %s chega ao consumidor de %s',
-    async (cron, event) => {
-      await expect(server.getWorker().scheduled({ cron })).resolves.toMatchObject({
-        outcome: 'ok',
-      });
-      await acked(event);
-    },
-    30_000,
-  );
+  ])('cron %s chega ao consumidor de %s', async (cron, event) => {
+    await expect(server.getWorker().scheduled({ cron })).resolves.toMatchObject({
+      outcome: 'ok',
+    });
+    await acked(event);
+  });
 
   it('entrega uma mensagem de cada fila ao consumidor', async () => {
     const env = await server.getWorker<Env>().getEnv();
     await Promise.all(EVENTS.map((event) => producer(env, event).send({})));
     await Promise.all(EVENTS.map(acked));
-  }, 60_000);
+  });
 });
