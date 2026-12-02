@@ -1,6 +1,7 @@
 // Capturas de referência do estilo (E05-03) para a revisão de realismo (E20-06): vários zooms, de
 // cima e inclinado, desktop e celular, com GPU. Também conta os rótulos de cada perfil.
-// Uso (com o Worker de tiles e o `serve.mjs` no ar):
+// Navegador sem janela (a GPU continua acelerada pelo ANGLE). Uso, com o Worker de tiles e o
+// `serve.mjs` no ar:
 //   node packages/map/lab/estilo.mjs [--url http://127.0.0.1:8797/] [--tiles <url>] [--out <pasta>]
 /* global window */
 import { mkdirSync } from 'node:fs';
@@ -33,7 +34,7 @@ const CELULAR = [
 const { chromium } = createRequire(import.meta.url)('playwright');
 const browser = await chromium.launch({
   channel: 'chromium',
-  headless: false,
+  headless: true,
   args: ['--ignore-gpu-blocklist', '--enable-gpu', '--use-angle=d3d11'],
 });
 const errors = [];
