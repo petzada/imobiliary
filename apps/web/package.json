@@ -16,6 +16,7 @@
   "dependencies": {
     "@hookform/resolvers": "7.0.10",
     "@imobiliary/db": "workspace:*",
+    "@imobiliary/observability": "workspace:*",
     "@imobiliary/shared": "workspace:*",
     "@imobiliary/ui": "workspace:*",
     "@tanstack/react-query": "5.108.4",
