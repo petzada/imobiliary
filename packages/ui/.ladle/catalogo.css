@@ -60,3 +60,19 @@
   color: var(--color-ink);
   font-weight: var(--font-weight-medium);
 }
+.catalogo-grid-wide {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 420px));
+  gap: var(--space-32);
+  align-items: start;
+}
+.catalogo-tall {
+  min-height: 360px;
+  align-content: start;
+}
+.catalogo-pad {
+  padding-top: var(--space-42);
+}
+.catalogo .ui-card p {
+  margin: var(--space-8) 0 0;
+}

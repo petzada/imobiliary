@@ -80,6 +80,7 @@
   --page-max-width: 1280px;
 
   /* Raios */
+  --radius-sm: 6px; /* só controles pequenos (checkbox) */
   --radius-md: 12px; /* botões, cards, campos */
   --radius-lg: 18px; /* painéis grandes */
   --radius-pill: 24px;
