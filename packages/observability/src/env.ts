@@ -9,12 +9,26 @@ export interface ObservabilityEnv {
   POSTHOG_KEY?: string;
   /** Região do projeto. Padrão: `https://us.i.posthog.com`. */
   POSTHOG_HOST?: string;
+  /**
+   * Prazo de cada envio, em ms. Padrão: 2000; ao estourar, o envio é abandonado e o evento se
+   * perde. Os testes do Worker construído dão folga, para a máquina carregada não perder o envio.
+   */
+  TELEMETRY_TIMEOUT_MS?: string;
 }
 
 export interface TransportOptions {
   fetch?: typeof fetch;
   /** A telemetria nunca segura o trabalho por mais que isto. */
   timeoutMs?: number;
+}
+
+/** O prazo configurado no ambiente; as opções de quem chama têm prioridade. */
+export function transportOptions(
+  env: ObservabilityEnv,
+  options: TransportOptions,
+): TransportOptions {
+  const timeoutMs = Number(env.TELEMETRY_TIMEOUT_MS);
+  return { ...(timeoutMs > 0 && { timeoutMs }), ...options };
 }
 
 /** Envio sem exceções: devolve o status ou `sem-resposta`. */

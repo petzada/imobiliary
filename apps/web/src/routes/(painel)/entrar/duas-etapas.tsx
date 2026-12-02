@@ -12,8 +12,10 @@ import { buscarSessao } from '../../../server/auth/funcoes';
 import { DESTINOS } from '../../../server/auth/regras';
 import { authClient, useEnvio, type Resposta } from '../-auth/cliente';
 import { cabecalho } from '../-auth/cabecalho';
+import { titulos } from '../-titulos';
 import { Enviar, Erro, Tela } from '../-auth/Tela';
 import { textos, validacao } from '../-auth/textos';
+import { sair } from '../-pwa/sair';
 
 export const Route = createFileRoute('/(painel)/entrar/duas-etapas')({
   beforeLoad: async () => {
@@ -24,7 +26,7 @@ export const Route = createFileRoute('/(painel)/entrar/duas-etapas')({
     return { sessao };
   },
   loader: ({ context }) => context.sessao,
-  head: cabecalho(textos.duasEtapas),
+  head: cabecalho(titulos.duasEtapas),
   component: DuasEtapas,
 });
 
@@ -85,10 +87,7 @@ function DuasEtapas() {
           )}
         </>
       )}
-      <Button
-        variant="ghost"
-        onClick={() => void authClient.signOut().then(() => window.location.assign('/entrar'))}
-      >
+      <Button variant="ghost" onClick={() => void sair()}>
         {textos.sair}
       </Button>
     </Tela>
