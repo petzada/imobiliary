@@ -5,6 +5,7 @@ import { randomBytes } from 'node:crypto';
 import { open } from 'node:fs/promises';
 import { sha256File, type MapStore } from './armazenamento';
 import {
+  baseFileName,
   compose,
   expired,
   fileName,
@@ -36,7 +37,16 @@ export interface MapPackage {
   atribuicoes: string[];
 }
 
+/** A base 2D do Brasil pronta para publicar (E04-08). */
+export interface CountryBase {
+  arquivo: string;
+  /** `AAAA-MM` dos dados do OSM. */
+  mes: string;
+  atribuicoes: string[];
+}
+
 export interface PublishOptions {
+  base?: CountryBase;
   label?: string;
   now?: Date;
   log?: (line: string) => void;
@@ -48,6 +58,8 @@ export interface Publication {
   manifesto: string;
   anterior: string | null;
   publicados: { codigoIbge: string; versao: string }[];
+  /** Arquivo da base do Brasil que entrou nesta publicação. */
+  base?: string;
 }
 
 async function ensurePmtiles(path: string) {
@@ -63,23 +75,35 @@ async function ensurePmtiles(path: string) {
 /** Sem a mesma versão para dois conteúdos: o nome é cacheado como imutável. */
 async function chooseVersion(
   store: MapStore,
-  pack: MapPackage,
-  hashes: ReadonlyMap<Kind, string>,
+  month: string,
+  files: readonly (readonly [name: (version: string) => string, hash: string])[],
   label?: string,
 ) {
-  for (const version of versionCandidates(pack.mes, label)) {
-    let free = true;
-    for (const [kind, hash] of hashes) {
-      const found = await store.head(fileName(pack.codigoIbge, kind, version));
-      // Mesmo conteúdo já enviado é um envio que parou no meio: aproveita.
-      if (found && found.sha256 !== hash) {
-        free = false;
-        break;
-      }
-    }
-    if (free) return version;
+  for (const version of versionCandidates(month, label)) {
+    const found = await Promise.all(files.map(([name]) => store.head(name(version))));
+    // Mesmo conteúdo já enviado é um envio que parou no meio: aproveita.
+    if (found.every((object, i) => !object || object.sha256 === files[i]![1])) return version;
   }
-  throw new Error(`${pack.codigoIbge}: versões demais em ${pack.mes}.`);
+  throw new Error(`Versões demais em ${month}.`);
+}
+
+/** Envia a base do Brasil se ela mudou e devolve o nome novo. */
+async function uploadBase(
+  store: MapStore,
+  base: CountryBase,
+  live: string | null,
+  { label, log }: { label?: string; log: (line: string) => void },
+) {
+  await ensurePmtiles(base.arquivo);
+  const hash = await sha256File(base.arquivo);
+  if (live && (await store.head(live))?.sha256 === hash) {
+    log(`Base do Brasil: nada mudou (${live})`);
+    return undefined;
+  }
+  const key = baseFileName(await chooseVersion(store, base.mes, [[baseFileName, hash]], label));
+  if (!(await store.head(key))) await store.upload(key, base.arquivo, hash);
+  log(`Base do Brasil: ${key}`);
+  return key;
 }
 
 /** Os arquivos no ar deste município são exatamente estes? */
@@ -131,7 +155,7 @@ async function swap(store: MapStore, text: string, etag: string | null) {
 export async function publish(
   store: MapStore,
   packages: readonly MapPackage[],
-  { label, now = new Date(), log = () => {} }: PublishOptions = {},
+  { base, label, now = new Date(), log = () => {} }: PublishOptions = {},
 ): Promise<Publication> {
   const live = await store.read(MANIFEST_KEY);
   const current = live ? parseManifest(live.text) : null;
@@ -151,7 +175,10 @@ export async function publish(
       log(`${pack.codigoIbge} ${pack.nome}: nada mudou (${published!.versao})`);
       continue;
     }
-    const version = await chooseVersion(store, pack, hashes, label);
+    const names = [...hashes].map(
+      ([kind, hash]) => [(v: string) => fileName(pack.codigoIbge, kind, v), hash] as const,
+    );
+    const version = await chooseVersion(store, pack.mes, names, label);
     for (const [kind, path] of paths) {
       const key = fileName(pack.codigoIbge, kind, version);
       if (!(await store.head(key))) await store.upload(key, path, hashes.get(kind)!);
@@ -172,15 +199,17 @@ export async function publish(
       },
     });
   }
-  if (!entries.length) {
+  const country = base && (await uploadBase(store, base, current?.base ?? null, { label, log }));
+  if (!entries.length && !country) {
     return { id: null, manifesto: live?.text ?? '', anterior: live?.text ?? null, publicados: [] };
   }
 
   const changed = new Set(entries.map((town) => town.codigoIbge));
-  const attributions = packages
-    .filter((pack) => changed.has(pack.codigoIbge))
-    .flatMap((pack) => pack.atribuicoes);
-  const manifest = serialize(compose(current, entries, attributions, now));
+  const attributions = [
+    ...packages.filter((pack) => changed.has(pack.codigoIbge)),
+    ...(country ? [base] : []),
+  ].flatMap((source) => source.atribuicoes);
+  const manifest = serialize(compose(current, entries, attributions, now, country));
   // Nunca apontar para o que não está lá.
   for (const key of filesOf(parseManifest(manifest))) {
     if (!(await store.head(key))) throw new Error(`Falta ${key} no armazenamento.`);
@@ -198,6 +227,7 @@ export async function publish(
     manifesto: manifest,
     anterior: live?.text ?? null,
     publicados: entries.map(({ codigoIbge, versao }) => ({ codigoIbge, versao })),
+    base: country,
   };
 }
 

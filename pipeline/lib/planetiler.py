@@ -1,6 +1,7 @@
 """Planetiler: jar das releases oficiais no GitHub, com o perfil padrão ou um perfil `.java` nosso."""
 
 import hashlib
+import os
 import shutil
 import subprocess
 import tempfile
@@ -73,7 +74,23 @@ def command(jar: Path, output: Path, workdir: Path, options, *, profile=None, of
     ]
 
 
-def run(output: Path, options, *, profile=None, logfile=None, offline: bool = False, log=print) -> float:
+def _low_priority() -> dict:
+    """Argumentos do `subprocess` para o Java ceder a CPU aos outros processos da máquina."""
+    if os.name == "nt":
+        return {"creationflags": subprocess.BELOW_NORMAL_PRIORITY_CLASS}
+    return {"preexec_fn": lambda: os.nice(10)}
+
+
+def run(
+    output: Path,
+    options,
+    *,
+    profile=None,
+    logfile=None,
+    offline: bool = False,
+    low_priority: bool = False,
+    log=print,
+) -> float:
     """Gera `output` (.pmtiles) e devolve a duração em segundos.
 
     Com `logfile`, a saída do Java vai para o arquivo e só o final aparece em caso de erro.
@@ -86,19 +103,22 @@ def run(output: Path, options, *, profile=None, logfile=None, offline: bool = Fa
     try:
         with atomic_path(output) as tmp:
             args = command(jar, tmp, workdir, options, profile=profile, offline=offline)
+            priority = _low_priority() if low_priority else {}
             if logfile is None:
-                subprocess.run(args, cwd=workdir, check=True)
+                subprocess.run(args, cwd=workdir, check=True, **priority)
             else:
-                _run_logged(args, workdir, Path(logfile))
+                _run_logged(args, workdir, Path(logfile), priority)
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
     return round(time.monotonic() - started, 1)
 
 
-def _run_logged(args, workdir: Path, logfile: Path) -> None:
+def _run_logged(args, workdir: Path, logfile: Path, priority: dict) -> None:
     logfile.parent.mkdir(parents=True, exist_ok=True)
     with logfile.open("wb") as sink:
-        code = subprocess.run(args, cwd=workdir, stdout=sink, stderr=subprocess.STDOUT).returncode
+        code = subprocess.run(
+            args, cwd=workdir, stdout=sink, stderr=subprocess.STDOUT, **priority
+        ).returncode
     if code:
         tail = logfile.read_text(encoding="utf-8", errors="replace").splitlines()[-LOG_TAIL:]
         raise RuntimeError("\n".join([f"Planetiler falhou ({code}); log em {logfile}:", *tail]))

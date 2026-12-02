@@ -399,6 +399,7 @@ pacotes (1.078.838 no total, com a margem). KB = 1000 bytes, tiles comprimidos.
 ```sh
 pnpm mapa publicar 3547809                 # um município
 pnpm mapa publicar --abc --rotulo v0       # os 7
+pnpm mapa publicar --brasil                # a base 2D do Brasil (E04-08)
 pnpm mapa rollback                         # volta uma publicação (--para <id> escolhe)
 pnpm mapa historico
 pnpm mapa limpar --simular                 # o que passou dos 30 dias; sem --simular, apaga
@@ -418,10 +419,73 @@ implementação de `MapStore` (`publicacao/armazenamento.ts`).
 - **Municípios:** os pedidos substituem os de mesmo código; os outros continuam no manifesto.
 - **Histórico** em `historico/` no mesmo bucket (o Worker não serve): é dele que sai o rollback,
   inclusive para um manifesto posto no ar por fora (o `r2:put` do E04-00).
-- **Retenção:** arquivo de pacote fora do ar há mais de 30 dias pode ser apagado (`limpar`); a base
-  Brasil, nunca. Sem purge: os nomes são versionados.
+- **Base do Brasil:** `brasil-base.{versao}.pmtiles` no campo `base` do manifesto; publicar
+  municípios não mexe nela, e publicá-la não mexe neles.
+- **Retenção:** arquivo fora do ar há mais de 30 dias (de pacote ou base antiga) pode ser apagado
+  (`limpar`). Sem purge: os nomes são versionados.
 - **`municipality_coverage`** acompanha o manifesto (papel de jobs); município que o rollback tira
   do ar fica `erro`. Se o banco falhar depois da troca, rode `sincronizar`.
+
+## Base 2D do Brasil (E04-08)
+
+Mapa fora da cobertura 3D (D32, RF-42, RF-94). Rodar uma vez por mês:
+
+```sh
+pipeline/vetor/brasil.sh                   # extrato do mês + build (--offline, --force, --sem-mar)
+pnpm mapa publicar --brasil                # brasil-base.{versao}.pmtiles no campo `base`
+```
+
+No PowerShell: `node pipeline/python.mjs -m vetor.brasil`.
+
+- Perfil próprio (`vetor/perfil/Brasil.java`): só ruas, água, verde e rótulos, z0–z14, sem prédios,
+  relevo, ferrovia, uso do solo nem pontos de interesse. Camadas e classes iguais às da base
+  municipal, para o mesmo estilo.
+- Planetiler com `-Xmx3g`, 4 threads, temporários mapeados em disco e prioridade abaixo do normal.
+  Pede 20 GB livres. Idempotente por extrato, perfil e versão do Planetiler.
+- Mar: os mesmos polígonos do osmdata.openstreetmap.de do E04-04, já em cache.
+
+| Caminho no cache | Conteúdo |
+|---|---|
+| `vetor/brasil-base.pmtiles` (+ `.log`) | Base do país |
+| `vetor/brasil-base.json` | Tamanhos por zoom, orçamento, data dos dados, `atribuicoes` e tempo |
+
+| Camada | Do zoom | Atributos |
+|---|---|---|
+| `roads` | motorway 4, trunk 5, primary 7, secondary 9, tertiary 10, acessos 11, residential 12, pedestrian 13, service, track e path 14 | `class`, `link`; `name` do z10 (rodovias) ao z14 (residenciais); `bridge`, `tunnel` do z13 |
+| `water` | mar 0; lagos, represas e rios em área 4; rio em linha 8, canal 11, córrego 13 | `class` ocean, lake, river, reservoir, canal, stream |
+| `green` | mata 6, parque 9, gramado 12 | `class` wood, park, grass |
+| `place_labels` | country 2–5, state 4–8, city 4–7 (por população e capital), town 8–9, village e suburb 11, quarter 12, neighbourhood e hamlet 13 | `class`, `name` |
+
+### Medições (2026-12-02, dados de 2026-12-01)
+
+País inteiro em Windows 11, 16 GB (cerca de 4 GB livres, outros processos): **27 min** (1.600 s, dos
+quais 20 min lendo o OSM), mais 1 min medindo os tiles. Pico do Java: 4,0 GB residentes (com as páginas
+mapeadas), 2,5 GB privados; cerca de 8 GB de disco. Saída: **1,30 GB**, 4.047.721 tiles. Publicar no
+R2 local: 2 min.
+
+| Zoom | Tiles | Médio (KB) | Máximo (KB) |
+|---|---|---|---|
+| 0–3 | 9 | 0,2–0,4 | 0,6 |
+| 4–6 | 108 | 1,2–2,1 | 11,7 |
+| 7–9 | 4.503 | 1,9–2,7 | 40,4 |
+| 10 | 12.999 | 1,5 | 54,1 |
+| 11 | 50.679 | 0,9 | 37,1 |
+| 12 | 199.529 | 0,8 | 59,9 |
+| 13 | 779.330 | 0,4 | 31,5 |
+| 14 | 3.000.564 | 0,3 | 41,8 |
+
+Tudo dentro do orçamento (médio ≤ 150 KB, máximo ≤ 500 KB). Conferido pelo Worker de tiles
+(TileJSON e tiles com cache imutável) e no MapLibre 6.20 com o estilo do E05-02
+([Sudeste](../docs/revisoes/capturas/E04-08/base-brasil--sudeste-z7.webp),
+[São Paulo, com o ABC por cima](../docs/revisoes/capturas/E04-08/base-brasil--sao-paulo-z10.webp),
+[Goiânia](../docs/revisoes/capturas/E04-08/base-brasil--goiania-z14.webp)).
+
+Limites conhecidos:
+
+- Só há dados do extrato: o mar acaba no retângulo dele (74°O a 27,7°O, 35,5°S a 5,5°N), o que
+  aparece na vista do país inteiro, e os países vizinhos ficam vazios.
+- O estilo do E05-02 também pede `rail`, `landuse` e `poi_labels`: na base `br` o MapLibre avisa
+  que a camada não existe (evento `error`, sem quebrar o mapa), e as ruas dele só começam no z8.
 
 ## Santo André para a prova técnica (E04-00)
 
