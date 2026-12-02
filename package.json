@@ -14,7 +14,11 @@
     "test": "turbo run test test:root",
     "format": "prettier --write .",
     "lint:root": "eslint scripts \"*.mjs\" && prettier --check .",
-    "test:root": "vitest run --config vitest.root.config.mjs"
+    "test:root": "vitest run --config vitest.root.config.mjs",
+    "db:generate": "pnpm --filter @imobiliary/db generate",
+    "db:migrate": "pnpm --filter @imobiliary/db migrate",
+    "db:rollback": "pnpm --filter @imobiliary/db rollback",
+    "db:docs": "pnpm --filter @imobiliary/db gen:docs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
