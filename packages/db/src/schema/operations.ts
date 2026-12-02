@@ -229,6 +229,8 @@ export const invoice = pgTable(
     pagoEm: momento('pago_em'),
     urlFatura: text('url_fatura'),
     urlNfse: text('url_nfse'),
+    /** Cada cobrança pode ter a sua (o contrato `Invoice` a expõe). */
+    formaPagamento: formaPagamento('forma_pagamento'),
     criadoEm: criadoEm(),
     atualizadoEm: atualizadoEm(),
   },

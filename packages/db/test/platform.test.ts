@@ -134,6 +134,24 @@ describe('cobrança', () => {
     }
   });
 
+  it('só os jobs acham a organização de uma cobrança, pelo Asaas ou pela referência', async () => {
+    const [linha] = await owner.db
+      .select({ id: subscription.id, orgId: subscription.orgId })
+      .from(subscription)
+      .where(eq(subscription.orgId, a.orgId));
+    const achar = (asaasId: string, referencia: string) =>
+      sql`SELECT app.org_da_cobranca(${asaasId}, ${referencia}) AS org_id`;
+    const porReferencia = await withJob(jobs.db, 'global', (tx) =>
+      tx.execute(achar('sub_ainda_nao_gravada', linha!.id)),
+    );
+    expect(porReferencia.rows).toEqual([{ org_id: a.orgId }]);
+    const nenhuma = await withJob(jobs.db, 'global', (tx) => tx.execute(achar('sub_x', 'x')));
+    expect(nenhuma.rows).toEqual([{ org_id: null }]);
+    await expect(asApp((tx) => tx.execute(achar('sub_x', linha!.id)))).rejects.toMatchObject(
+      denied,
+    );
+  });
+
   it('os jobs gravam o espelho do Asaas', async () => {
     await asJob(async (tx) => {
       await tx.update(subscription).set({ status: 'ativa' });

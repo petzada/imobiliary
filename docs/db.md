@@ -608,6 +608,7 @@ erDiagram
     timestamptz pago_em
     text url_fatura
     text url_nfse
+    forma_pagamento forma_pagamento
     timestamptz criado_em
     timestamptz atualizado_em
   }
