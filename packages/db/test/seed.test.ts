@@ -106,7 +106,7 @@ describe('seed', () => {
       if (localizacao.nivel === 'exata') expect(row.geomPublica).toEqual(exact);
       else expect(row.geomPublica).not.toEqual(exact);
       if (localizacao.nivel !== 'aproximada') continue;
-      const { lat, lon } = row.geomPublica!;
+      const { lat, lon } = row.geomPublica;
       const metros = Math.hypot((lat - exact.lat) * 111_319, (lon - exact.lon) * 101_963);
       expect(metros).toBeGreaterThan(150);
       expect(metros).toBeLessThan(400);
