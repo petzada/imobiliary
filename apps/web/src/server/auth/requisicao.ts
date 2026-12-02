@@ -1,6 +1,6 @@
 // Ligação com o Worker: variáveis, Hyperdrive e uma conexão por requisição (Workers não
 // reaproveitam E/S entre requisições).
-import { createDatabase } from '@imobiliary/db';
+import { createDatabase, type Database } from '@imobiliary/db';
 import { apiError, ApiException } from '@imobiliary/shared/contracts';
 import { env } from 'cloudflare:workers';
 import { Pool } from 'pg';
@@ -12,7 +12,10 @@ import { criarMailer } from './email';
 
 export const variaveis = () => env as unknown as VariaveisAuth;
 
-export async function comAuth<T>(request: Request, usar: (auth: Auth) => Promise<T>): Promise<T> {
+export async function comAuth<T>(
+  request: Request,
+  usar: (auth: Auth, db: Database) => Promise<T>,
+): Promise<T> {
   const vars = variaveis();
   const url = new URL(request.url);
   const { local, segredo, baseURL } = enderecos(vars, url);
@@ -21,16 +24,16 @@ export async function comAuth<T>(request: Request, usar: (auth: Auth) => Promise
   const pool = new Pool({ connectionString: HYPERDRIVE_AUTH.connectionString, max: 5 });
   pool.on('error', () => undefined);
   try {
-    return await usar(
-      criarAuth({
-        db: createDatabase(pool),
-        segredo,
-        baseURL,
-        mailer: criarMailer(vars, local),
-        captcha: criarCaptcha(vars, local),
-        google: credenciaisGoogle(vars, url),
-      }),
-    );
+    const db = createDatabase(pool);
+    const auth = criarAuth({
+      db,
+      segredo,
+      baseURL,
+      mailer: criarMailer(vars, local),
+      captcha: criarCaptcha(vars, local),
+      google: credenciaisGoogle(vars, url),
+    });
+    return await usar(auth, db);
   } finally {
     await pool.end();
   }

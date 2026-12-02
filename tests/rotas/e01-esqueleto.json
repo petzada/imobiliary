@@ -1,5 +1,4 @@
 [
   { "caminho": "/", "tipo": "site" },
-  { "caminho": "/vitrine", "tipo": "vitrine" },
-  { "caminho": "/painel", "tipo": "painel" }
+  { "caminho": "/vitrine", "tipo": "vitrine" }
 ]

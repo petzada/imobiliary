@@ -60,6 +60,15 @@ export function politicaDeEntrada({ db, segredo, captcha }: DependenciasDaPoliti
     hooks: {
       before: [
         {
+          // As rotas do plugin de organizações não atendem o navegador: elas pulam os contratos,
+          // as regras de papel e o RLS. Chamadas internas (`auth.api.*`) não têm requisição.
+          matcher: (ctx: { path?: string }) => ctx.path?.startsWith('/organization/') === true,
+          handler: createAuthMiddleware((ctx) => {
+            if (ctx.request) throw new APIError('NOT_FOUND');
+            return Promise.resolve();
+          }),
+        },
+        {
           matcher: em(COM_CAPTCHA),
           handler: createAuthMiddleware(async (ctx) => {
             // Chamadas internas (`auth.api.*`) não têm requisição do navegador.

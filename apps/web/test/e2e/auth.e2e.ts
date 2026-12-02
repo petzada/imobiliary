@@ -158,6 +158,12 @@ async function entrar(comSenha: string) {
   await campo('Senha').press('Enter');
 }
 
+/** Lista suspensa do `@imobiliary/ui`. */
+async function escolher(rotulo: string, opcao: string) {
+  await page.getByRole('combobox', { name: rotulo }).click();
+  await page.getByRole('option', { name: opcao, exact: true }).click();
+}
+
 describe('telas de entrada', () => {
   it('cadastro → verificação → login', async () => {
     await abrir('/cadastro');
@@ -183,11 +189,44 @@ describe('telas de entrada', () => {
     await elo('Entrar').click();
     await titulo('Entrar').waitFor();
     await entrar(senha);
-    await painel();
+    // Primeira entrada: falta a organização (E09-02).
+    await titulo('Sua organização').waitFor();
     const cookies = await page.context().cookies();
     const sessao = cookies.find((c) => c.name === 'imobiliary.session_token')!;
     expect(sessao).toMatchObject({ httpOnly: true, sameSite: 'Lax' });
     expect(sessao.expires).toBeGreaterThan(Date.now() / 1000);
+  });
+
+  it('cria a organização e alterna entre duas', async () => {
+    await campo('Nome na vitrine').fill('');
+    await botao('Continuar').click();
+    await page.getByText('Digite o nome').waitFor();
+    await conferir('19-organizacao-erros', 'Sua organização');
+
+    await campo('Nome na vitrine').fill('Marina Toledo');
+    await campo('CRECI').fill('12345');
+    await escolher('UF', 'SP');
+    await conferir('20-organizacao', 'Sua organização');
+    await botao('Continuar').click();
+    await painel();
+    await titulo('Marina Toledo').waitFor();
+    expect(await page.getByRole('combobox', { name: 'Organização' }).count()).toBe(0);
+
+    await elo('Nova organização').click();
+    await titulo('Sua organização').waitFor();
+    await page.getByRole('radio', { name: 'Imobiliária' }).click();
+    const agencia = 'Imobiliária Vasconcelos de Albuquerque e Associados do Grande ABC';
+    await campo('Nome da imobiliária').fill(agencia);
+    await campo('CRECI').fill('54321');
+    await escolher('UF', 'SP');
+    await botao('Continuar').click();
+    await titulo(agencia).waitFor();
+    await conferir('21-painel-duas-organizacoes', agencia);
+
+    await escolher('Organização', 'Marina Toledo');
+    await titulo('Marina Toledo').waitFor();
+    await page.getByText('marina-toledo.imobiliary.com.br').waitFor();
+    await conferir('22-painel-trocada', 'Marina Toledo');
   });
 
   it('recuperar senha', async () => {
@@ -265,6 +304,8 @@ describe('telas de entrada', () => {
     expect(proprio.status).toBe(307);
     expect(proprio.headers.get('location')).toBe('http://imobiliary.com.br/entrar');
     expect((await pedir('http://alfaimoveis.com.br/api/auth/ok')).status).toBe(404);
+    const painelProprio = await pedir('http://alfaimoveis.com.br/painel');
+    expect(painelProprio.headers.get('location')).toBe('http://imobiliary.com.br/painel');
     for (const raiz of ['http://imobiliary.com.br', 'http://alfa-imoveis.imobiliary.com.br']) {
       expect((await pedir(`${raiz}/api/auth/ok`)).status, raiz).toBe(200);
       expect((await pedir(`${raiz}/entrar`)).status, raiz).toBe(200);

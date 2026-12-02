@@ -11,11 +11,11 @@ export const BASE = 'http://localhost:3000';
 // Geradas na hora: não há credencial no repositório.
 export const novaSenhaAleatoria = () => randomBytes(18).toString('base64url');
 
-export function montarAuth(db: Database, extra: { google?: boolean } = {}) {
+export function montarAuth(db: Database, extra: { google?: boolean; segredo?: string } = {}) {
   const caixa: Email[] = [];
   const auth = criarAuth({
     db,
-    segredo: randomBytes(32).toString('base64url'),
+    segredo: extra.segredo ?? randomBytes(32).toString('base64url'),
     baseURL: BASE,
     captcha: captchaFalso,
     mailer: {
@@ -85,3 +85,19 @@ export function navegador(auth: Auth) {
 }
 
 export type Navegador = ReturnType<typeof navegador>;
+
+/** Cadastra, confirma o e-mail e entra. */
+export async function contaLogada(
+  ambiente: ReturnType<typeof montarAuth>,
+  email: string,
+  nome = 'Pessoa Teste',
+) {
+  const senha = novaSenhaAleatoria();
+  const nav = navegador(ambiente.auth);
+  await nav.pedir('/sign-up/email', { name: nome, email, password: senha });
+  await nav.pedir(ambiente.ultimo(email, 'Confirme seu e-mail').link);
+  const entrada = await nav.entrar(email, senha);
+  if (entrada.status !== 200) throw new Error(`Entrada respondeu ${entrada.status}`);
+  const { user } = (await nav.sessao()) as { user: { id: string } };
+  return { nav, senha, email, userId: user.id };
+}

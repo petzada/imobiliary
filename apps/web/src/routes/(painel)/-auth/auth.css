@@ -83,3 +83,14 @@
   padding: 0;
   list-style: none;
 }
+
+/* Valor longo na lista suspensa não alarga o campo. */
+.auth .ui-field {
+  grid-template-columns: minmax(0, 1fr);
+}
+.auth-pessoas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}

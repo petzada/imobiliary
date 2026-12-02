@@ -15,7 +15,12 @@ export const DESTINOS = {
   linkInvalido: '/entrar?erro=link',
   segundoFator: '/entrar?erro=segundo_fator',
   duasEtapas: '/entrar/duas-etapas',
+  novaOrganizacao: '/cadastro/organizacao',
 } as const;
+
+/** Nome do cookie é o do `cookiePrefix`; em HTTPS o Better Auth acrescenta `__Secure-`. */
+export const temCookieDeSessao = (cookie: string | null): boolean =>
+  /(^|;\s*)(__Secure-)?imobiliary\.session_token=/.test(cookie ?? '');
 
 /** Só caminhos deste site: nada de `//outro` ou `https://`. */
 export const destinoSeguro = (valor: unknown): string =>
