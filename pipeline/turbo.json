@@ -5,7 +5,7 @@
       "passThroughEnv": ["PIPELINE_PYTHON"]
     },
     "test": {
-      "passThroughEnv": ["PIPELINE_PYTHON", "PIPELINE_CACHE"]
+      "passThroughEnv": ["PIPELINE_PYTHON", "PIPELINE_CACHE", "DATABASE_URL"]
     }
   }
 }
