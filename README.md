@@ -3,6 +3,7 @@
 Protótipo clicável de portfólio para corretores e imobiliárias: o visitante navega num mapa 3D (three.js) de Santo André (Grande ABC), com relevo e ruas reais, clica no imóvel e vê fotos, ficha técnica, coordenadas e entorno. O corretor cadastra imóveis marcando o ponto no mapa.
 
 - Protótipo publicado: https://claude.ai/artifact/VJHWrJKfcgt58bBoYHDrrj (privado)
+- PRD (requisitos, fluxos, stack, infraestrutura, mapa e performance): [docs/PRD.md](docs/PRD.md)
 - Brief e decisões de design: [DESIGN.md](DESIGN.md)
 - Guia de estilo de referência (Samara): [STYLE-REFERENCE.md](STYLE-REFERENCE.md)
 
