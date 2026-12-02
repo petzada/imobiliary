@@ -12,6 +12,7 @@ import {
   backupId,
   backupKey,
   daily,
+  entriesByRole,
   logNotifier,
   MemoryBackupStore,
   nextRun,
@@ -136,12 +137,30 @@ describe('backup e restauração', { timeout: 300_000 }, () => {
       await expect(app.pool.query('SELECT sal FROM app.sal_localizacao')).rejects.toMatchObject({
         code: '42501',
       });
+      // A coordenada exata e a view saem só para a aplicação e a vitrine: nada para o `PUBLIC`.
+      const { rows } = await restored.pool.query<{ objeto: string; quem: string }>(`
+        SELECT DISTINCT o.objeto, coalesce(r.rolname, 'PUBLIC')::text AS quem
+        FROM (
+          SELECT 'desbloqueio' AS objeto, proowner AS dono,
+            coalesce(proacl, acldefault('f', proowner)) AS acl
+          FROM pg_proc WHERE oid = 'vitrine.localizacao_desbloqueada(text, text)'::regprocedure
+          UNION ALL
+          SELECT 'view', relowner, relacl FROM pg_class
+          WHERE oid = 'vitrine.listing_public'::regclass
+        ) o CROSS JOIN LATERAL aclexplode(o.acl) a LEFT JOIN pg_roles r ON r.oid = a.grantee
+        WHERE a.grantee <> o.dono ORDER BY 1, 2`);
+      expect(rows.map((row) => `${row.objeto} ${row.quem}`)).toEqual([
+        'desbloqueio imobiliary_app',
+        'desbloqueio imobiliary_public',
+        'view imobiliary_app',
+        'view imobiliary_public',
+      ]);
     } finally {
       await app.close();
       await restored.close();
     }
 
-    // O dono do banco volta a não herdar nada do papel da view.
+    // O dono do banco não herda nada do papel da view.
     const { rows } = await owner.db.execute<{ herda: boolean }>(sql`
       SELECT bool_or(inherit_option) AS herda FROM pg_auth_members
       WHERE roleid = 'imobiliary_vitrine'::regrole AND member = current_user::regrole`);
@@ -293,5 +312,27 @@ describe('agendamento e aviso', () => {
       '10; 0 0 DEFAULT ACL app DEFAULT PRIVILEGES FOR TABLES neondb_owner',
       '11; 0 0 ACL - SCHEMA app neondb_owner',
     ]);
+  });
+
+  it('deixa privilégios e comentários de outro papel para a passada feita como ele', () => {
+    const database = [
+      '; comentário',
+      '1; 1259 1 VIEW vitrine listing_public imobiliary_vitrine',
+      '2; 0 0 ACL - SCHEMA vitrine neondb_owner',
+      '3; 0 0 ACL public TABLE listing neondb_owner',
+    ];
+    const asRole = [
+      '4; 0 0 ACL vitrine TABLE listing_public imobiliary_vitrine',
+      '5; 0 0 COMMENT vitrine VIEW listing_public imobiliary_vitrine\r',
+    ];
+    expect(
+      entriesByRole([...database, ...asRole].join('\n'), [
+        'imobiliary_vitrine',
+        'imobiliary_outro',
+      ]),
+    ).toEqual({
+      database: database.join('\n'),
+      roles: [{ role: 'imobiliary_vitrine', entries: asRole.join('\n') }],
+    });
   });
 });

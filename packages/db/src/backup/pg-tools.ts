@@ -1,5 +1,5 @@
 /// <reference types="node" />
-// Cliente do PostgreSQL 17 (`pg_dump`, `pg_restore`). No Windows sem instalação, os binários
+// Cliente do PostgreSQL 17 (`pg_dump`, `pg_restore`, `psql`). No Windows sem instalação, os binários
 // portáteis oficiais (publicados pela EDB, indicados em postgresql.org/download/windows) ficam no
 // cache compartilhado. A senha vai por variável de ambiente, nunca na linha de comando.
 import { execFile } from 'node:child_process';
@@ -38,7 +38,7 @@ const executable = (name: string) => (process.platform === 'win32' ? `${name}.ex
 const portableBin = (cache: string) =>
   join(cache, 'tools', `postgresql-${PG_BUILD}`, 'pgsql', 'bin');
 
-export type PgTool = 'pg_dump' | 'pg_restore';
+export type PgTool = 'pg_dump' | 'pg_restore' | 'psql';
 
 /** `PG_BIN` → binários portáteis do cache → o que estiver no `PATH`. */
 export function toolPath(tool: PgTool, env: Record<string, string | undefined> = process.env) {

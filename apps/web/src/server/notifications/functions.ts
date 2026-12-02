@@ -1,16 +1,25 @@
-// `notifications.*` (E11). Stubs de demonstração: troque o corpo do `handler` pela
-// implementação real, com checagem de sessão e organização.
+// `notifications.*`. Inscrição de Web Push: E09-05. Preferências: stub até a E11.
 import type { FnInput } from '@imobiliary/shared/contracts';
 import { createServerFn } from '@tanstack/react-start';
+import { getRequest } from '@tanstack/react-start/server';
+
+import { ehModoLocal } from '../auth/config';
+import { variaveis } from '../auth/requisicao';
+import { fnDaOrganizacao } from '../org/servidor';
 import { fnStub } from '../stubs/fn';
+import { cancelar, inscrever } from './inscricoes';
 
 export const notificationsSubscribePush = createServerFn({ method: 'POST' })
   .validator((data: FnInput<'notifications.subscribePush'>) => data)
-  .handler(({ data }) => fnStub('notifications.subscribePush', data));
+  .handler(({ data }) =>
+    fnDaOrganizacao('notifications.subscribePush', data, (contexto, entrada) =>
+      inscrever(contexto, entrada, { local: ehModoLocal(variaveis(), new URL(getRequest().url)) }),
+    ),
+  );
 
 export const notificationsUnsubscribePush = createServerFn({ method: 'POST' })
   .validator((data: FnInput<'notifications.unsubscribePush'>) => data)
-  .handler(({ data }) => fnStub('notifications.unsubscribePush', data));
+  .handler(({ data }) => fnDaOrganizacao('notifications.unsubscribePush', data, cancelar));
 
 export const notificationsPreferences = createServerFn({ method: 'POST' })
   .validator((data: FnInput<'notifications.preferences'>) => data)

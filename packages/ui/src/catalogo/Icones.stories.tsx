@@ -1,19 +1,21 @@
 import type { Story } from '@ladle/react';
 import sprite from '../../dist/sprite/pins@2x.png';
-import { Button, Icon, ICON_SIZES, ICONS, type IconName } from '../index';
+import { Button, Icon, ICON_SIZES } from '../index';
+import * as icons from '../icons';
 import { PIN_KINDS, PIN_NAMES, PIN_SIZE, PIN_STATES } from '../pins';
 
 export default { title: 'Fundamentos / Ícones' };
 
-const NAMES = Object.keys(ICONS) as IconName[];
+// Só o catálogo (e o teste) importa o conjunto inteiro; nas telas, um export por ícone.
+const ALL = Object.entries(icons);
 
 export const Conjunto: Story = () => (
   <section>
     <h1 className="ui-text-heading">Ícones</h1>
     <div className="catalogo-grid">
-      {NAMES.map((name) => (
+      {ALL.map(([name, glyph]) => (
         <p key={name} className="catalogo-meta">
-          <Icon name={name} size="lg" />
+          <Icon icon={glyph} size="lg" />
           <strong>{name}</strong>
         </p>
       ))}
@@ -27,7 +29,7 @@ export const Tamanhos: Story = () => (
     <div className="catalogo-row">
       {(Object.keys(ICON_SIZES) as (keyof typeof ICON_SIZES)[]).map((size) => (
         <p key={size} className="catalogo-meta">
-          <Icon name="home" size={size} />
+          <Icon icon={icons.homeIcon} size={size} />
           <strong>
             {size} · {ICON_SIZES[size]} px
           </strong>
@@ -36,18 +38,18 @@ export const Tamanhos: Story = () => (
     </div>
     <div className="catalogo-row">
       <Button variant="primary">
-        <Icon name="calendar" />
+        <Icon icon={icons.calendarIcon} />
         Pedir visita
       </Button>
       <Button>
-        <Icon name="map-pin" />
+        <Icon icon={icons.mapPinIcon} />
         Ver localização exata
       </Button>
       <Button variant="ghost">
-        <Icon name="share" size="sm" />
+        <Icon icon={icons.shareIcon} size="sm" />
         Compartilhar
       </Button>
-      <Icon name="lock" label="Sem permissão" />
+      <Icon icon={icons.lockIcon} label="Sem permissão" />
     </div>
   </section>
 );
