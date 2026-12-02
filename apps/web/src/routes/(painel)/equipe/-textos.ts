@@ -1,0 +1,43 @@
+// Textos da equipe e do convite (PRD §19.6, item 6).
+export const textosEquipe = {
+  titulo: 'Equipe',
+  assentos: (cobrados: number) => `Assentos cobrados: ${cobrados}`,
+  emUso: (ativos: number) => `Em uso: ${ativos}`,
+  convidar: 'Convidar',
+  email: 'E-mail',
+  papel: 'Papel',
+  enviarConvite: 'Enviar convite',
+  conviteEnviado: (email: string) => `Convite enviado para ${email}`,
+  pessoas: 'Pessoas',
+  convites: 'Convites',
+  vence: (data: string) => `Vence em ${data}`,
+  vencido: 'Vencido',
+  reenviar: 'Reenviar',
+  remover: 'Remover',
+  removerQuem: (nome: string) => `Remover ${nome}`,
+  novoResponsavel: 'Quem fica com os imóveis',
+  escolha: 'Escolha',
+  escolhaAlguem: 'Escolha quem fica com os imóveis',
+  removida: (nome: string, imoveis: number) =>
+    `${nome} saiu da equipe. Imóveis reatribuídos: ${imoveis}`,
+  papeis: { owner: 'Dono', admin: 'Administrador', corretor: 'Corretor', assistente: 'Assistente' },
+  semPermissao: 'Só administradores gerenciam a equipe',
+  soImobiliaria: 'A equipe é para imobiliárias',
+  criarImobiliaria: 'Criar imobiliária',
+  inicio: 'Ir para o início',
+  carregando: 'Carregando a equipe',
+} as const;
+
+export const textosConvite = {
+  titulo: 'Convite',
+  de: (organizacao: string) => `Convite de ${organizacao}`,
+  para: (email: string) => `Para ${email}`,
+  invalido: 'Convite inválido ou já usado',
+  vencido: 'Convite vencido',
+  pecaOutro: 'Peça um novo à imobiliária.',
+  depois: 'Depois de confirmar a conta, abra o convite de novo.',
+  outraConta: 'Entre com o e-mail que recebeu o convite.',
+  creci: 'CRECI-F',
+  uf: 'UF',
+  aceitar: 'Aceitar convite',
+} as const;
