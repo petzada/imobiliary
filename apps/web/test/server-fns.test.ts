@@ -144,7 +144,7 @@ export const Route = createRootRoute({
       `import { createFileRoute } from '@tanstack/react-router';
 ${imports.join('\n')}
 import { adminEnterSupport } from '../../../../src/server/admin/functions';
-import { listingsList } from '../../../../src/server/listings/functions';
+import { leadsList } from '../../../../src/server/leads/functions';
 import { vitrineHeader, vitrineListings } from '../../../../src/server/vitrine/functions';
 
 const all = [${domains.map((_, i) => `m${i}`).join(', ')}].flatMap((m) => Object.values(m));
@@ -152,7 +152,7 @@ const all = [${domains.map((_, i) => `m${i}`).join(', ')}].flatMap((m) => Object
 export const Route = createFileRoute('/probe')({
   loader: async () => ({
     total: all.length,
-    painel: (await listingsList({ data: {} })).total,
+    painel: (await leadsList({ data: {} })).total,
     corretor: (await vitrineHeader()).corretor.nome,
     pins: (await vitrineListings({ data: { filtros: '' } })).features.length,
     erro: await adminEnterSupport({ data: { orgId: 'org-1' } }).then(
@@ -194,7 +194,7 @@ function Probe() {
     const html = (await response.text()).replaceAll('&quot;', '"');
     const total = Object.keys(SERVER_FUNCTIONS).length + 4; // + as 4 da vitrine
     expect(html).toContain(
-      `{"total":${total},"painel":8,"corretor":"Marina Toledo","pins":8,"erro":"suporte_nao_autorizado"}`,
+      `{"total":${total},"painel":3,"corretor":"Marina Toledo","pins":8,"erro":"suporte_nao_autorizado"}`,
     );
   });
 

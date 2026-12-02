@@ -42,6 +42,8 @@ const NOMES = [
   'VAPID_PUBLIC_KEY',
   'VAPID_PRIVATE_KEY',
   'VAPID_SUBJECT',
+  // Link de um clique ao corretor (E10-06); o mesmo segredo de quem assina os avisos.
+  'LINK_SECRET',
 ];
 
 export function varsLocais(arquivo = RAIZ) {
