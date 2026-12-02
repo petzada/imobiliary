@@ -4,6 +4,7 @@ Protótipo clicável de portfólio para corretores e imobiliárias: o visitante 
 
 - Protótipo publicado: https://claude.ai/artifact/VJHWrJKfcgt58bBoYHDrrj (privado)
 - PRD (requisitos, fluxos, stack, infraestrutura, mapa e performance): [docs/PRD.md](docs/PRD.md)
+- Plano de execução: PRD §19 + épicos e issues em [docs/epicos/](docs/epicos/) (um arquivo por épico, pensado para agentes de código em paralelo)
 - Brief e decisões de design: [DESIGN.md](DESIGN.md)
 - Guia de estilo de referência (Samara): [STYLE-REFERENCE.md](STYLE-REFERENCE.md)
 

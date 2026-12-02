@@ -25,6 +25,7 @@ Claro e limpo, "maquete arquitetônica ao sol" (guia Samara). O mapa é o protag
 - (assumed) Airbnb listing: take a galeria + ficha clara; avoid excesso de badges.
 
 ## Constraints
+- Em caso de conflito, o PRD (docs/PRD.md) prevalece sobre este brief. Decisões do protótipo que o PRD substituiu: relevo 1,6× → 1,4× (desktop) / 1,2× (celular); ruas como fitas three.js → camada `line` do MapLibre; coordenadas "oficiais" → "WGS84 ≈ SIRGAS 2000".
 - Região: Grande ABC inteiro no lançamento; outras cidades ganham 3D por município sob demanda (PRD D19).
 - Dados reais: ruas do OpenStreetMap, contornos de prédios do Overture, relevo ANADEM; coordenadas WGS84 ≈ SIRGAS 2000 (sem chamar de "oficiais").
 - Produto: MapLibre + camada three.js no foco (PRD D1). Protótipo atual: three.js puro, só Santo André.

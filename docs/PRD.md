@@ -1,13 +1,24 @@
 # PRD — Imobiliary
 
 > Vitrine digital com mapa 3D interativo para corretores autônomos e imobiliárias, começando pelo Grande ABC.
-> Produto: **Imobiliary**. Versão do documento: 1.1 — 2026-12-02 (todas as decisões fechadas; ver seção 0 e seção 20).
-> Documentos relacionados: [DESIGN.md](../DESIGN.md) (brief visual), [STYLE-REFERENCE.md](../STYLE-REFERENCE.md) (guia Samara), protótipo em [index.html](../index.html).
+> Produto: **Imobiliary**. Versão do documento: 1.2 — 2026-12-02 (decisões fechadas; plano de execução em fases, milestones, épicos e issues para agentes em paralelo).
+> Documentos relacionados: [DESIGN.md](../DESIGN.md) (brief visual), [STYLE-REFERENCE.md](../STYLE-REFERENCE.md) (guia Samara), protótipo em [index.html](../index.html), épicos em [docs/epicos/](epicos/).
+
+### Como este documento está organizado
+- **Parte 1 — Produto (seções 0 a 18):** o que construir e por quê: decisões, requisitos (RF/RNF), fluxos, telas, mapa, arquitetura, contratos, banco, infraestrutura, legal, preços, riscos.
+- **Parte 2 — Execução (seção 19 e arquivos de épicos):** como entregar: fases, milestones (M0–M6), trilhas paralelas, épicos (E01–E20) e issues, cada um com **objetivo, escopo, entrega esperada e não fazer**, mais revisões obrigatórias de performance, realismo, UX e segurança.
+- **Seção 20:** pendências de execução (não há decisões em aberto). **Seção 21:** fontes.
+
+### Como um agente de código usa este PRD
+1. Leia a seção 0 (decisões) e a seção 19.6 (convenções para agentes).
+2. Pegue uma issue do seu épico em `docs/epicos/`; leia só as seções do PRD citadas no cabeçalho do épico.
+3. Trabalhe apenas na área de código do épico; contratos compartilhados só mudam via ADR (19.6).
+4. Entregue o que a issue define em "Entrega esperada" e respeite "Não fazer".
 
 Convenções deste documento:
-- **RF-xx** = requisito funcional; **RNF-xx** = requisito não funcional.
+- **RF-xx** = requisito funcional; **RNF-xx** = requisito não funcional; **Dxx** = decisão; **Exx-yy** = issue do épico Exx.
 - **[MVP]**, **[V2]**, **[Depois]** = fase de entrega.
-- Na versão 1.1 não resta nenhum item "(a confirmar)": o que não pôde ser verificado virou decisão com plano B ou tarefa de preparação com prazo (seção 20).
+- Não resta nenhum item "(a confirmar)": o que não pôde ser verificado virou decisão com plano B ou tarefa de preparação com prazo (seção 20).
 - "Deve" = obrigatório; "pode" = opcional.
 
 ---
@@ -46,6 +57,10 @@ Convenções deste documento:
 | D28 | Analytics | **PostHog sem cookies nas vitrines públicas (sem banner); com identificação só no painel logado** | Padrão adotado | Evita banner de cookies no visitante e atende LGPD | Menos atribuição entre sessões do visitante |
 | D29 | Marca d'água | **Opcional por organização (logo no canto, 20% de opacidade), desligada por padrão** | Padrão adotado | Recurso do Tecimob; protege fotos contra cópia | Prejudica a estética se mal usada |
 | D30 | Marcos 3D no MVP | **14 marcos: 2 por cidade do ABC** (lista na seção 9.4) | Padrão adotado | Reconhecimento local imediato | Tempo de modelagem (~1 dia por marco) |
+| D31 | Ajuda ao cliente | **Base de ajuda no painel + link `wa.me` para o WhatsApp de suporte humano (número diferente do de avisos); resposta em até 1 dia útil; sem chat de terceiros** | Padrão adotado | Coerente com D24 (fundador atende) e sem novo suboperador de dados | Sem histórico de atendimento no próprio sistema |
+| D32 | Mapa fora da cobertura 3D | **Base 2D do Brasil própria (Planetiler, PMTiles no R2), sem tiles de terceiros** | Padrão adotado | A política de uso do openstreetmap.org proíbe uso intenso; custo próprio é baixo | Um arquivo grande a mais para gerar mensalmente |
+| D33 | Execução | **Plano em 7 milestones (M0–M6) e 5 trilhas paralelas; MVP completo em ~9 semanas com agentes em paralelo (contra ~15 sequenciais), beta de 2 semanas, vendas na semana 12** | Padrão adotado | Contratos congelados no M0 permitem paralelismo | Gargalos humanos: revisão de PR, aparelhos físicos, beta e tarefas P1–P7 |
+| D34 | Tema visual | **Só tema claro** (visual "maquete ao sol"); sem modo escuro no MVP | Padrão adotado | Coerente com DESIGN.md | Usuários que preferem escuro |
 
 ---
 
@@ -144,7 +159,7 @@ Fonte: Reclame Aqui, B2B Stack, G2. As notas oficiais do Reclame Aqui de alguns 
 
 | Reclamação | Como evitamos (requisito) |
 |---|---|
-| Suporte lento ou inexistente | Chat no painel com prazo publicado (até 1 dia útil, RNF-60); base de ajuda |
+| Suporte lento ou inexistente | Ajuda no painel com WhatsApp de suporte e prazo publicado (até 1 dia útil, RNF-60, D31); base de ajuda |
 | Cobrança indevida/duplicada após migração | Cobrança via Asaas com conciliação automática; extrato no painel (RF-81) |
 | Cancelamento difícil (lock-in) | Cancelar em 2 cliques no painel; exportar carteira completa (RF-46, RF-82) |
 | Site instável, falha ao salvar fotos | Upload direto ao R2 com retomada; status por foto (RF-43) |
@@ -157,27 +172,36 @@ Fonte: Reclame Aqui, B2B Stack, G2. As notas oficiais do Reclame Aqui de alguns 
 
 ---
 
-## 5. Escopo por fase
+## 5. Fases do produto
 
-### MVP (meta: ~15 semanas)
-- Vitrine pública multi-tenant (`{slug}.imobiliary.com.br` + domínio próprio) com mapa 3D híbrido do ABC inteiro; imóveis em outras cidades aceitos, com 3D gerado por município em até 24 h (2D até lá).
-- Ficha do imóvel com galeria, dados, entorno, sol, localização em 3 níveis, CRECI, link de tour/vídeo, WhatsApp e pedido de visita; selo "Vendido/Alugado" por 30 dias.
-- Página SSR por imóvel (SEO + prévia no WhatsApp).
-- Painel: cadastro/edição/status de imóveis, fotos (marca d'água opcional), leads, visitas, perfil, plano. Painel instalável (PWA) para notificações.
-- Avisos de lead ao corretor por WhatsApp (WhatsMiau, número da plataforma) + e-mail + notificação do navegador.
-- Imobiliária: equipe com assentos e distribuição de leads.
-- Importação XML (VRSync) e CSV; exportação de feed VRSync.
-- IA: texto do anúncio, fotos inteligentes (com limites da D27).
-- Cobrança recorrente (Asaas), validação de CRECI pelo admin, LGPD, observabilidade.
+Cada fase tem objetivo, escopo, entrega esperada e o que não fazer. O detalhamento em milestones, épicos e issues está na seção 19 (só o MVP é detalhado em issues; V2 e Depois serão detalhados quando o MVP sair do beta).
 
-### V2
-- Portal regional do ABC opt-in, sem destaque pago; busca em linguagem natural; buscas salvas e alertas.
-- Empreendimentos/lançamentos (unidades, tabela de preços, estágio da obra) com importação DWV/Órulo.
-- Comparador, planta, upload de vídeo próprio, decoração virtual (extra), assistente, Instagram (cartão gerado).
-- Página de bairro/cidade (SEO), estatísticas avançadas para o corretor.
+### Fase 1 — MVP (meta: ~9 semanas com agentes em paralelo + 2 semanas de beta; D33)
+- **Objetivo:** corretores e imobiliárias do ABC publicam a carteira numa vitrine 3D própria e recebem leads no WhatsApp; validação com 10 corretores em beta e início das vendas.
+- **Escopo:**
+  - Vitrine multi-tenant (`{slug}.imobiliary.com.br` + domínio próprio) com mapa 3D híbrido do ABC; outras cidades aceitas, com 3D por município em até 24 h (2D até lá).
+  - Ficha com galeria, dados, entorno, sol, localização em 3 níveis, CRECI, link de tour/vídeo, WhatsApp, visita; selo "Vendido/Alugado" por 30 dias.
+  - Página SSR por imóvel (SEO + prévia no WhatsApp).
+  - Painel: cadastro de imóveis em 4 etapas, fotos (marca d'água opcional), ciclo de vida, leads, visitas, perfil, plano, PWA.
+  - Avisos de lead por WhatsApp (WhatsMiau) + e-mail + push.
+  - Imobiliária: equipe, assentos, distribuição de leads.
+  - Importação VRSync/CSV, exportação VRSync, exportação completa da conta.
+  - IA: texto do anúncio e fotos inteligentes (limites D27).
+  - Cobrança Asaas, validação de CRECI, admin, LGPD, observabilidade, site de vendas.
+- **Entrega esperada:** todos os RF marcados [MVP] implementados e rastreados (19.8); metas da §9.7 cumpridas em p75 real; revisões de performance, realismo, UX e segurança aprovadas (19.5); beta com NPS ≥ 40 e ≥ 8 de 10 corretores com ≥ 5 imóveis publicados.
+- **Não fazer:** tudo o que está em V2, Depois e Fora do escopo; imersão no celular (D8); curvas de nível; modo escuro (D34); destaque pago; chat de terceiros (D31); qualquer item não rastreado a um RF/RNF/D sem ADR.
 
-### Depois
-- Ruído/alagamento, sugestão de preço, rede de parceria entre corretores, app nativo (só se o PWA não bastar).
+### Fase 2 — V2 (após o beta; ~8–10 semanas, a detalhar em issues)
+- **Objetivo:** gerar demanda própria e atender lançamentos.
+- **Escopo:** portal regional do ABC opt-in, sem destaque pago (D25); busca em linguagem natural (RF-77); buscas salvas e alertas; empreendimentos/lançamentos com DWV/Órulo (D23); comparador; planta; upload de vídeo próprio; decoração virtual paga com selo (RF-78); papel assistente; cartão para Instagram; páginas de bairro/cidade (SEO); estatísticas avançadas; feed Imovelweb; sincronização de agenda.
+- **Entrega esperada:** portal com ≥ 50% das organizações participando e tráfego orgânico crescente; lançamentos importados de DWV/Órulo.
+- **Não fazer:** destaque pago; ranking por pagamento; app nativo.
+
+### Fase 3 — Depois
+- **Objetivo:** aprofundar valor de dados e rede.
+- **Escopo:** ruído/alagamento, sugestão de preço (AVM), rede de parceria entre corretores, app nativo (só se o PWA não bastar), temas por cliente.
+- **Entrega esperada:** definida quando a fase começar.
+- **Não fazer:** entrar em administração de locação (ver Fora do escopo).
 
 ### Fora do escopo (não-objetivos)
 - Administração de locação (contratos, repasses, boletos de aluguel, vistorias): domínio de ERPs como Kenlo e Superlógica; integrar, não competir.
@@ -218,7 +242,7 @@ Fonte: Reclame Aqui, B2B Stack, G2. As notas oficiais do Reclame Aqui de alguns 
 
 ### 6.4 Ficha do imóvel
 - **RF-30** [MVP] Galeria com miniaturas, tela cheia, setas e teclado; contador; legenda do cômodo (vinda da IA, editável).
-- **RF-31** [MVP] Entorno: até 6 pontos de interesse mais próximos por categoria (estação, escola, saúde, mercado, parque, shopping) com distância em linha reta (rótulo curto "linha reta") e tempo a pé estimado, calculados no servidor a partir da coordenada exata. Nos níveis rua/aproximada, as distâncias são arredondadas para múltiplos de 250 m e mostradas no máximo 3 categorias, para impedir que alguém triangule o ponto exato.
+- **RF-31** [MVP] Entorno: o ponto de interesse mais próximo de cada categoria, até 6 categorias (estação, escola, saúde, mercado, parque, shopping) com distância em linha reta (rótulo curto "linha reta") e tempo a pé estimado, calculados no servidor a partir da coordenada exata. Nos níveis rua/aproximada, as distâncias são arredondadas para múltiplos de 250 m e mostradas no máximo 3 categorias, para impedir que alguém triangule o ponto exato.
 - **RF-32** [MVP] Dados: preço, condomínio, IPTU (anual e mensal), área útil/total, quartos/suítes, banheiros, vagas, andar e pavimentos, ano, aceita pet, mobiliado, características (lista padronizada), código.
 - **RF-33** [MVP] Localização: nível exato → coordenadas e altitude aproximada; nível rua → nome da rua e bairro; nível aproximado → bairro e área no mapa. Botão "Ver localização exata" no nível aproximado/rua dispara o fluxo de contato (RF-53).
 - **RF-34** [MVP] Ações: WhatsApp, pedir visita, compartilhar, girar em volta (desktop).
@@ -231,7 +255,7 @@ Fonte: Reclame Aqui, B2B Stack, G2. As notas oficiais do Reclame Aqui de alguns 
 - **RF-42** [MVP] Validação: título 10–100 caracteres, preço > 0, área > 0, endereço no Brasil, ≥ 5 fotos para exportar a portais (aviso, não bloqueio, para a vitrine). Imóvel em cidade sem 3D publica normalmente com mapa 2D e dispara a expansão (RF-94).
 - **RF-43** [MVP] Fotos: upload múltiplo direto ao R2 (URL assinada), retomável, até 40 fotos, JPG/PNG/HEIC/WebP até 20 MB; reordenar arrastando; escolher capa; status por foto (enviando, processando, pronta, erro).
 - **RF-44** [MVP] Cadastro completo pelo celular, incluindo fotos da câmera.
-- **RF-45** [MVP] Status: rascunho, publicado, pausado, reservado, vendido/alugado. Vendido/alugado fica 30 dias com selo "Vendido"/"Alugado", sem preço e sem botões de contato, e depois sai da vitrine automaticamente (D21). Anúncio sem atualização há 60 dias recebe alerta "confirme se ainda está disponível"; após 90 dias sem confirmação, é pausado (ataca o anúncio-isca).
+- **RF-45** [MVP] Status: rascunho, publicado, pausado, reservado, vendido/alugado. Vendido/alugado fica 30 dias com selo "Vendido"/"Alugado", sem preço e sem botões de contato, e depois sai da vitrine automaticamente (D21). Reservado: selo "Reservado", preço e contato mantidos. Anúncio sem atualização há 60 dias recebe alerta "confirme se ainda está disponível"; após 90 dias sem confirmação, é pausado (ataca o anúncio-isca).
 - **RF-46** [MVP] Editar, duplicar, excluir (lixeira por 30 dias).
 - **RF-47** [MVP] Importação: arquivo XML (VRSync) ou URL de feed (sincronização diária) e CSV com modelo; relatório de importação com erros por imóvel; imóveis importados entram como rascunho para revisão de localização.
 - **RF-48** [MVP] Exportação: feed VRSync por organização (URL privada com token) para ZAP/VivaReal. Nível de localização → `displayAddress`: exata = All, rua = Street, aproximada = Neighborhood. O endereço completo é enviado (o portal pede para busca); latitude/longitude só são enviadas no nível exata. Vendidos/alugados e pausados saem do feed na hora.
@@ -356,6 +380,20 @@ Fonte: Reclame Aqui, B2B Stack, G2. As notas oficiais do Reclame Aqui de alguns 
 Estados obrigatórios em cada tela: carregando, vazio, erro, sem permissão, conteúdo longo (nomes e endereços longos), offline (celular).
 Visual: guia Samara adaptado (DESIGN.md): fundo #fefefe, cards brancos, painéis flutuantes com sombra simples, títulos grandes e leves (Plus Jakarta Sans 300), azul #0096f7 só para ação, raio 12 px, sem subtítulos nem textos longos.
 
+### 8.1 Princípios de experiência e usabilidade (checklist da revisão de UX, E20-07)
+1. **O mapa nunca bloqueia.** Lista, cabeçalho e ficha aparecem antes do mapa terminar de carregar; o mapa entra por cima sem empurrar o conteúdo (CLS ≈ 0).
+2. **Contato em até 3 toques** a partir de qualquer imóvel aberto (abrir ficha → WhatsApp).
+3. **Resposta imediata:** todo toque tem retorno visual em ≤ 100 ms (estado pressionado, destaque, esqueleto).
+4. **Uma ação principal por tela**, em azul; o resto é secundário ou fantasma.
+5. **Texto mínimo:** títulos grandes, sem subtítulos, sem parágrafos explicativos; rótulos curtos e concretos ("Ver localização exata", "Pedir visita").
+6. **Celular primeiro na mão:** ações principais na metade de baixo da tela (zona do polegar); gaveta com 3 alturas; nada importante escondido atrás de gesto sem alternativa visível.
+7. **Lista sincronizada com o mapa** em hover, seleção e filtros; a lista é o caminho acessível completo (RNF-40).
+8. **Nada se perde:** rascunho automático; desfazer em ações destrutivas (lixeira); confirmações na própria tela, nunca em pop-up do navegador.
+9. **Estados sempre desenhados:** carregando, vazio, erro com "Tentar de novo", sem permissão, offline (componentes do E03-04).
+10. **Movimento com propósito:** voos de câmera curtos e suaves; sem animação decorativa; `prefers-reduced-motion` respeitado.
+11. **Confiança visível:** CRECI destacado, corretor identificado, "linha reta" nas distâncias, selo em imagem ilustrativa, data de atualização do anúncio.
+12. **Tempos-alvo testados com pessoas reais:** cadastrar imóvel ≤ 5 min; achar imóvel por filtro e chamar no WhatsApp ≤ 60 s; onboarding ≤ 15 min de trabalho.
+
 ---
 
 ## 9. Mapa: arquitetura, visual e performance
@@ -409,7 +447,8 @@ Tamanho estimado: dezenas a poucas centenas de MB no total (estimativa; medir no
   - Rio Grande da Serra: Estação Rio Grande da Serra; Igreja Matriz de Rio Grande da Serra.
   - Substituição de qualquer item é livre se faltar referência fotográfica; o número (14) é o compromisso.
 - Imóvel selecionado com volume destacado (azul claro + contorno azul), pulso suave.
-- Qualidade adaptativa: mede o tempo de quadro; se a média passa de 22 ms por 2 s, reduz em ordem: SSAO → resolução de sombra → árvores → desativa a camada.
+- Perfis (E05-08): `alto` = imersão completa; `medio` = imersão reduzida (sombra 1024, sem oclusão, sem fachadas, árvores sem sombra); `leve` = sem imersão (celular e desktops fracos); `2d` = sem relevo.
+- Qualidade adaptativa: mede o tempo de quadro; se a média passa de 22 ms por 2 s, reduz em ordem: oclusão → resolução de sombra → fachadas → sombra das árvores → árvores → desativa a camada (cai para `leve`).
 - Risco: sincronização de câmera e relevo depende dos ganchos de camada customizada do MapLibre (relevo nesses ganchos é experimental, v6.13+). Mitigação: prova técnica na semana 1 (seção 19).
 
 ### 9.5 Pins e imóveis
@@ -434,8 +473,48 @@ Tamanho estimado: dezenas a poucas centenas de MB no total (estimativa; medir no
 | Dados antes da primeira interação | ≤ 1,5 MB | ≤ 1 MB |
 | Tile vetorial médio | ≤ 150 KB | idem |
 | Memória da aba | ≤ 600 MB | ≤ 300 MB |
+| INP (p75) | ≤ 200 ms | ≤ 200 ms |
+| CLS (p75) | ≤ 0,1 | ≤ 0,1 |
+| Imersão visível após parar no foco | ≤ 1,5 s | — |
+| Pacote three.js + imersão (gzip) | ≤ 180 KB, carregado sob demanda | não carregado |
+| Tile de relevo médio | ≤ 60 KB | idem |
+| JS inicial do painel (gzip) | ≤ 250 KB | ≤ 250 KB |
 
 Medição contínua: Web Vitals reais (RUM) via PostHog; teste de carga do mapa em aparelho físico de referência a cada release.
+
+### 9.8 Especificação de realismo e imersão (checklist da revisão de realismo, E20-06)
+Meta: "maquete arquitetônica ao sol" — crível, calma e precisa; nunca "jogo/cartoon" (DESIGN.md).
+
+| Aspecto | Especificação | Onde |
+|---|---|---|
+| Luz | Sol real por data/hora (`suncalc`), luz hemisférica suave, tom quente perto do nascer/pôr do sol, névoa leve coerente com o céu do MapLibre | E05-09, E06-03 |
+| Sombras | Projetadas por prédios, marcos e árvores no foco; resolução 2048 (alto)/1024 (médio); sem serrilhado visível a 300 m | E06-03 |
+| Oclusão de ambiente | Em tela (N8AO ou equivalente) no perfil alto; contato visível entre prédio e chão | E06-03 |
+| Prédios | Altura real quando existir (D2); cor quase branca com variação sutil por prédio; telhado cerâmico suave em casas, laje com platibanda em prédios; cantos arredondados nas extrusões | E04-02, E05-03, E06-02 |
+| Fachadas | Janelas procedurais por pavimento (3,1 m), térreo diferente em comércio; sem textura fotográfica | E06-04 |
+| Vegetação | Árvores reais do OSM + amostragem em áreas verdes e calçadas; 3 portes; cor Evergreen variada; LOD sem "pipoco" | E04-05, E06-05 |
+| Relevo | ANADEM com exagero 1,4 (desktop) / 1,2 (celular); câmera nunca atravessa o terreno; sem bordas de "bloco" | E04-03, E05-05 |
+| Ruas e rótulos | Ruas com contorno e hierarquia por classe; nomes acompanhando a via; contraste ≥ 4,5:1 | E05-03 |
+| Água | Represas e rios em azul claro; sem reflexos dinâmicos no MVP | E05-03 |
+| Marcos | 14 marcos reconhecíveis (D30), estilo maquete, ≤ 30 mil triângulos e ≤ 1 MB cada | E06-06, E06-07 |
+| Câmera | Voos com curva suave e duração proporcional; inclinação 55–60° ao abrir imóvel; "girar em volta"; limites na cobertura | E05-05 |
+| Transições | Fade-in de prédios/árvores; troca extrusão ↔ malha three.js sem descontinuidade; sem flashes | E06-09 |
+| Escala humana | Proporções reais (pavimento 3,1 m; casas 6 m; árvores 6–14 m) | E04-02, E06-05 |
+| Validação | 5 moradores/corretores do ABC reconhecem 3 de 4 locais sem rótulos; gravação de navegação aprovada | E20-06 |
+
+### 9.9 Regras de implementação para performance (checklist da revisão de performance, E20-05)
+1. **Main thread livre:** nenhuma tarefa > 50 ms durante navegação; geometria (prédios do foco, árvores) sempre em Web Worker; nenhuma tarefa de geometria > 8 ms no main thread.
+2. **Renderização sob demanda:** câmera parada = nenhum quadro novo; `triggerRepaint` só com animação ativa; pausar tudo em aba oculta.
+3. **Carregamento em camadas:** HTML e lista → estilo e base → relevo → prédios → imóveis → imersão (só desktop, zoom ≥ 15, `import()` dinâmico do three.js).
+4. **Orçamentos de bundle:** JS inicial da vitrine ≤ 120 KB gzip sem o mapa; MapLibre carregado após o HTML; three.js nunca no celular; divisão de código por rota (vitrine, painel, admin, site).
+5. **Tiles:** médio ≤ 150 KB, máximo ≤ 500 KB; versão no nome + `cache-control: immutable`; brotli/gzip; nenhum tile passa pelo banco.
+6. **GPU:** ≤ 300 draw calls por quadro; camada de imersão ≤ 1,5 milhão de triângulos no perfil alto; instancing para repetição; texturas KTX2; geometria Meshopt; descarte (`dispose`) ao sair do foco.
+7. **Qualidade adaptativa:** perfis alto/médio/leve/2D (E05-08) e degradação por tempo de quadro (E06-08).
+8. **Imagens:** AVIF/WebP com `srcset` (320/800/1600); `loading="lazy"` exceto a capa da ficha (pré-carregada); dimensões declaradas (sem CLS).
+9. **Dados:** carteira da vitrine e fichas em cache de edge com invalidação por organização; consultas da vitrine p95 ≤ 50 ms sem cache; nenhuma consulta no caminho de navegação do mapa.
+10. **SSR:** TTFB ≤ 200 ms com cache de edge; páginas públicas sem chamadas bloqueantes a serviços externos.
+11. **Memória:** aba ≤ 600 MB (desktop) / ≤ 300 MB (celular); montar/desmontar o mapa 20× sem crescimento.
+12. **Medição obrigatória:** Lighthouse CI com orçamentos no PR; laboratório de aparelhos (E20-04) a cada milestone; métricas reais p75 (E20-03).
 
 ---
 
@@ -451,7 +530,7 @@ Medição contínua: Web Vitals reais (RUM) via PostHog; teste de carga do mapa 
 | Formulários/validação | React Hook Form + Zod (validação compartilhada cliente/servidor) | |
 | ORM/migrações | Drizzle ORM + drizzle-kit | SQL portátil |
 | Banco | Neon Postgres 17 + PostGIS + pg_trgm + unaccent (+ pgvector na V2) em `aws-sa-east-1` | Branch por ambiente/PR |
-| Conexão ao banco | Cloudflare Hyperdrive | Pool e cache de consultas |
+| Conexão ao banco | Cloudflare Hyperdrive | Só pool de conexões; **cache de consultas desligado** (§11.3) |
 | Autenticação | Better Auth (e-mail+senha, link mágico, Google) com organizações | Sessões no Postgres |
 | Arquivos | Cloudflare R2 (fotos, PMTiles, exportações) | Sem custo de banda |
 | Imagens | Cloudflare Images (transformações sobre o R2) | Variantes: 320, 800, 1600 px, WebP/AVIF |
@@ -504,8 +583,88 @@ packages/ui         Componentes e tokens (Samara)
 packages/shared     Zod schemas, tipos, formatação pt-BR
 pipeline/           Scripts do mapa (osmium, DuckDB, Planetiler, GDAL)
 assets/3d           Fontes .blend e GLB exportados
-docs/               PRD, DESIGN, decisões (ADR)
+docs/               PRD, DESIGN, épicos, decisões (ADR), revisões, runbook
+tests/              Ponta a ponta (Playwright) e teste visual do mapa
 ```
+
+Dono de cada pasta dentro de `apps/web` (evita conflito entre agentes; ver 19.6):
+
+| Pasta | Épico dono |
+|---|---|
+| `src/routes/(site)` | E19 (páginas legais: E18) |
+| `src/routes/(vitrine)`, `src/features/vitrine` | E07 (página do imóvel e OG: E08) |
+| `src/routes/(painel)/{entrar,cadastro,onboarding,perfil}`, layout e navegação do painel, início (T9) | E09 (números do início: E10-08) |
+| `src/routes/(painel)/imoveis`, `src/features/listing-wizard` | E10 (botões de IA: E14) |
+| `src/routes/(painel)/{leads,visitas}` | E11 |
+| `src/routes/(painel)/equipe` | E12 |
+| `src/routes/(painel)/importar` | E13 |
+| `src/routes/(painel)/plano` | E15 |
+| `src/routes/(painel)/dominio` | E17 |
+| `src/routes/(admin)` | E16 |
+| `src/routes/api/v1/*`, `src/server/<domínio>` | épico do domínio correspondente |
+| raiz do app, `src/router.tsx`, middleware (inclui bloqueio de vitrine por estado da conta, E07-11 fornece as telas) | E01 |
+| `apps/jobs` (configuração, bindings de filas e cron) | E01; cada consumidor em `apps/jobs/src/<domínio>` é do épico do domínio |
+
+### 10.5 Contratos (congelados no M0 pelo E02-06)
+Todos os tipos vivem em `packages/shared/src/contracts`. Mudança depois do M0 exige ADR (19.6).
+
+**10.5.1 HTTP públicos (`/api/v1`)**
+| Método e rota | Entrada | Saída | Épico |
+|---|---|---|---|
+| `GET /vitrine/listings.geojson` (host = organização) | filtros opcionais | FeatureCollection de `ListingPublic` (sem coordenada exata) | E07 |
+| `GET /listings/{id}` | — | `ListingPublic` completo para a ficha | E07 |
+| `GET /listings/{id}/nearby` | — | `Nearby[]` já arredondado pelo nível | E07 |
+| `POST /leads/whatsapp` | `{ listingId, utm, turnstileToken }` | `{ redirectUrl }` | E11 |
+| `POST /visits` | `{ listingId, nome, telefone, dia, periodo, consentimentos, turnstileToken }` | `{ visitId }` | E11 |
+| `POST /unlock/{listingId}` | `{ nome, telefone, consentimentos, turnstileToken }` | `{ lat, lon, token }` | E11 |
+| `POST /reports` | `{ listingId, motivo, detalhe, turnstileToken }` | `{ ok }` | E11 |
+| `POST /privacy/requests` | `{ contato, tipo }` | `{ ok }` (envia código) | E18 |
+| `POST /privacy/verify` | `{ contato, codigo }` | `{ requestId }` | E18 |
+| `POST /visits/{token}/confirm` | — (link sem login para o visitante) | `{ status }` | E11 |
+| `GET /listings/available/{tokenAssinado}` | — (link de um clique no e-mail/WhatsApp ao corretor) | página de confirmação | E10 |
+| `POST /events` | `{ tipo, listingId?, host }` (sem identificador do visitante) | `204` | E07 |
+| `GET /feeds/vrsync/{token}.xml` | — | XML VRSync | E13 |
+| `GET /og/{listingId}.png` | — | imagem 1200×630 | E08 |
+| `GET /sitemap.xml`, `GET /robots.txt` (por host) | — | — | E08 |
+| `GET tiles.imobiliary.com.br/{arquivo}/{z}/{x}/{y}` e `/coverage.json` | — | tiles e manifesto | E01, E04 |
+
+**10.5.2 Server functions do painel e do admin** (autenticadas; `org_id` da sessão)
+- `listings.*`: `list`, `get`, `createDraft`, `updateStep`, `publish`, `setStatus`, `duplicate`, `trash`, `restore`, `confirmAvailable` (E10)
+- `photos.*`: `createUploadUrl`, `completeUpload`, `reorder`, `setCover`, `remove` (E10)
+- `ai.*`: `generateText`, `analyzePhotos`, `usage` (E14)
+- `leads.*`, `visits.*`: `list`, `get`, `setStatus`, `addNote`, `exportCsv`, `confirm` (E11)
+- `team.*`: `invite`, `accept`, `remove`, `setRoutingRule` (E12)
+- `imports.*`, `exports.*`: `uploadFile`, `setFeedUrl`, `report`, `requestFullExport` (E13)
+- `billing.*`: `summary`, `subscribe`, `changeMethod`, `switchAnnual`, `cancel` (E15)
+- `domains.*`: `add`, `status`, `remove` (E17)
+- `profile.*`, `org.*`: `get`, `update`, `checkSlug`, `grantSupportAccess`, `revokeSupportAccess` (E09; consumido pelo E16-03)
+- `geo.*`: `cep`, `nearestStreet`, `buildingAt` (E10; usa `cep_cache` e `street_segment`)
+- `notifications.*`: `subscribePush`, `unsubscribePush`, `preferences` (E11)
+- `exports.feedToken`, `exports.rotateFeedToken` (E13)
+- `admin.*`: `creciQueue`, `creciDecide`, `orgs`, `enterSupport` (só com `support_grant` válido), `reports`, `coverage`, `reprocessCoverage`, `whatsappStatus`, `aiCosts`, `setBeta` (E16)
+
+**10.5.3 Webhooks**
+- `POST /api/webhooks/asaas` (token do Asaas; idempotente por id de evento) — E15
+- `POST /api/webhooks/whatsmiau` (segredo em header; eventos `connection.update`, `messages.update`) — E11
+- `POST /api/webhooks/pipeline` (assinado com segredo do GitHub Actions; informa município publicado ou com erro → emite `coverage.published`) — E04
+
+**10.5.4 API do pacote de mapa (`@imobiliary/map`)**
+- `<MapView mode="vitrine|picker|admin" listings filters selectedId sunTime quality onSelect onHover onCamera onUnsupported />`
+- Métodos: `flyToListing(id)`, `fitPortfolio()`, `orbit()`, `setSunTime(date)`, `setQuality(perfil)`.
+- Extensão para a imersão (E05 expõe, E06 usa): `registerImmersion(layer)`, `setFocusBuildings(ids, oculto)` (aplica `feature-state` na extrusão sem o E06 editar o estilo), `getSunDirection()`, `onQualityChange`.
+- `picker`: `onPick({ lat, lon, buildingId?, buildingClass?, nearestStreet })`.
+
+**10.5.5 Filas e eventos** (Cloudflare Queues; mensagens tipadas)
+| Evento/fila | Produz | Consome |
+|---|---|---|
+| `photo.process` → `photo.ready` | E10 | E10, E14 |
+| `listing.changed` / `listing.published` | E10, E13 | E07-09 (purge), E07-04 (entorno), E04-09 (verifica cobertura e, se faltar, enfileira `coverage.expand` — único gatilho de expansão), E13-05 (feed) |
+| `ai.text`, `ai.photos` | E14 | E14 |
+| `notify.send` | E09 (aprovação CRECI, boas-vindas), E10 (alertas 60/90 dias), E04 (3D pronto), E11 (lead, visita, denúncia), E12 (convite), E13 (importação/exportação pronta), E15 (teste, cobrança), E16 (moderação), E17 (domínio ativo), E18 (pedidos do titular) | E11-04 |
+| `coverage.expand` → `coverage.published` | E04-09 | E04-09 (avisa via `notify.send`), E07-09 (purge das vitrines afetadas) |
+| `poi.updated` | E04-05 | E07-04 |
+| `import.run` | E13 | E13 |
+| `retention.run`, `listing.lifecycle` (cron) | cron | E18-04, E10-06 |
 
 ---
 
@@ -514,14 +673,18 @@ docs/               PRD, DESIGN, decisões (ADR)
 ### 11.1 Tabelas principais
 | Tabela | Campos-chave | Notas |
 |---|---|---|
-| `organization` | id, tipo (autonomo/imobiliaria), nome, slug, creci_numero, creci_uf, creci_tipo (F/J), creci_validado_em, logo, plano_id, status | Raiz do tenant |
-| `user` | id, nome, email, telefone, creci (F), avatar | Better Auth |
-| `membership` | org_id, user_id, papel (owner/admin/corretor/assistente), ativo | Assento cobrado = corretor ativo |
+| `organization` | id, tipo (autonomo/imobiliaria), nome, nome_vitrine, slug, creci_numero, creci_uf, creci_tipo (F/J), creci_validado_em, logo, marca_dagua (bool), regra_leads (responsavel/rodizio), corretor_ve_carteira (bool), beta (bool), plano_id, status_conta (em_validacao/teste/ativa/inadimplente/cancelada/suspensa) | Raiz do tenant; mapeada como `organization` do plugin do Better Auth (campos adicionais) |
+| `user` | id, nome, email, telefone, creci (F), avatar, bio (≤ 280), bairros_atendidos (text[]), redes (jsonb), aviso_whatsapp_optin | Better Auth (tabela `user` com campos adicionais) |
+| `session`, `account`, `verification`, `two_factor` | conforme Better Auth | Gerenciadas pelo Better Auth |
+| `invitation` | id, org_id, email, papel, token, expira_em, status | Plugin de organizações do Better Auth (E12-01) |
+| `membership` | org_id, user_id, papel (owner/admin/corretor/assistente), ativo, rodizio (bool) | Mapeada como `member` do plugin do Better Auth; assento cobrado = corretor ativo |
 | `domain` | org_id, host, tipo (subdominio/proprio), status_ssl, verificado_em | |
-| `listing` | id, org_id, responsavel_id, codigo, slug, status, finalidade, tipo, titulo, descricao, preco, condominio, iptu_anual, area_util, area_total, quartos, suites, banheiros, vagas, andar, pavimentos, ano, caracteristicas (text[]), cep, rua, numero, complemento, bairro, cidade, **geom (Point 4326, exata)**, nivel_localizacao (exata/rua/aproximada), **geom_publica (Point 4326)**, building_ref (id Overture), publicado_em, confirmado_em, criado_em, atualizado_em | `geom` nunca exposta sem permissão |
-| `listing_photo` | id, listing_id, r2_key, ordem, capa, largura, altura, comodo_ia, comodo_editado, qualidade_flags (jsonb), status | |
-| `poi` | id, categoria, nome, geom, fonte, versao | Do pipeline |
-| `neighborhood` | id, nome, cidade, geom (MultiPolygon) | Do OSM/IBGE |
+| `listing` | id, org_id, responsavel_id, codigo, slug, status, finalidade, tipo, titulo, descricao, preco, condominio, iptu_anual, area_util, area_total, quartos, suites, banheiros, vagas, andar, pavimentos, ano, aceita_pet, mobiliado, caracteristicas (text[]), tour_url, cep, rua, numero, complemento, bairro, cidade, codigo_ibge, **geom (Point 4326, exata)**, nivel_localizacao (exata/rua/aproximada), **geom_publica (Point 4326)**, building_ref (id Overture), origem_import (fonte + id externo), publicado_em, confirmado_em, alerta_disponibilidade_em, vendido_em, excluido_em, criado_em, atualizado_em | `geom` nunca exposta sem permissão |
+| `listing_photo` | id, listing_id, r2_key, ordem, capa, largura, altura, phash, comodo_ia, comodo_editado, qualidade_flags (jsonb), status | |
+| `listing_nearby` | listing_id, categoria, poi_id, distancia_m, versao_poi | Entorno calculado (E07-04); recalculado em `listing.published` e `poi.updated` |
+| `poi` | id, categoria, nome, geom, fonte, versao | Do pipeline (E04-05) |
+| `street_segment` | id, nome, classe, geom (LineString 4326), codigo_ibge, versao | Do pipeline (E04-05); usado no nível "rua" (E02-04) e na rua mais próxima (E05-10, E10-02) |
+| `neighborhood` | id, nome, cidade, codigo_ibge, geom (MultiPolygon ou Point quando só houver ponto) | Do pipeline (E04-05), a partir de lugares do OSM |
 | `lead` | id, org_id, listing_id, nome, telefone, email, origem (whatsapp/visita/localizacao), utm (jsonb), consentimento_marketing, consentimento_texto_versao, ip_hash, status, atribuido_a, criado_em | Dados pessoais |
 | `lead_event` | lead_id, tipo, autor_id, nota, criado_em | Histórico |
 | `visit` | id, lead_id, listing_id, data, periodo, status, token_confirmacao | |
@@ -536,15 +699,23 @@ docs/               PRD, DESIGN, decisões (ADR)
 | `notification` | org_id, user_id, canal (whatsapp/email/push), tipo, status, tentativas, erro, enviado_em | Avisos e reservas (RF-52) |
 | `push_subscription` | user_id, endpoint, chaves, criado_em | Web Push |
 | `creci_review` | org_id, revisor_id, decisao, motivo, criado_em | Validação (RF-90) |
+| `consent` | id, titular_tipo (lead/usuario/org), titular_id, finalidade (contato/marketing/aviso_whatsapp/termos/dpa), texto_versao, concedido_em, revogado_em, ip_hash | E18-01, E18-03 |
+| `privacy_request` | id, contato_hash, tipo (acesso/correcao/exclusao/portabilidade), org_id, status, prazo_em, resolvido_em | E18-02 |
+| `support_grant` | org_id, concedido_por, expira_em, revogado_em | E16-03 |
+| `cep_cache`, `geocode_cache` | chave, resultado (jsonb), fonte, criado_em | E10-02, E13-04 |
+| `export_job` | org_id, tipo (completa/feed), status, r2_key, expira_em | E13-06 |
+| `usage_daily` | org_id, listing_id, dia, evento, total | Agregados sem identificar visitante (E07-10 → E10-08) |
+| `feature_flag` | chave, org_id (opcional), valor | Liberação gradual (ex.: importação antes do E13) |
 
 ### 11.2 Índices e consultas
 - GiST em `listing.geom`, `listing.geom_publica`, `poi.geom`, `neighborhood.geom`.
-- Entorno: `ORDER BY poi.geom <-> listing.geom LIMIT 1` por categoria (KNN), cacheado em `listing` ao publicar (recalcula quando a versão do `poi` muda).
+- Entorno: `ORDER BY poi.geom <-> listing.geom LIMIT 1` por categoria (KNN), gravado em `listing_nearby` ao publicar e recalculado quando a versão do `poi` muda.
 - Busca textual: `tsvector` em português com `unaccent` + `pg_trgm` para bairro/rua.
 - Filtros: índice composto `(org_id, status, finalidade, tipo, preco)`.
 
 ### 11.3 Segurança no banco
-- RLS em todas as tabelas com `org_id`; papel da aplicação sem `BYPASSRLS`.
+- RLS em todas as tabelas com `org_id`; papel da aplicação sem `BYPASSRLS`; `app.org_id` definido com `SET LOCAL` dentro de transação explícita em toda requisição.
+- **Cache de consultas do Hyperdrive desligado** para a conexão da aplicação (o cache usa o texto da consulta como chave e poderia devolver resultado de outra organização); teste automático no E02-02 e no E20-08.
 - `geom` e campos de endereço exato só em views/funções que checam nível de localização ou desbloqueio.
 - Backups: dump diário (`pg_dump`) no R2 com retenção de 30 dias é a garantia oficial de RPO (RNF-11); a restauração instantânea do Neon é um bônus, não um requisito.
 
@@ -593,7 +764,7 @@ Preços consultados em 02/12/2026 nas páginas oficiais; revisar antes de contra
 | Asaas | Assinaturas e NFS-e | MVP | Webhooks idempotentes |
 | Resend | E-mails transacionais | MVP | Domínio com SPF/DKIM/DMARC |
 | Instagram | Cartão do imóvel (imagem 1080×1350 gerada) | V2 | Sem API de publicação no MVP |
-| Matterport/YouTube | Tour e vídeo por link | V2 | |
+| Matterport/YouTube/Instagram | Tour e vídeo por link (RF-36) | MVP | Incorporado quando o serviço permitir; senão botão externo |
 
 ---
 
@@ -624,14 +795,14 @@ Regras gerais:
 
 ### Disponibilidade e dados
 - **RNF-10** Disponibilidade mensal da vitrine ≥ 99,9%.
-- **RNF-11** RPO ≤ 24 h (dump diário) e point-in-time do Neon; RTO ≤ 4 h.
+- **RNF-11** RPO ≤ 24 h (dump diário próprio no R2, E02-07; a restauração do Neon é bônus); RTO ≤ 4 h.
 - **RNF-12** Migrações reversíveis e testadas em branch.
 
 ### Segurança e privacidade
 - **RNF-20** Coordenada exata e número do imóvel nunca aparecem em respostas públicas, HTML, GeoJSON ou tiles quando o nível não é "exata" ou não houve desbloqueio.
 - **RNF-21** RLS por organização; testes automatizados de isolamento entre tenants.
 - **RNF-22** Proteção contra robôs nos formulários (Cloudflare Turnstile) e limite de taxa por IP em leads e desbloqueios.
-- **RNF-23** Senhas com hash forte (Better Auth), 2FA opcional para admins; sessões com expiração.
+- **RNF-23** Senhas com hash forte (Better Auth); 2FA obrigatório para admins da plataforma e opcional para clientes; sessões com expiração.
 - **RNF-24** Uploads validados por tipo real (magic bytes), metadados EXIF de localização removidos das fotos públicas.
 - **RNF-25** Log de auditoria para acesso de suporte, exportações e exclusões.
 
@@ -653,7 +824,7 @@ Regras gerais:
 - **RNF-52** Teste de performance do mapa em aparelho físico de referência a cada release.
 
 ### Suporte
-- **RNF-60** Chat no painel; primeira resposta em até 1 dia útil (D24); base de ajuda em português.
+- **RNF-60** Botão "Ajuda" no painel com base de ajuda em português e WhatsApp de suporte humano; primeira resposta em até 1 dia útil (D24, D31).
 
 ### Compatibilidade
 - **RNF-70** Navegadores: Chrome, Edge, Firefox e Safari nas duas últimas versões; Android 10+ e iOS 16+. WebGL 2 obrigatório para o mapa (sem ele, RF-07).
@@ -713,26 +884,206 @@ Referência de mercado: Tecimob R$ 129,90/mês (+ R$ 19,90 por corretor), Imobzi
 
 ---
 
-## 19. Plano de entrega (MVP em ~15 semanas, 1–2 devs)
+## 19. Plano de execução (Parte 2)
 
-Acréscimos em relação à versão 1.0 do PRD: expansão do 3D por município (+3 dias), avisos por WhatsApp com reserva e PWA (+2 dias), link de tour/vídeo, selo de vendido, marca d'água e site de vendas (+2 dias). Encaixados nas semanas abaixo e na semana 15.
+Hierarquia: **Fase** (seção 5) → **Milestone** (M0–M6, abaixo) → **Épico** (E01–E20, arquivos em `docs/epicos/`) → **Issue** (Exx-yy, dentro de cada épico). Fase, milestone, épico e issue têm sempre **objetivo, escopo, entrega esperada e não fazer**.
 
-| Semanas | Entrega | Critério de aceite |
+Premissas de prazo (D33): 4 a 6 agentes de código em paralelo, 1 pessoa revisando PRs e operando as tarefas P1–P7, aparelhos de referência disponíveis desde a semana 1. MVP completo em **~9 semanas**, seguido de **2 semanas de beta** (S10–S11) e abertura de vendas na S12. Referência sem paralelismo: ~15 semanas + beta.
+
+### 19.1 Milestones
+
+**M0 — Fundação e contratos (S1)**
+- **Objetivo:** destravar o paralelismo e eliminar o maior risco técnico.
+- **Escopo:** E01-01..03, E01-05/06; E02-01..06; E03-01/02; E04-00 a E04-03; E05-01 (prova técnica); E20-04; E20-05 (revisão do M0). Na S1 os agentes das trilhas B e C ajudam a trilha E (E03-01/02, E02-03, E02-06). E01-04, E02-07 e o ABC v0 (E04-04..07) fecham na S2 sem bloquear o gate.
+- **Entrega esperada:** repositório com preview por PR; esquema, RLS e contratos congelados com stubs; seed de demonstração; Santo André no R2 (build manual); relatório da prova técnica com decisão (híbrido ou plano B).
+- **Não fazer:** telas de produto; estilo final do mapa; integrações externas.
+- **Gate:** E05-01 aprovado (≥ 50 fps desktop, ≥ 30 fps celular, camada three.js sem tremor no relevo) + E20-05 (M0).
+
+**M1 — Vitrine com mapa (S2–S4)**
+- **Objetivo:** a experiência pública completa com dados do seed.
+- **Escopo:** E03-03 a E03-05; E04-04 a E04-08 (ABC final + base Brasil); E05-02 a E05-10; E07 (todas); E01-04; E02-07; E18-05 (regras de CRECI e distância); E20-02, E20-03.
+- **Entrega esperada:** fluxos 7.1 e 7.2 até a ficha (contato por stub); metas da §9.7 sem a imersão; capturas de referência do mapa.
+- **Não fazer:** imersão three.js (M5); SEO e OG (M3); leads reais (M3).
+- **Gate:** E20-05 (performance), E20-06 (realismo do estilo base), E20-07 (UX da vitrine).
+
+**M2 — Painel e dados reais (S2–S5)**
+- **Objetivo:** o corretor cria conta e cadastra imóveis reais.
+- **Escopo:** E09 (todas), E10 (todas), E14 (todas), E16-01. Importação aparece no onboarding só quando o E13 estiver pronto (`feature_flag`); até lá, cadastro manual.
+- **Entrega esperada:** fluxos 7.3 e 7.4; IA de texto e fotos no wizard; aprovação de CRECI pelo admin.
+- **Não fazer:** cobrança (M4); importação (M4); equipe (M4).
+- **Gate:** E20-05, E20-07 (cadastro ≤ 5 min com 5 corretores).
+
+**M3 — Conversão e compartilhamento (S4–S6)**
+- **Objetivo:** link compartilhável e lead que chega em até 1 minuto.
+- **Escopo:** E08 (todas), E11 (todas), E18-01, E18-05 (regra de texto da IA), E20-01 (fluxos disponíveis), E20-08.
+- **Entrega esperada:** fluxos 7.1 e 7.5 completos; prévia no WhatsApp; aviso por WhatsMiau com reservas; desbloqueio de localização auditável.
+- **Não fazer:** chatbot; Cloud API ativa; conectar WhatsApp do corretor.
+- **Gate:** E20-05, E20-07, E20-08 (nenhum vazamento de coordenada exata).
+
+**M4 — Negócio e escala (S5–S7)**
+- **Objetivo:** cobrar, operar e crescer para além do ABC.
+- **Escopo:** E12, E13, E15, E16-02 a E16-06, E17, E04-09, E04-10, E01-07, E20-10.
+- **Entrega esperada:** fluxos 7.6 e 7.7; importação de 200 imóveis; feed VRSync válido; ciclo de cobrança em sandbox; domínio próprio ligado; município fora do ABC publicado em < 24 h; teste de carga 10×.
+- **Não fazer:** cupons, destaque pago, extras pagos (V2).
+- **Gate:** E20-05 (incluindo E20-10), E20-07, E20-08.
+
+**M5 — Imersão e polimento (S5–S8; marcos começam na S2)**
+- **Objetivo:** a "beleza única" com fluidez.
+- **Escopo:** E06 (todas; E06-06 e E06-07 começam na S2/S3 porque só dependem do repositório); ajustes de performance apontados pelas revisões anteriores.
+- **Entrega esperada:** foco com sombras, oclusão, fachadas, árvores e 14 marcos a ≥ 50 fps no notebook de referência; degradação automática funcionando.
+- **Não fazer:** imersão no celular; reflexos de água; elementos animados (pessoas, carros).
+- **Gate:** E20-06 (teste de reconhecimento: 3 de 4 locais), E20-05.
+
+**M6 — Prontidão para o beta (S8–S9) e beta (S10–S11)**
+- **Objetivo:** produto vendável e conforme a lei.
+- **Escopo:** E18-02 a E18-04, E19, E20-01 (completa), E20-09; correções finais.
+- **Entrega esperada:** todos os RF [MVP] rastreados (19.8) e aceitos; revisões finais aprovadas; beta concluído com os critérios do E20-09.
+- **Não fazer:** features novas fora do PRD; cobrança durante o beta.
+- **Gate:** todas as revisões (E20-05 a E20-08) sem item crítico; critérios do beta.
+
+### 19.2 Épicos
+| Épico | Arquivo | Milestone | Trilha | Issues |
+|---|---|---|---|---|
+| E01 Fundação, deploy e observabilidade | [E01](epicos/E01-fundacao.md) | M0 (E01-07: M4) | E | 7 |
+| E02 Banco e contratos | [E02](epicos/E02-dados-e-contratos.md) | M0 | E | 7 |
+| E03 Design system | [E03](epicos/E03-design-system.md) | M0–M1 | E | 5 |
+| E04 Pipeline do mapa | [E04](epicos/E04-pipeline-mapa.md) | M0, M1, M4 | A | 11 |
+| E05 Motor do mapa | [E05](epicos/E05-motor-do-mapa.md) | M0–M1 | A | 10 |
+| E06 Imersão e marcos | [E06](epicos/E06-imersao.md) | M5 (marcos desde S2) | A | 10 |
+| E07 Vitrine pública | [E07](epicos/E07-vitrine.md) | M1 | B | 11 |
+| E08 SEO e compartilhamento | [E08](epicos/E08-seo-compartilhamento.md) | M3 | B | 4 |
+| E09 Autenticação e onboarding | [E09](epicos/E09-auth-onboarding.md) | M2 | C | 6 |
+| E10 Painel: imóveis e fotos | [E10](epicos/E10-painel-imoveis.md) | M2 | C | 8 |
+| E11 Leads, visitas e notificações | [E11](epicos/E11-leads-notificacoes.md) | M3 | D | 7 |
+| E12 Imobiliária | [E12](epicos/E12-imobiliaria.md) | M4 | D | 3 |
+| E13 Importação e exportação | [E13](epicos/E13-importacao-exportacao.md) | M4 | E | 6 |
+| E14 IA | [E14](epicos/E14-ia.md) | M2 | C (E14-01 pela trilha E na S4) | 4 |
+| E15 Cobrança | [E15](epicos/E15-cobranca.md) | M4 | D | 5 |
+| E16 Admin e operação | [E16](epicos/E16-admin-operacao.md) | M2 (E16-01), M4 | E (E16-02..06 executados pela trilha B na S6) | 6 |
+| E17 Domínios próprios | [E17](epicos/E17-dominios.md) | M4 | D | 2 |
+| E18 LGPD e conformidade | [E18](epicos/E18-lgpd-conformidade.md) | M1 (E18-05), M3, M6 | E | 5 |
+| E19 Site de vendas | [E19](epicos/E19-site-de-vendas.md) | M6 | B | 1 |
+| E20 Qualidade, revisões e beta | [E20](epicos/E20-qualidade-e-revisoes.md) | todos | E | 10 |
+
+### 19.3 Trilhas paralelas e caminho crítico
+| Trilha | Épicos | Agentes sugeridos |
 |---|---|---|
-| 1 | Prova técnica do mapa: MapLibre + PMTiles do ABC + camada three.js com sombra sincronizada em relevo; medição em notebook e celular de referência | 60 fps desktop, 30 fps celular, sem descompasso visível |
-| 1–2 | Pipeline do mapa v1 (base, prédios Overture, relevo, POIs) publicado no R2 | Mapa do ABC inteiro navegável |
-| 2–3 | Monorepo, CI, Neon com PostGIS e RLS, Better Auth com organizações | Testes de isolamento passando |
-| 3–5 | Painel: imóveis (cadastro 4 etapas, fotos R2 + Images, status) | Fluxo 7.4 em ≤ 5 min |
-| 5–7 | Vitrine pública: mapa, lista, filtros, ficha, entorno, sol, 3 níveis de localização | Seção 9.7 atendida |
-| 7–8 | Página SSR do imóvel, OG, sitemap, deep link | Prévia correta no WhatsApp |
-| 8–9 | Leads, visitas, desbloqueio de localização, e-mails | Fluxos 7.1 e 7.5 |
-| 9–10 | Imobiliária: equipe, assentos, distribuição | Fluxo 7.6 |
-| 10–11 | Importação XML/CSV, exportação VRSync | Importar carteira de teste de 200 imóveis |
-| 11–12 | IA: texto e fotos | Avaliação com 50 imóveis aprovada |
-| 12–13 | Cobrança Asaas, domínios próprios, admin, LGPD (páginas e fluxos) | Ciclo de assinatura completo em sandbox |
-| 13–14 | Camada de beleza final (14 marcos Blender, árvores), polimento, testes de performance | Metas de performance |
-| 14 | Expansão do 3D por município (fila, workflow, manifesto) | Município novo publicado em < 24 h em teste |
-| 15 | Avisos por WhatsApp (WhatsMiau) + push + reservas; site de vendas; beta com 10 corretores do ABC | Aviso de lead em < 1 min; NPS do beta |
+| A — Mapa | E04, E05, E06 | 2 (pipeline + motor; imersão a partir da S5; marcos em paralelo desde a S2) |
+| B — Vitrine | E07, E08, E19 | 1 |
+| C — Painel | E09, E10, E14 | 1–2 |
+| D — Conversão e negócio | E11, E12, E15, E17 | 1 |
+| E — Plataforma e qualidade | E01, E02, E03, E13, E16, E18, E20 | 1 (+ a pessoa revisora) |
+
+**Caminho crítico:** E01-01 → E01-02 → E02-01 → E02-06 (stubs) → E05-02 → E05-04 → E07-02/E07-03 → E08-01 → E11-01/E11-04 (depende de P5 na S4) → E20-01 → M6 → beta (depende de P2 e P6).
+**Paralelismo liberado pelos stubs do E02-06:** vitrine (B) e painel (C) começam na S2 sem esperar implementações reais umas das outras.
+**Riscos de prazo:** gate do M0 reprovado (plano B no §18 acrescenta ~1 semana); revisão de PR humana (limitar PRs a ≤ 400 linhas úteis); tarefas P1–P7 fora do prazo.
+
+### 19.4 Cronograma
+| Semana | Trilha A (Mapa) | Trilha B (Vitrine) | Trilha C (Painel) | Trilha D (Negócio) | Trilha E (Plataforma) |
+|---|---|---|---|---|---|
+| S1 | E04-00 (Santo André manual), E04-01..03, E05-01 (gate) | E03-01/02 (apoio à trilha E) | E02-03, E02-06 (apoio à trilha E) | — | E01-01..03, E01-05/06, E02-01/02/04/05, E20-04, E20-05 (M0) |
+| S2 | E04-04..07 (ABC v0→final), E05-02..04, E06-06 | E07-01/02, E03-03..05 | E09-01..03, E09-06 | — | E01-04, E02-07, E16-01, E18-05 (regras de CRECI/distância) |
+| S3 | E05-05..10, E04-08, E06-07 (início, segue até S7) | E07-03..06 | E09-04/05, E10-01, E10-03 | — | E20-02/03 |
+| S4 | conferência final dos dados do ABC (E04-07), gate M1 | E07-07..11, gate M1 | E10-02, E10-04..07 | E11-01..03 | E18-01, E14-01 |
+| S5 | E06-01..03, E06-10 | E08-01..04 | E10-08, E14-02..04, gate M2 | E11-04..07 | E20-01, E20-08 |
+| S6 | E06-04..05, E04-09 | E16-02..06 | ajustes M2 | E12, E15-01/02, gate M3 | E13-01..03 |
+| S7 | E06-08/09, E04-10 | E17-02 (apoio) | ajustes | E15-03..05, E17-01 | E13-04..06, E01-07, E20-10, gate M4 |
+| S8 | gate M5 | E19-01 | correções | correções | E18-02..04 |
+| S9 | correções | correções | correções | correções | E20-01 completa, revisões finais (gate M6) |
+| S10–S11 | Beta (E20-09) | | | | |
+
+### 19.5 Revisões obrigatórias (gates)
+| Revisão | Issue | Checklist | Quando | Bloqueia |
+|---|---|---|---|---|
+| Performance | E20-05 (+ E20-10 no M4) | §9.7 e §9.9 | fim de todo milestone | milestone com meta estourada sem plano |
+| Realismo e imersão | E20-06 | §9.8 | M1 (estilo) e M5 (imersão) | aspecto da §9.8 reprovado |
+| UX e acessibilidade | E20-07 | §8.1 + RNF-40/41 | M1, M2, M3, M4, M6 | tarefa-alvo fora do tempo ou violação de acessibilidade |
+| Segurança e privacidade | E20-08 | RNF-20 a RNF-25 | M3, M4, M6 | qualquer vazamento ou falha de isolamento |
+| Conformidade legal | E18-05 (automática) | §16 | todo PR | CRECI ausente, distância sem "linha reta", número inventado |
+
+Cada revisão gera `docs/revisoes/M{n}-{tipo}.md` com: o que foi medido, resultado contra a meta, itens críticos (bloqueiam) e melhorias (viram issues no épico dono).
+
+### 19.6 Convenções para agentes de código
+1. **Uma issue = uma branch = um PR.** Branch `exx-yy-descricao-curta`; título do PR `[Exx-yy] descrição`; corpo com a "Entrega esperada" da issue marcada item a item, URL de preview, RF/RNF cobertos e capturas ou vídeo quando houver tela.
+2. **Só mexer na área de código do seu épico** (tabela da §10.4 e cabeçalho do épico). Precisou mexer em pasta de outro épico: PR separado, marcado `cross-epico`, revisado pelo dono daquela área.
+3. **Contratos são lei:** `packages/db` e `packages/shared/src/contracts` pertencem ao E02. Mudança depois do M0 = ADR em `docs/adr/NNNN-titulo.md` (contexto, decisão, impacto nas trilhas) aprovado antes do código. Módulos de implementação compartilhada em `packages/shared/src/{notify,vrsync,ai,consent}` pertencem aos épicos E11, E13, E14 e E18, respectivamente, e só importam tipos de `contracts`.
+4. **Decisões da seção 0 não mudam no código.** Discordou ou achou brecha: abrir ADR e parar a parte afetada.
+5. **Desenvolva contra o seed e os stubs** (E02-05, E02-06); testes nunca chamam serviços externos reais (usar sandbox/mocks: Asaas sandbox, WhatsMiau falso, IA gravada).
+6. **Textos da interface em português do Brasil**, curtos, sem subtítulos (§8.1); centralizados por feature para revisão.
+7. **Performance é requisito:** PR que toca vitrine, mapa ou painel roda Lighthouse CI; PR que toca `packages/map` anexa medição no laboratório quando muda renderização.
+8. **Segurança:** nunca logar dados pessoais; nunca expor `geom` exata; nunca segredos no repositório; toda server function checa sessão e organização.
+9. **PRs pequenos:** ≤ 400 linhas úteis; issue grande vira sub-issues `Exx-yy.a`, `.b`.
+10. **Commits** em português, no imperativo, sem linhas de atribuição.
+
+### 19.7 Definição de pronto (vale para toda issue)
+- [ ] "Entrega esperada" cumprida e demonstrada no preview do PR.
+- [ ] Nada do "Não fazer" foi feito.
+- [ ] Testes unitários/integração do que mudou; ponta a ponta quando tocar um fluxo da seção 7.
+- [ ] Lint, tipos e checagens legais (E18-05) verdes; axe sem violações nas telas alteradas.
+- [ ] Orçamentos de performance verdes (Lighthouse CI) nas rotas alteradas.
+- [ ] Sem dados pessoais em logs; RLS e checagem de organização nas novas consultas.
+- [ ] Documentação do pacote/runbook atualizada quando mudar operação.
+- [ ] Revisado e aprovado pelo dono da área.
+
+### 19.8 Rastreabilidade (requisito → issues)
+| RF | Issues | RF | Issues |
+|---|---|---|---|
+| RF-01 | E01-06, E07-11, E09-03, E17-01 | RF-43 | E10-04 |
+| RF-02 | E05-02, E07-01 | RF-44 | E10-04 |
+| RF-03 | E07-01 | RF-45 | E10-06, E07-03 |
+| RF-04 | E07-02 | RF-46 | E10-01, E10-06 |
+| RF-05 | E03-04, E07-02 | RF-47 | E13-01, E13-02, E13-03, E13-04 |
+| RF-06 | E02-05, E07-07 | RF-48 | E13-05 |
+| RF-07 | E05-02, E07-08 | RF-49 | E10-05 |
+| RF-08 | E19-01 | RF-50 | E11-01 |
+| RF-12 | E08-01, E08-03 | RF-51 | E11-02 |
+| RF-13 | E08-02 | RF-52 | E11-04, E09-05 |
+| RF-14 | E08-04, E05-05 | RF-53 | E11-03 |
+| RF-15 | E07-01, E07-03 | RF-54 | E11-05 |
+| RF-16 | E08-04 | RF-55 | E11-06 |
+| RF-20 | E07-02 | RF-56 | E18-02 |
+| RF-21 | E05-04 | RF-57 | E11-04 |
+| RF-22 | E05-04, E05-05 | RF-60 | E09-04, E07-07 |
+| RF-23 | E05-07 | RF-61 | E09-04 |
+| RF-24 | E05-04, E05-06 | RF-62 | E07-10, E10-08 |
+| RF-25 | E06-01 a E06-09 | RF-70 | E12-01, E15-05 |
+| RF-26 | E05-07 | RF-71 | E12-02 |
+| RF-30 | E03-03, E07-03, E14-03 | RF-72 | E12-03 |
+| RF-31 | E04-05, E07-04 | RF-73 | E12-02 |
+| RF-32 | E07-03, E10-03 | RF-74 | E12-01 |
+| RF-33 | E02-04, E07-05 | RF-75 | E14-02 |
+| RF-34 | E05-05, E07-03 | RF-76 | E14-03 |
+| RF-35 | E05-09, E06-03, E07-06 | RF-77, RF-78 | V2 (não detalhados) |
+| RF-36 | E07-03, E10-03 | RF-80 | E09-03, E15-02 |
+| RF-40 | E10-03, E10-07 | RF-81 | E15-01, E15-04 |
+| RF-41 | E05-10, E10-02, E13-04 | RF-82 | E13-06, E15-04 |
+| RF-42 | E02-03, E10-03, E10-07 | RF-83 | E15-03, E07-11 |
+|  |  | RF-90 | E16-01, E16-02 |
+|  |  | RF-91 | E16-03 |
+|  |  | RF-92 | E11-07, E16-04 |
+|  |  | RF-93 | E04-06, E16-05 |
+|  |  | RF-94 | E04-09, E10-07 |
+|  |  | RF-95 | E11-04, E16-05 |
+
+| RNF | Issues | RNF | Issues |
+|---|---|---|---|
+| RNF-01 | E20-05, E20-03 | RNF-30 | E18-03 |
+| RNF-02 | E01-05 | RNF-31 | E18-01, E11-02 |
+| RNF-03 | E07-09 | RNF-32 | E18-02 |
+| RNF-04 | E20-10 | RNF-33 | E18-04 |
+| RNF-05 | E10-05, E13-01, E14-01 | RNF-34 | E01-02, E02-01 (Neon `aws-sa-east-1`) |
+| RNF-10 | E01-07 | RNF-40 | E03-02, E20-07 |
+| RNF-11 | E02-07 | RNF-41 | E03-02, E05-05, E06-09 |
+| RNF-12 | E01-03, E02-01 | RNF-42 | E08-01, E08-03, E17-02 |
+| RNF-20 | E02-04, E07-05, E11-03, E20-08 | RNF-50 | E01-04 |
+| RNF-21 | E02-02, E20-08 | RNF-51 | E20-01, E20-02 |
+| RNF-22 | E11-01, E20-08 | RNF-52 | E20-04 |
+| RNF-23 | E09-01 | RNF-60 | E16-06 |
+| RNF-24 | E10-05, E20-08 | RNF-70 | E20-01 |
+| RNF-25 | E16-03, E18-04 | RNF-71 | E02-03 |
+|  |  | RNF-72 | E01-04, E07-10 |
+
+Telas (§8) → épicos: T0 E19; T1–T5 E07; T6 E08; T7–T8 E09; T9 E09-06 + E10-08; T10–T12 E10/E13; T13–T14 E11; T15 E09-04; T16 E12; T17 E15; T18 E17; T19 E16; T20 E18-03.
 
 ---
 
@@ -757,13 +1108,13 @@ Acréscimos em relação à versão 1.0 do PRD: expansão do 3D por município (
 
 | # | Tarefa | Responsável | Até |
 |---|---|---|---|
-| P1 | Verificar e registrar `imobiliary.com.br` (e `.com`); se indisponível, usar `imobiliary.app` sem mudar o nome | Fundador | Semana 1 |
-| P2 | Revisão jurídica de termos de uso, política de privacidade e contrato de operador (DPA); reunir DPAs dos suboperadores (RNF-30), incluindo WhatsMiau | Advogado(a) + fundador | Semana 12 |
-| P3 | Conseguir 3 arquivos XML reais exportados de Kenlo, Jetimob e Tecimob (com clientes beta) para testes do importador | Fundador | Semana 9 |
-| P4 | Conferir na página oficial os preços atuais dos modelos de IA usados e ajustar o teto D27 se necessário | Dev | Semana 11 |
-| P5 | Contratar WhatsMiau, criar a instância com número dedicado da plataforma | Fundador | Semana 13 |
-| P6 | Recrutar 10 corretores do ABC para o beta | Fundador | Semana 12 |
-| P7 | Confirmar a licença do ANADEM na página de download da UFRGS (se divergir, trocar para Copernicus — já previsto) | Dev | Semana 2 |
+| P1 | Verificar e registrar `imobiliary.com.br` (e `.com`); se indisponível, usar `imobiliary.app` sem mudar o nome | Fundador | S1 |
+| P2 | Revisão jurídica de termos de uso, política de privacidade e contrato de operador (DPA); reunir DPAs dos suboperadores (RNF-30), incluindo WhatsMiau | Advogado(a) + fundador | S7 (antes do E18-03 e do beta) |
+| P3 | Conseguir 3 arquivos XML reais exportados de Kenlo, Jetimob e Tecimob (com corretores do beta) para testes do importador | Fundador | S5 (antes do E13-01) |
+| P4 | Conferir na página oficial os preços atuais dos modelos de IA usados e ajustar o teto D27 se necessário | Dev | S4 (antes do E14-01) |
+| P5 | Contratar WhatsMiau, criar a instância com número dedicado da plataforma (e o número de suporte da D31) | Fundador | S4 (antes do E11-04) |
+| P6 | Recrutar 10 corretores do ABC para o beta | Fundador | S8 (beta em S10–S11) |
+| P7 | Confirmar a licença do ANADEM na página de download da UFRGS (se divergir, trocar para Copernicus — já previsto) | Dev | S1 (antes do E04-03) |
 
 ---
 
