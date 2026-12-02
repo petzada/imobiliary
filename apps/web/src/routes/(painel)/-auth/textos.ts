@@ -1,14 +1,11 @@
 // Textos das telas de entrada (T7), juntos para revisão (PRD §19.6, item 6).
 import { SENHA_MINIMA } from '../../../server/auth/regras';
+import { titulos } from '../-titulos';
 
 export const textos = {
-  marca: 'Imobiliary',
-  entrar: 'Entrar',
-  criarConta: 'Criar conta',
+  ...titulos,
   jaTenhoConta: 'Já tenho conta',
   esqueciSenha: 'Esqueci a senha',
-  recuperarSenha: 'Recuperar senha',
-  novaSenha: 'Nova senha',
   repetirSenha: 'Repita a senha',
   salvarSenha: 'Salvar senha',
   senhaAlterada: 'Senha alterada',
@@ -24,16 +21,13 @@ export const textos = {
   confiraEmail: 'Confira seu e-mail',
   reenviar: 'Reenviar e-mail',
   reenviado: 'E-mail reenviado',
-  confirmarEmail: 'Confirmar e-mail',
   emailConfirmado: 'E-mail confirmado',
   linkInvalido: 'Link inválido ou vencido',
-  codigoTitulo: 'Código de verificação',
   codigo: 'Código de 6 números',
   codigoReserva: 'Código reserva',
   usarReserva: 'Usar código reserva',
   usarAplicativo: 'Usar o aplicativo',
   confirmar: 'Confirmar',
-  duasEtapas: 'Verificação em duas etapas',
   duasEtapasAtivada: 'Ativada nesta conta',
   ativar: 'Ativar',
   desativar: 'Desativar',
