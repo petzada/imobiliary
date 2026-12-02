@@ -14,10 +14,10 @@ Status: pendente · em andamento · PR aberto · no épico · na main · bloquea
 |---|---|---|---|---|
 | E01-01 Monorepo e padrões de código | na main | [#1](https://github.com/petzada/imobiliary/pull/1) | sonnet/high |  |
 | E01-02 App TanStack Start no Cloudflare Workers | na main | [#8](https://github.com/petzada/imobiliary/pull/8), [#9](https://github.com/petzada/imobiliary/pull/9) | sonnet/high |  |
-| E01-03 CI/CD com preview por pull request | pendente | | | |
+| E01-03 CI/CD com preview por pull request | em andamento |  | sonnet/high |  |
 | E01-04 Observabilidade base | pendente | | | |
 | E01-05 Worker de tiles (PMTiles) | na main | [#6](https://github.com/petzada/imobiliary/pull/6), [#9](https://github.com/petzada/imobiliary/pull/9) | sonnet/high | teste instável sob carga em correção |
-| E01-06 Resolução de organização pelo domínio | pendente | | | |
+| E01-06 Resolução de organização pelo domínio | em andamento |  | sonnet/high | inclui fila export.run, queueMessage e stubs no web |
 | E01-07 Disponibilidade e alertas (milestone M4) | pendente | | | |
 
 ## E02 — Banco de dados e contratos
@@ -29,7 +29,7 @@ Status: pendente · em andamento · PR aberto · no épico · na main · bloquea
 | E02-03 Contratos de entidades (Zod) | na main | [#3](https://github.com/petzada/imobiliary/pull/3), [#13](https://github.com/petzada/imobiliary/pull/13) | sonnet/high |  |
 | E02-04 Localização pública por nível | em andamento |  | sonnet/high |  |
 | E02-05 Seed de demonstração e fixtures | pendente | | | |
-| E02-06 Contratos de API, server functions e eventos | em andamento |  | sonnet/high |  |
+| E02-06 Contratos de API, server functions e eventos | na main | [#14](https://github.com/petzada/imobiliary/pull/14) | sonnet/high | contratos congelados (ADR 0003) |
 | E02-07 Backup diário e restauração | pendente | | | |
 
 ## E03 — Design system (Samara adaptado)
