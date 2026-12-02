@@ -2,6 +2,7 @@
 import type { SunDirection } from '@imobiliary/shared/contracts';
 import type {
   BackgroundLayerSpecification,
+  FilterSpecification,
   HillshadeLayerSpecification,
   LayerSpecification,
   LightSpecification,
@@ -11,7 +12,17 @@ import type {
 import type { QualitySettings } from '../quality';
 
 /** Ordem de desenho. Cada faixa recebe as camadas de todos os pacotes antes da seguinte. */
-export const SLOTS = ['area', 'relevo', 'agua', 'rua-borda', 'rua', 'predio', 'rotulo'] as const;
+// `contorno` (do destaque) vem antes de todos os volumes: linhas juntas, uma passada de relevo só.
+export const SLOTS = [
+  'area',
+  'relevo',
+  'agua',
+  'rua-borda',
+  'rua',
+  'contorno',
+  'predio',
+  'rotulo',
+] as const;
 export type Slot = (typeof SLOTS)[number];
 
 export interface PackageRef {
@@ -21,6 +32,16 @@ export interface PackageRef {
   /** `null` na base do Brasil, que não tem prédios. */
   buildingSource: string | null;
 }
+
+/** Camadas de prédio de um pacote que o motor endereça: o volume e o contorno do destaque. */
+export const volumeLayer = (pkg: string) => `predio.volume.${pkg}`;
+export const outlineLayer = (pkg: string) => `contorno.predio.${pkg}`;
+/** Só os prédios que podem ser destacados; o `feature-state` decide quando o contorno aparece. */
+export const outlineFilter = (features: readonly number[]): FilterSpecification => [
+  'in',
+  ['id'],
+  ['literal', [...features]],
+];
 
 /** Sol que ilumina o estilo até o E05-09 calculá-lo pela data. */
 export const DEFAULT_SUN: SunDirection = { azimute: 50, elevacao: 38 };

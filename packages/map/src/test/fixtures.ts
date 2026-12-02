@@ -1,4 +1,9 @@
-import type { CoverageManifest } from '@imobiliary/shared/contracts';
+import {
+  type CoverageManifest,
+  type ListingCard,
+  toListingCard,
+} from '@imobiliary/shared/contracts';
+import { demoListings } from '@imobiliary/shared/stubs';
 
 export const SANTO_ANDRE = '3547809';
 export const SAO_CAETANO = '3548807';
@@ -26,3 +31,5 @@ export const manifestFixture = (): CoverageManifest => ({
     town(SAO_CAETANO, 'São Caetano do Sul', [-46.6, -23.65, -46.52, -23.59]),
   ],
 });
+
+export const demoCards = (): ListingCard[] => demoListings.map(toListingCard);
