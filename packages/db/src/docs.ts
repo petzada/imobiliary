@@ -37,9 +37,12 @@ Neon PostgreSQL 17 + PostGIS (D6). Esquema em \`packages/db/src/schema\`, SQL em
 | \`pnpm db:generate --name <nome>\` | Gera a migração a partir do esquema Drizzle |
 | \`pnpm db:logins [--rotate]\` | Gera os logins dos papéis e grava as strings no \`.dev.vars\` |
 | \`pnpm db:seed\` | Recria os dados de demonstração (abaixo) |
+| \`pnpm db:load-geo <arquivos>\` | Carrega ruas, pontos de interesse e bairros gerados pelo pipeline (\`{ibge}-geo.json\`), com a \`DATABASE_JOBS_URL\` |
 | \`pnpm db:docs\` | Regera este arquivo |
 | \`pnpm db:backup\` / \`pnpm db:restore\` | Backup do banco e restauração num banco novo ([runbook](runbook.md)) |
 | \`pnpm db:pg-tools\` | Baixa o cliente do PostgreSQL 17 (Windows), usado pelo backup e pelos testes dele |
+| \`pnpm db:local start\\|stop\\|status\` | PostgreSQL local dos testes ([ADR 0004](adr/0004-banco-de-teste-local.md)) |
+| \`pnpm db:test:neon\` | A suíte de \`packages/db\` contra o Neon, com o pooler |
 
 A \`DATABASE_URL\` (dono do banco: migrações, seed, backup) vem do ambiente ou do \`.dev.vars\` (raiz da worktree; senão, a do repositório principal).
 
@@ -73,7 +76,8 @@ O dono do banco ignora o RLS (\`BYPASSRLS\` no Neon): **o produto nunca conecta 
 - O deslocamento é do local, não do imóvel: o primeiro ponto deslocado vira âncora (\`app.ancora_localizacao\`) e os imóveis da mesma organização a até 80 m dela, ou no mesmo \`building_ref\` a até 300 m, somam o mesmo deslocamento. Assim a média de vários anúncios não revela o ponto. Entre organizações o deslocamento é diferente: se fosse igual, bastaria criar um imóvel num ponto escolhido para descobri-lo.
 - Rumo e distância saem do segredo de \`app.sal_localizacao\`, aleatório por banco: o código é público. Nenhum papel lê o segredo nem as âncoras; o backup precisa incluir o esquema \`app\`.
 - A rua publicada sai sem número, com ou sem vírgula (\`app.rua_sem_numero\`).
-- Depois de carregar ruas novas (E04-05), recalcule com \`withJob\` por organização: \`UPDATE listing SET geom_publica = NULL WHERE nivel_localizacao = 'rua'\`.
+- Depois de carregar ruas novas, recalcule com \`withJob\` por organização: \`UPDATE listing SET geom_publica = NULL WHERE nivel_localizacao = 'rua'\`. A carga do pipeline (\`loadMapData\`) já faz isso.
+- Carga do entorno (E04-05): o pipeline só substitui as linhas dele (ids \`osm-…\`) em \`poi\`, \`street_segment\` e \`neighborhood\`; as de outras origens, como as do seed, ficam. Quando os pontos de um município mudam de versão sai \`poi.updated\`; sem fila local, a mensagem vai para \`<cache>/filas/poi.updated.ndjson\`.
 - Leitura pública de imóveis: só \`vitrine.listing_public\` (\`listingPublic\` no Drizzle), dentro de \`withPublicHost\`. Sem \`geom\`, número, complemento e CEP; rua nos níveis exata e rua; vendido/alugado por 30 dias e sem valores; só organização com CRECI validado e conta em teste, ativa ou inadimplente.
 - Coordenada exata para o visitante: só \`unlockedLocation(tx, listingId, sessaoHash)\`, que exige a linha em \`location_unlock\`.
 - \`listing_nearby\` guarda distâncias a partir do ponto exato: arredonde pelo nível no servidor (\`nearbyListFor\`, RF-31) antes de responder.
@@ -83,7 +87,7 @@ O dono do banco ignora o RLS (\`BYPASSRLS\` no Neon): **o produto nunca conecta 
 
 Uma configuração por login, apontando para a conexão **direta** do Neon e com o cache de consultas **desligado** (o cache usa o texto da consulta como chave e poderia entregar linhas de outra organização):
 \`wrangler hyperdrive create imobiliary-app --connection-string="…" --caching-disabled\`.
-Localmente, a prova é pelo pooler do Neon em modo transação (\`test/rls.test.ts\`); no primeiro deploy, confira \`caching.disabled\` em cada configuração e repita a consulta para duas organizações por uma rota publicada.
+Nesta execução, a prova é pelo pooler do Neon em modo transação (\`test/rls.test.ts\`, com \`pnpm db:test:neon\`); no primeiro deploy, confira \`caching.disabled\` em cada configuração e repita a consulta para duas organizações por uma rota publicada.
 
 ## Nova migração
 
@@ -109,8 +113,9 @@ export default defineConfig({
 \`@imobiliary/db/testing\` oferece \`connectTestDatabase()\` (banco temporário da execução, já migrado),
 \`withRollback(db, fn)\` (isola cada teste), \`createTestDatabase()\` (banco próprio; chame \`drop()\`) e
 \`connectAs(url, 'app')\` (login temporário de um papel; é assim que se testa com RLS; chame \`close()\`).
-Sem \`DATABASE_URL\` a execução falha. Uma execução interrompida à força pode deixar um banco
-\`imobiliary_test_*\` para trás.
+O servidor é o da \`TEST_DATABASE_URL\`, senão o PostgreSQL local (ligado sob demanda), senão a
+\`DATABASE_URL\`; sem nenhum, a execução falha. Uma execução interrompida à força pode deixar um
+banco \`imobiliary_test_*\` para trás (no local, apagado quando o servidor liga de novo).
 
 ## Seed e fixtures (E02-05)
 

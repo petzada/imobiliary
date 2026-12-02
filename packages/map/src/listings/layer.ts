@@ -1,13 +1,15 @@
 // Imóveis no mapa (RF-21, RF-22, RF-24): fonte agrupada, estados, grupo que aproxima, um único
-// marcador HTML (o selecionado) e a área de quem não mostra o ponto exato.
+// marcador HTML (o selecionado), a área de quem não mostra o ponto exato e o destaque de quem
+// mostra.
 import type { Point } from 'geojson';
 import type { ListingCard } from '@imobiliary/shared/contracts';
 import { PIN_SPRITE_ID, PIN_SPRITE_PATH } from '@imobiliary/ui/pins';
 import { type GeoJSONSource, type Map, type MapMouseEvent, Marker } from 'maplibre-gl';
 
 import type { MapViewComponentProps } from '../types';
-import { areaFeatures, clusterKey, listingFeatures, pinLabel } from './data';
+import { areaFeatures, clusterKey, listingFeatures, lotFeatures, pinLabel } from './data';
 import { matchesFilters } from './filters';
+import { type BuildingGround, createBuildingHighlight, listingHighlights } from './highlight';
 import {
   AREA,
   CLUSTER_MAX_ZOOM,
@@ -16,6 +18,7 @@ import {
   listingColors,
   listingLayers,
   LISTINGS,
+  LOT,
 } from './style';
 
 const MARKER_STYLE = [
@@ -31,7 +34,14 @@ const MARKER_STYLE = [
   'z-index:1',
 ].join(';');
 
-export function createListingsLayer(map: Map, props: () => MapViewComponentProps) {
+/** No nível exato o marcador fica logo abaixo do ponto: no centro, ele taparia o prédio. */
+const BELOW_PX = 18;
+
+export function createListingsLayer(
+  map: Map,
+  props: () => MapViewComponentProps,
+  ground: BuildingGround,
+) {
   const sprite = new URL(props().spriteUrl ?? PIN_SPRITE_PATH, location.href).href;
   map.addSprite(PIN_SPRITE_ID, sprite);
   map.addSource(LISTINGS, {
@@ -47,6 +57,8 @@ export function createListingsLayer(map: Map, props: () => MapViewComponentProps
     },
   });
   map.addSource(AREA, { type: 'geojson', data: areaFeatures(undefined) });
+  map.addSource(LOT, { type: 'geojson', data: lotFeatures([], null) });
+  const buildings = createBuildingHighlight(map, ground);
   for (const layer of listingLayers(listingColors(map.getContainer()))) map.addLayer(layer);
 
   let listings: readonly ListingCard[] = [];
@@ -57,11 +69,24 @@ export function createListingsLayer(map: Map, props: () => MapViewComponentProps
   let marker: Marker | null = null;
   let pointer: string | null = null;
   let highlighted: number[] = [];
+  /** Os lotes desenhados, para não refazer os dados à toa. */
+  let lotsKey = '';
 
   const source = () => map.getSource<GeoJSONSource>(LISTINGS)!;
   const mark = (id: number, value: Record<string, boolean>) =>
     map.setFeatureState({ source: LISTINGS, id }, value);
   const listingAt = (featureId: unknown) => listings[Number(featureId) - 1];
+  const isBuilding = (hit: { layer?: { id: string } }) => !!hit.layer?.id.startsWith('predio.');
+
+  /** Prédios e lotes dos imóveis exatos (RF-24). */
+  function emphasize() {
+    const found = listingHighlights(listings, (index) => active[index]!, selected);
+    buildings.update(listings, found.buildings);
+    const key = found.lots.map((lot) => `${lot.id}${lot.id === selected ? '*' : ''}`).join();
+    if (key === lotsKey) return;
+    lotsKey = key;
+    void map.getSource<GeoJSONSource>(LOT)!.setData(lotFeatures(found.lots, selected));
+  }
 
   /** Destaca o pin e, se ele estiver dentro de um grupo, o grupo (RF-04). */
   function highlight() {
@@ -99,7 +124,10 @@ export function createListingsLayer(map: Map, props: () => MapViewComponentProps
       props().onSelect?.(listing.id);
     });
     const { lon, lat } = listing.localizacao.ponto;
-    marker = new Marker({ element }).setLngLat([lon, lat]).addTo(map);
+    const exact = listing.localizacao.nivel === 'exata';
+    marker = new Marker({ element, ...(exact ? { anchor: 'top', offset: [0, BELOW_PX] } : {}) })
+      .setLngLat([lon, lat])
+      .addTo(map);
     // O MapLibre troca o rótulo do elemento ao adicionar o marcador.
     element.setAttribute('aria-label', `Imóvel selecionado: ${listing.titulo}`);
   }
@@ -108,7 +136,8 @@ export function createListingsLayer(map: Map, props: () => MapViewComponentProps
     const next = props();
     const key = JSON.stringify(next.filters ?? {});
     const replaced = next.listings !== listings;
-    if (replaced || key !== filtersKey) {
+    let changed = replaced || key !== filtersKey;
+    if (changed) {
       const previous = replaced ? [] : active;
       listings = next.listings;
       filtersKey = key;
@@ -127,9 +156,17 @@ export function createListingsLayer(map: Map, props: () => MapViewComponentProps
           listingFeatures(listings, (listing) => active[positions.get(listing.id)! - 1]!),
         );
       }
-      if (replaced) select(null);
+      if (replaced) {
+        select(null);
+        // Ids repetidos podem ter mudado de lugar: os lotes são refeitos.
+        lotsKey = '?';
+      }
     }
-    if ((next.selectedId ?? null) !== selected) select(next.selectedId ?? null);
+    if ((next.selectedId ?? null) !== selected) {
+      select(next.selectedId ?? null);
+      changed = true;
+    }
+    if (changed) emphasize();
     highlight();
   }
 
@@ -144,9 +181,15 @@ export function createListingsLayer(map: Map, props: () => MapViewComponentProps
   // camada do MapLibre consultariam o mapa uma vez para cada inscrição, no meio do gesto.
   map.on('mousemove', (event: MapMouseEvent) => {
     if (map.isMoving()) return;
-    const [hit] = map.queryRenderedFeatures(event.point, { layers: [LAYERS.pin, LAYERS.cluster] });
-    map.getCanvas().style.cursor = hit ? 'pointer' : '';
-    hover(hit && !hit.properties.point_count ? (listingAt(hit.id)?.id ?? null) : null);
+    const [hit] = map.queryRenderedFeatures(event.point, {
+      layers: [LAYERS.pin, LAYERS.cluster, ...buildings.layers()],
+    });
+    // Prédio destacado vale pelo imóvel; os outros são paisagem.
+    const building = hit && isBuilding(hit) ? buildings.listingAt(hit.id) : undefined;
+    const pin = hit && !isBuilding(hit) ? hit : undefined;
+    map.getCanvas().style.cursor = pin || building ? 'pointer' : '';
+    const pinned = pin && !pin.properties.point_count ? listingAt(pin.id)?.id : undefined;
+    hover(building ?? pinned ?? null);
   });
   map.on('mouseout', () => hover(null));
   // Os grupos mudam com o zoom: o destaque acompanha.
@@ -154,9 +197,18 @@ export function createListingsLayer(map: Map, props: () => MapViewComponentProps
 
   map.on('click', (event: MapMouseEvent) => {
     const [hit] = map.queryRenderedFeatures(event.point, {
-      layers: [LAYERS.pin, LAYERS.cluster, LAYERS.count],
+      layers: [LAYERS.pin, LAYERS.cluster, LAYERS.count, ...buildings.layers()],
     });
-    if (!hit) {
+    // O prédio destacado abre a ficha (RF-22); qualquer outro conta como mapa vazio.
+    const building =
+      !hit || isBuilding(hit)
+        ? ((hit && buildings.listingAt(hit.id)) ?? buildings.below(event.point))
+        : undefined;
+    if (building) {
+      props().onSelect?.(building);
+      return;
+    }
+    if (!hit || isBuilding(hit)) {
       if (selected !== null) props().onSelect?.(null);
       return;
     }
@@ -171,5 +223,6 @@ export function createListingsLayer(map: Map, props: () => MapViewComponentProps
       .then((zoom) => map.easeTo({ center: coordinates as [number, number], zoom: zoom + 0.5 }));
   });
 
-  return { update, destroy: () => marker?.remove() };
+  const refreshBuildings = () => buildings.refresh();
+  return { update, refreshBuildings, destroy: () => marker?.remove() };
 }

@@ -1,18 +1,21 @@
 // Página de laboratório do `<MapView>`: medição (`tests/lab`) e conferência visual. Não é tela.
 // Parâmetros: quality=alto|leve|2d  transport=xyz|pmtiles  tiles=<url>  n=<imóveis de fixture>
-// imovel=<id> (link direto)  ficha=<px cobertos à direita>
+// imovel=<id> (link direto)  ficha=<px cobertos à direita>  semPredio=1
 import type { Filters } from '@imobiliary/shared/contracts';
 import listings from 'virtual:listings';
 import { createRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { MapView, type MapViewComponentProps, type MapViewRef } from '../src';
+import { withDemoBuildings } from '../src/test/demo-buildings';
 import { fixtures } from './fixtures';
 import { probes } from './probes';
 
 const query = new URLSearchParams(location.search);
 const count = Number(query.get('n') ?? 0);
-const cards = count ? fixtures(listings, count) : listings;
+// Os dois exatos ganham o prédio real do v0; com `semPredio=1` ficam como no seed (lote).
+const demo = query.has('semPredio') ? listings : withDemoBuildings(listings);
+const cards = count ? fixtures(demo, count) : demo;
 const ref = createRef<MapViewRef>();
 const events: [string, unknown][] = [];
 let ready: () => void = () => {};

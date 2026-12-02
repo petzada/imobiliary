@@ -1,20 +1,18 @@
-"""E04-00: sem rede, sem Java e sem dados baixados."""
+"""E04-00: sem rede, sem Java e sem dados baixados (o jar do Planetiler é testado em test_vetor)."""
 
-import hashlib
 import struct
 import warnings
 from datetime import UTC, datetime
 from unittest import mock
 
 import numpy as np
-import requests
 from pmtiles.reader import MemorySource, Reader
 from pmtiles.tile import TileType
 from rasterio.errors import NotGeoreferencedWarning
 from rasterio.io import MemoryFile
 
 from lib import http
-from m0 import build, planetiler, prove, terrain
+from m0 import build, prove, terrain
 from tests.support import WEST_TOWN, CacheTestCase
 
 BBOX = list(WEST_TOWN.bounds)
@@ -71,30 +69,6 @@ class TerrainTest(CacheTestCase):
                 terrain.fetch((14, 1, 2))
         with self.assertRaisesRegex(RuntimeError, "offline"):
             terrain.fetch((14, 1, 2), offline=True)
-
-
-class PlanetilerTest(CacheTestCase):
-    def test_jar_only_runs_with_the_pinned_checksum(self):
-        with self.assertRaisesRegex(RuntimeError, "offline"):
-            planetiler.ensure_jar(offline=True)
-        response = mock.MagicMock()
-        response.__enter__.return_value.iter_content.return_value = [b"jar"]
-        self.patch(mock.patch.object(requests, "get", return_value=response))
-        with self.assertRaisesRegex(RuntimeError, "SHA-256"):
-            planetiler.ensure_jar(log=lambda _: None)
-        self.assertEqual(list((self.folder / "cache").rglob("*.jar")), [])
-        with mock.patch.object(planetiler, "SHA256", hashlib.sha256(b"jar").hexdigest()):
-            jar = planetiler.ensure_jar(log=lambda _: None)
-            self.assertEqual(planetiler.ensure_jar(offline=True), jar)
-
-    def test_command_limits_memory_and_keeps_sources_in_the_cache(self):
-        args = (self.folder / "p.jar", self.folder / "a.osm.pbf", self.folder / "a.pmtiles", self.folder)
-        command = planetiler.command(*args, ["--only-layers=building"], offline=False)
-        self.assertIn("-Xmx3g", command)
-        self.assertIn("--download", command)
-        sources = self.folder.resolve() / "cache" / "planetiler" / "sources"
-        self.assertIn(f"--download-dir={sources}", command)
-        self.assertNotIn("--download", planetiler.command(*args, [], offline=True))
 
 
 class ManifestTest(CacheTestCase):

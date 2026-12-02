@@ -56,8 +56,26 @@ O executor faz, nesta ordem:
 
 - Toda rota de `(painel)` já exige sessão e organização (`-org/guarda.ts`); a conta está em
   `Route.useRouteContext().painel`. Tela pública ou sem organização entra nas listas da guarda.
+- A moldura (`(painel)/-layout`, E09-06) envolve toda rota com sessão e organização: a tela
+  desenha só o próprio `<main>`, sem navegação. Item novo: `-layout/itens.ts`. Fluxo de tela
+  cheia: `SEM_MOLDURA`, no mesmo arquivo. O que a rota importa fora do `component` vai para o
+  pacote principal (o da vitrine): `pendingComponent`/`errorComponent` com `lazyRouteComponent`.
 - `(admin)` só abre para o admin da plataforma com 2FA; para os outros é 404.
 - A guarda é conforto: quem protege os dados é o executor.
+
+## Onboarding e CRECI (E09-03)
+
+- `org.update` é real (a logo é da E09-04). CRECI trocado, ou reenviado depois de uma recusa, apaga
+  a validação e grava `org.creci_enviado` em `audit_log`: a conta volta para a fila.
+- A decisão é `decidirCreci` (`creci.ts`). A E16-01 chama de `admin.creciDecide`, depois do
+  executor `fnDaPlataforma`, com o login `imobiliary_admin` e a fila `notify.send`. Ela já audita,
+  libera a vitrine, começa o teste de 14 dias e publica o aviso; repetir a mesma decisão reenvia o
+  aviso sem gravar de novo.
+- Fila da E16-01: `creci_validado_em` nulo e `situacaoDoCreci` diferente de `recusado`. A entrada na
+  fila é o último `org.creci_enviado` ou, sem ele, a criação da organização.
+- Importação no onboarding: `feature_flag` `importacao` com valor `true` (a linha da organização
+  vale mais que a geral).
+- Segredo `IP_HASH_SALT` (32+ caracteres): sem ele os aceites não são gravados.
 
 ## Organização selecionada
 
