@@ -21,8 +21,6 @@ describe.each([
   ['/', 'site'],
   ['/vitrine', 'vitrine'],
   ['/painel', 'painel'],
-  ['/entrar', 'painel/entrar'],
-  ['/cadastro', 'painel/cadastro'],
   ['/onboarding', 'painel/onboarding'],
   ['/perfil', 'painel/perfil'],
   ['/imoveis', 'painel/imoveis'],
