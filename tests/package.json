@@ -1,0 +1,15 @@
+{
+  "name": "@imobiliary/tests",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "eslint .",
+    "test": "vitest run",
+    "lab:medir": "node lab/medir.mjs",
+    "lab:autoteste": "node lab/autoteste.mjs"
+  },
+  "dependencies": {
+    "playwright": "1.65.1"
+  }
+}
