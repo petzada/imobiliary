@@ -1,0 +1,93 @@
+/* Base e escala tipográfica. Títulos (30 px ou mais) em peso 300 com tracking negativo. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-body-sm);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--leading-body-sm);
+  letter-spacing: var(--tracking-body-sm);
+  font-variant-numeric: lining-nums tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.ui-text-display,
+.ui-text-heading-lg,
+.ui-text-heading,
+.ui-text-heading-sm,
+.ui-text-subheading {
+  margin: 0;
+  font-weight: var(--font-weight-light);
+  overflow-wrap: anywhere;
+}
+/* Os três maiores encolhem em telas estreitas (375 px) sem passar do valor do guia. */
+.ui-text-display {
+  font-size: clamp(var(--text-heading), 13vw, var(--text-display));
+  line-height: var(--leading-display);
+  letter-spacing: -0.047em;
+}
+.ui-text-heading-lg {
+  font-size: clamp(var(--text-heading-sm), 9vw, var(--text-heading-lg));
+  line-height: var(--leading-heading-lg);
+  letter-spacing: -0.041em;
+}
+.ui-text-heading {
+  font-size: clamp(var(--text-subheading), 7vw, var(--text-heading));
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
+}
+.ui-text-heading-sm {
+  font-size: var(--text-heading-sm);
+  line-height: var(--leading-heading-sm);
+  letter-spacing: var(--tracking-heading-sm);
+}
+.ui-text-subheading {
+  font-size: var(--text-subheading);
+  line-height: var(--leading-subheading);
+  letter-spacing: var(--tracking-subheading);
+}
+.ui-text-body-lg {
+  font-size: var(--text-body-lg);
+  line-height: var(--leading-body-lg);
+  letter-spacing: var(--tracking-body-lg);
+}
+.ui-text-body {
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  letter-spacing: var(--tracking-body);
+}
+.ui-text-body-sm {
+  font-size: var(--text-body-sm);
+  line-height: var(--leading-body-sm);
+  letter-spacing: var(--tracking-body-sm);
+}
+.ui-text-caption {
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  letter-spacing: var(--tracking-caption);
+}
+.ui-text-caption-sm {
+  font-size: var(--text-caption-sm);
+  line-height: var(--leading-caption-sm);
+  letter-spacing: var(--tracking-caption-sm);
+}
+.ui-text-secondary {
+  color: var(--color-text-secondary);
+}
+/* Preços, áreas e contagens: algarismos de largura fixa. */
+.ui-num {
+  font-variant-numeric: lining-nums tabular-nums;
+}
