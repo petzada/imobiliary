@@ -53,6 +53,33 @@ export function areaRadius({ localizacao }: ListingCard): number | null {
 
 const METERS_PER_DEGREE = 111_320;
 
+/** Meio lado do lote marcado no ponto de quem não tem prédio associado. */
+export const LOT_HALF_SIDE_M = 7;
+
+/** Lotes dos imóveis exatos sem prédio (RF-24). */
+export function lotFeatures(lots: readonly ListingCard[], selectedId: string | null): Data {
+  return {
+    type: 'FeatureCollection',
+    features: lots.map((listing) => {
+      const { lat, lon } = listing.localizacao.ponto;
+      const dy = LOT_HALF_SIDE_M / METERS_PER_DEGREE;
+      const dx = dy / Math.cos((lat * Math.PI) / 180);
+      const corners = [
+        [lon - dx, lat - dy],
+        [lon + dx, lat - dy],
+        [lon + dx, lat + dy],
+        [lon - dx, lat + dy],
+        [lon - dx, lat - dy],
+      ];
+      return {
+        type: 'Feature',
+        properties: { selecionado: listing.id === selectedId ? 1 : 0 },
+        geometry: { type: 'Polygon', coordinates: [corners] },
+      };
+    }),
+  };
+}
+
 export function areaFeatures(listing: ListingCard | undefined): Data {
   const radius = listing ? areaRadius(listing) : null;
   if (!listing || radius === null) return { type: 'FeatureCollection', features: [] };

@@ -9,6 +9,10 @@ export interface QualitySettings {
   buildingMinZoom: number;
   /** `null` = sem relevo. */
   terrainExaggeration: number | null;
+  /** `menos` (celular, §9.6): ruas secundárias, bairros e o entorno miúdo só de perto. */
+  labels: 'todos' | 'menos';
+  /** Sombreado do relevo e traços miúdos (trilhas, dormentes): só nos perfis completos. */
+  relief: boolean;
 }
 
 /** Por capacidade de entrada, nunca por user-agent. */
@@ -23,5 +27,7 @@ export function qualitySettings(profile: QualityProfile, devicePixelRatio = 1): 
     antialias: full,
     buildingMinZoom: full ? 14 : 15,
     terrainExaggeration: profile === '2d' ? null : full ? 1.4 : 1.2,
+    labels: full ? 'todos' : 'menos',
+    relief: full,
   };
 }

@@ -1,6 +1,6 @@
 // Fontes por pacote de município e a montagem do estilo (PRD §9.1, §9.3).
 import type { CoverageManifest } from '@imobiliary/shared/contracts';
-import type { SourceSpecification, StyleSpecification } from 'maplibre-gl';
+import type { LayerSpecification, SourceSpecification, StyleSpecification } from 'maplibre-gl';
 
 import { archiveName, type Municipality } from '../coverage';
 import type { QualitySettings } from '../quality';
@@ -61,6 +61,9 @@ export interface StyleInput {
 }
 
 export const TERRAIN_SOURCE = 'relevo';
+export const RELIEF_LAYER = 'relevo';
+export const reliefVisibility = (settings: QualitySettings) =>
+  settings.relief ? 'visible' : 'none';
 
 export const terrainOf = (settings: QualitySettings) =>
   settings.terrainExaggeration === null
@@ -76,9 +79,16 @@ export function composeStyle(input: StyleInput): StyleSpecification {
     packages.unshift(countryPackage());
   }
   for (const town of towns) Object.assign(sources, packageSources(tilesUrl, transport, town));
-  const layers = packages
-    .flatMap((pkg) => theme.packageLayers(pkg, settings.buildingMinZoom))
-    .sort((a, b) => slotOf(a.id) - slotOf(b.id));
+  const relief: LayerSpecification = {
+    id: RELIEF_LAYER,
+    type: 'hillshade',
+    source: TERRAIN_SOURCE,
+    layout: { visibility: reliefVisibility(settings) },
+    paint: theme.relief,
+  };
+  const layers = [relief, ...packages.flatMap((pkg) => theme.packageLayers(pkg, settings))].sort(
+    (a, b) => slotOf(a.id) - slotOf(b.id),
+  );
   const terrain = terrainOf(settings);
   return {
     version: 8,

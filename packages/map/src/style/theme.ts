@@ -2,13 +2,27 @@
 import type { SunDirection } from '@imobiliary/shared/contracts';
 import type {
   BackgroundLayerSpecification,
+  FilterSpecification,
+  HillshadeLayerSpecification,
   LayerSpecification,
   LightSpecification,
   SkySpecification,
 } from 'maplibre-gl';
 
+import type { QualitySettings } from '../quality';
+
 /** Ordem de desenho. Cada faixa recebe as camadas de todos os pacotes antes da seguinte. */
-export const SLOTS = ['area', 'agua', 'rua-borda', 'rua', 'predio', 'rotulo'] as const;
+// `contorno` (do destaque) vem antes de todos os volumes: linhas juntas, uma passada de relevo só.
+export const SLOTS = [
+  'area',
+  'relevo',
+  'agua',
+  'rua-borda',
+  'rua',
+  'contorno',
+  'predio',
+  'rotulo',
+] as const;
 export type Slot = (typeof SLOTS)[number];
 
 export interface PackageRef {
@@ -19,6 +33,16 @@ export interface PackageRef {
   buildingSource: string | null;
 }
 
+/** Camadas de prédio de um pacote que o motor endereça: o volume e o contorno do destaque. */
+export const volumeLayer = (pkg: string) => `predio.volume.${pkg}`;
+export const outlineLayer = (pkg: string) => `contorno.predio.${pkg}`;
+/** Só os prédios que podem ser destacados; o `feature-state` decide quando o contorno aparece. */
+export const outlineFilter = (features: readonly number[]): FilterSpecification => [
+  'in',
+  ['id'],
+  ['literal', [...features]],
+];
+
 /** Sol que ilumina o estilo até o E05-09 calculá-lo pela data. */
 export const DEFAULT_SUN: SunDirection = { azimute: 50, elevacao: 38 };
 
@@ -27,8 +51,13 @@ export interface MapTheme {
   background: BackgroundLayerSpecification;
   light: LightSpecification;
   sky: SkySpecification;
-  /** Ids no formato `{faixa}.{nome}.{pacote}`. */
-  packageLayers(pkg: PackageRef, buildingMinZoom: number): LayerSpecification[];
+  /** Sombreado do relevo, entre as áreas e a água. */
+  relief: NonNullable<HillshadeLayerSpecification['paint']>;
+  /**
+   * Ids no formato `{faixa}.{nome}.{pacote}`. Entre perfis só mudam `minzoom`, `maxzoom` e
+   * `filter`: é o que o motor reaplica ao trocar de qualidade.
+   */
+  packageLayers(pkg: PackageRef, settings: QualitySettings): LayerSpecification[];
   /** Camada de prédios dentro do tile (para `feature-state` e para a imersão). */
   buildingSourceLayer: string;
 }
