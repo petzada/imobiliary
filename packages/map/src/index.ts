@@ -2,6 +2,7 @@
 // quando o `<MapView>` monta.
 export { buildingFeatureId } from './buildings';
 export { listingCoverage, loadCoverage, type ListingCoverage } from './coverage';
+export { matchesFilters } from './listings/filters';
 export { MapView } from './MapView';
 export type { Transport } from './style/compose';
 export type {

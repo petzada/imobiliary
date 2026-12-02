@@ -62,7 +62,7 @@ export function MapView(props: MapViewComponentProps) {
   });
   useImperativeHandle(props.ref, () => bridge.current!.handle, []);
 
-  const { tilesUrl, transport, mode, listings, filters, selectedId, quality } = props;
+  const { tilesUrl, transport, mode, listings, filters, selectedId, hoveredId, quality } = props;
   useEffect(() => {
     const current = bridge.current!;
     if (!supportsWebGL2()) {
@@ -98,7 +98,7 @@ export function MapView(props: MapViewComponentProps) {
 
   useEffect(() => {
     bridge.current!.current()?.update();
-  }, [listings, filters, selectedId, quality]);
+  }, [listings, filters, selectedId, hoveredId, quality]);
 
   return (
     <div ref={container} className={props.className} style={{ height: '100%', ...props.style }} />

@@ -30,6 +30,10 @@ export type MapViewComponentProps = MapViewProps & {
   tilesUrl: string;
   /** Padrão `xyz`; ver `Transport`. */
   transport?: Transport;
+  /** Imóvel sob o cursor na lista; o do mapa vem por `onHover`. */
+  hoveredId?: string | null;
+  /** URL base do sprite de pins (`@imobiliary/ui/pins`). Padrão `/sprites/pins`. */
+  spriteUrl?: string;
   /** Quem da carteira tem pacote 3D. Sem nenhum e sem base 2D, o mapa não é montado. */
   onCoverage?: (coverage: ListingCoverage) => void;
   className?: string;

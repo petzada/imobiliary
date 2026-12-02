@@ -14,6 +14,7 @@ import {
 } from '../camera/view';
 import { listingCoverage, loadCoverage, type Municipality, selectPackages } from '../coverage';
 import { defaultQuality, qualitySettings } from '../quality';
+import { createListingsLayer } from '../listings/layer';
 import { baseTheme as theme } from '../style/base';
 import {
   composeStyle,
@@ -138,6 +139,7 @@ export async function createEngine({
   }
 
   const immersion = immersionApi(map, { buildings, trees });
+  const pins = createListingsLayer(map, props);
   const qualityListeners = new Set<(profile: QualityProfile) => void>();
 
   function addTown(town: Municipality) {
@@ -179,6 +181,7 @@ export async function createEngine({
       for (const town of selectPackages(manifest, next.listings, next.mode)) {
         if (!included.has(town.codigoIbge)) addTown(town);
       }
+      pins.update();
     },
     fitPortfolio() {
       const target = portfolioBounds(props().listings, [...included.values()]);
@@ -200,6 +203,7 @@ export async function createEngine({
     },
     destroy() {
       qualityListeners.clear();
+      pins.destroy();
       destroy();
     },
   };
