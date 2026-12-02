@@ -17,7 +17,13 @@ interface NumerosDoInicio {
   ultimos30Dias: { rotulo: string; valor: number }[];
 }
 
-function Quadro({ pronto, children }: { pronto?: { vitrineUrl: string }; children: ReactNode }) {
+interface Pronto {
+  vitrineUrl: string;
+  /** Situação do CRECI enquanto não aprovado. */
+  creci: { estado: string } | null;
+}
+
+function Quadro({ pronto, children }: { pronto?: Pronto; children: ReactNode }) {
   const { org, painel } = Route.useRouteContext();
   const hidratado = useHidratado();
   return (
@@ -42,6 +48,12 @@ function Quadro({ pronto, children }: { pronto?: { vitrineUrl: string }; childre
           {t.cadastrar}
         </Link>
       </header>
+      {pronto?.creci && (
+        <Link to="/onboarding" className="inicio-cartao">
+          {pronto.creci.estado === 'recusado' ? t.creciRecusado : t.creciEmValidacao}
+          <Icon name="chevron-right" />
+        </Link>
+      )}
       {children}
       {/* Na vitrine não há app instalável nem service worker. */}
       {pronto && !org && <NesteAparelho />}
@@ -101,9 +113,9 @@ function Resumo({ numeros }: { numeros?: NumerosDoInicio }) {
 }
 
 export function Inicio() {
-  const { vitrineUrl } = Route.useLoaderData();
+  const { vitrineUrl, creci } = Route.useLoaderData();
   return (
-    <Quadro pronto={{ vitrineUrl }}>
+    <Quadro pronto={{ vitrineUrl, creci }}>
       <Resumo />
     </Quadro>
   );
