@@ -12,16 +12,19 @@ import {
 import { log } from '@imobiliary/observability';
 import {
   APPROXIMATE_RADIUS_M,
+  BrokerProfilePublic,
   type Filters,
   ListingCard,
   type ListingFeatureCollection,
   ListingPublic,
+  OrgPublic,
   PHOTO_MAX_PER_LISTING,
   PHOTO_VARIANT_WIDTHS,
   toListingFeature,
   ufFromCodigoIbge,
 } from '@imobiliary/shared/contracts';
 import { and, asc, desc, eq, gte, inArray, isNotNull, lte, type SQL, sql } from 'drizzle-orm';
+import type { VitrineHeader } from '../../features/vitrine/tipos';
 
 export interface VitrineHost {
   host: string;
@@ -181,6 +184,71 @@ export function readPortfolio(
         return [];
       });
       return { orgId: org.orgId, body: { type: 'FeatureCollection' as const, features } };
+    },
+    { baseDomain },
+  );
+}
+
+/**
+ * Quem anuncia (RF-03): a organização e, na conta autônoma, o corretor dono do CRECI dela.
+ * Logo e foto ainda não têm URL pública (E10-05); telefone e e-mail não são lidos aqui.
+ * `null` = host desconhecido; `body: null` = organização fora do contrato.
+ */
+export function readHeader(
+  db: Database,
+  { host, baseDomain }: VitrineHost,
+): Promise<Read<VitrineHeader | null> | null> {
+  return withPublicHost(
+    db,
+    host,
+    async (tx, { orgId, creciValidado }) => {
+      // A vitrine só é pública com o CRECI aprovado (RF-01); os outros estados são do E07-11.
+      if (!creciValidado) return { orgId, body: null };
+      const [row] = await tx
+        .select({
+          slug: organization.slug,
+          tipo: organization.tipo,
+          nome: organization.nome,
+          nomeVitrine: organization.nomeVitrine,
+          numero: organization.creciNumero,
+          uf: organization.creciUf,
+          creciTipo: organization.creciTipo,
+        })
+        .from(organization)
+        .where(eq(organization.id, orgId));
+      const org = OrgPublic.safeParse({
+        slug: row?.slug,
+        tipo: row?.tipo,
+        nomeVitrine: row?.nomeVitrine ?? row?.nome,
+        logoUrl: null,
+        creci: { numero: row?.numero, uf: row?.uf, tipo: row?.creciTipo },
+        exemplo: false,
+      });
+      if (!org.success) {
+        log.error({ outcome: 'vitrine-header-invalid', orgId });
+        return { orgId, body: null };
+      }
+      if (org.data.tipo !== 'autonomo') return { orgId, body: { org: org.data, corretor: null } };
+      // A política do papel público só mostra membros ativos desta organização.
+      const [owner] = await tx
+        .select({
+          nome: user.nome,
+          bio: user.bio,
+          bairrosAtendidos: user.bairrosAtendidos,
+          redes: user.redes,
+        })
+        .from(user)
+        .where(and(eq(user.creci, org.data.creci.numero), eq(user.creciUf, org.data.creci.uf)))
+        .orderBy(user.id)
+        .limit(1);
+      const corretor = BrokerProfilePublic.safeParse({
+        ...owner,
+        fotoUrl: null,
+        creci: org.data.creci,
+        telefone: null,
+        email: null,
+      });
+      return { orgId, body: { org: org.data, corretor: corretor.success ? corretor.data : null } };
     },
     { baseDomain },
   );

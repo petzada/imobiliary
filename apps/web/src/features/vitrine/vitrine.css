@@ -1,0 +1,349 @@
+/*
+ * Vitrine (E07): o mapa ocupa a tela e os painéis flutuam por cima (DESIGN.md).
+ * Medidas repetidas em Mapa.tsx: celular até 767 px; lista de 320 px, 380 px a partir de 1024 px.
+ * Camadas: mapa 0, controles e avisos 20, cabeçalho e lista 30 (ui-sheet), ficha 35.
+ */
+.vt {
+  --vt-margem: var(--space-12);
+  --vt-lista: 320px;
+}
+@media (min-width: 1024px) {
+  .vt {
+    --vt-lista: 380px;
+  }
+}
+
+.vt-mapa {
+  position: fixed;
+  inset: 0;
+  background: var(--color-fill-subtle);
+}
+/* A atribuição é a nossa, sempre à vista (PRD §16); a do MapLibre repetiria o texto. */
+.vt-mapa .maplibregl-ctrl-attrib {
+  display: none;
+}
+
+.vt-painel,
+.vt-cab {
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+  box-shadow: var(--shadow-panel);
+}
+
+/* Cabeçalho */
+.vt-cab {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-16);
+}
+.vt-cab-foto {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--color-fill-subtle);
+  font-size: var(--text-caption);
+  font-weight: var(--font-weight-medium);
+  object-fit: cover;
+}
+.vt-cab-texto {
+  flex: 1;
+  min-width: 0;
+}
+.vt-cab-nome {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.2;
+  letter-spacing: var(--tracking-body);
+  overflow-wrap: anywhere;
+}
+/* CRECI em destaque: 13 px ao lado de um nome de 18 px (mínimo legal: 25% do nome, RF-15). */
+.vt-cab-creci {
+  margin: 2px 0 0;
+  font-size: 13px;
+  font-weight: var(--font-weight-medium);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.vt-selo {
+  flex: none;
+  padding: 2px var(--space-8);
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  color: var(--color-surface);
+  font-size: var(--text-caption-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.5;
+}
+
+/* Lista: a mesma folha do celular, presa à esquerda no desktop. */
+.vt-lista-titulo {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.3;
+}
+.vt-lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.vt-vazio {
+  margin: var(--space-24) 0;
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+/* Card */
+.vt-card {
+  position: relative;
+  display: flex;
+  gap: var(--space-12);
+  padding: var(--space-8);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-subtle);
+  color: inherit;
+  text-decoration: none;
+}
+.vt-card-foto {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 120px;
+  height: 90px;
+  overflow: hidden;
+  border-radius: var(--space-8);
+  background: var(--color-fill-subtle);
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption-sm);
+}
+.vt-sem-foto {
+  padding: var(--space-5);
+  text-align: center;
+}
+.vt-card-foto img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.vt-card-texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+}
+.vt-card-texto p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.vt-card-preco {
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-body);
+  letter-spacing: var(--tracking-body);
+}
+.vt-card-onde,
+.vt-card-dados {
+  font-size: var(--text-caption);
+  line-height: 1.4;
+}
+.vt-card-dados {
+  color: var(--color-text-secondary);
+}
+/* Venda em preto, locação em Evergreen; o texto ao lado carrega o significado. */
+.vt-ponto {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: var(--space-6);
+  border-radius: 50%;
+  background: var(--color-ink);
+}
+.vt-ponto[data-kind='locacao'] {
+  background: var(--color-evergreen);
+}
+.vt-card > .vt-selo {
+  position: absolute;
+  top: var(--space-12);
+  left: var(--space-12);
+}
+
+/* Mapa: controles, aviso e fontes */
+.vt-controles {
+  position: fixed;
+  z-index: 20;
+  top: var(--vt-margem);
+  right: var(--vt-margem);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.vt-controles .ui-icon-button {
+  background: var(--color-bg);
+  box-shadow: var(--shadow-panel);
+}
+.vt-controles .ui-icon-button:hover {
+  box-shadow: var(--shadow-sm);
+}
+.vt-plano {
+  font: inherit;
+  font-size: var(--text-caption);
+  font-weight: var(--font-weight-medium);
+}
+.vt-plano[aria-pressed='true'] {
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+.vt-aviso {
+  position: fixed;
+  z-index: 20;
+  top: var(--vt-margem);
+  right: var(--vt-margem);
+  max-width: calc(100vw - var(--vt-lista) - 3 * var(--vt-margem));
+  margin: 0;
+  padding: var(--space-8) var(--space-14);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg);
+  box-shadow: var(--shadow-panel);
+  font-size: var(--text-caption);
+}
+.vt-atrib {
+  position: fixed;
+  z-index: 20;
+  right: var(--vt-margem);
+  bottom: var(--space-8);
+  margin: 0;
+  padding: 0 var(--space-8);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-size: var(--text-caption-sm);
+  line-height: 1.6;
+}
+
+/* Falha ao carregar a vitrine inteira. */
+.vt-erro {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-16);
+  min-height: 100dvh;
+  padding: var(--space-24);
+  text-align: center;
+}
+.vt-erro h1 {
+  margin: 0;
+  font-size: var(--text-subheading);
+  font-weight: var(--font-weight-light);
+  line-height: var(--leading-subheading);
+  letter-spacing: var(--tracking-subheading);
+}
+
+@media (min-width: 768px) {
+  .vt-coluna {
+    position: fixed;
+    z-index: 30;
+    inset: var(--vt-margem) auto var(--vt-margem) var(--vt-margem);
+    display: flex;
+    flex-direction: column;
+    gap: var(--vt-margem);
+    width: var(--vt-lista);
+  }
+  /* A mesma folha do celular, parada: o arrasto escreve "transform" no elemento. */
+  .vt .ui-sheet {
+    position: static;
+    flex: 1;
+    min-height: 0;
+    height: auto;
+    border-radius: var(--radius-lg);
+    transform: none !important;
+    transition: none;
+  }
+  .vt .ui-sheet-view {
+    height: 100%;
+  }
+  .vt .ui-sheet-grip {
+    padding-top: var(--space-16);
+    touch-action: auto;
+    user-select: auto;
+  }
+  .vt .ui-sheet-handle {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .vt {
+    --vt-margem: var(--space-8);
+    /* Altura visível da gaveta: controles, aviso e fontes ficam logo acima dela. */
+    --vt-gaveta: 25dvh;
+  }
+  .vt[data-gaveta='half'],
+  .vt[data-gaveta='full'] {
+    --vt-gaveta: 60dvh;
+  }
+  .vt-cab {
+    position: fixed;
+    z-index: 20;
+    inset: var(--vt-margem) var(--vt-margem) auto;
+    padding: var(--space-8) var(--space-12);
+  }
+  .vt-cab-nome {
+    font-size: var(--text-body-sm);
+  }
+  /* Na metade de baixo da tela, ao alcance do polegar (§8.1 item 6). */
+  .vt-controles {
+    top: auto;
+    bottom: calc(var(--vt-gaveta) + var(--space-36));
+    transition: bottom var(--duration-slow) var(--ease-out);
+  }
+  .vt-aviso {
+    top: auto;
+    right: auto;
+    bottom: calc(var(--vt-gaveta) + var(--space-36));
+    left: var(--vt-margem);
+    max-width: calc(100vw - 2 * var(--vt-margem));
+  }
+  .vt-atrib {
+    right: auto;
+    bottom: calc(var(--vt-gaveta) + var(--space-6));
+    left: var(--vt-margem);
+  }
+  /* Gaveta recolhida: os cards viram carrossel; nas outras alturas, lista. */
+  .vt .ui-sheet[data-snap='peek'] .ui-sheet-body {
+    overflow: hidden;
+  }
+  .vt .ui-sheet[data-snap='peek'] .vt-lista {
+    flex-direction: row;
+    margin: 0 calc(-1 * var(--space-18));
+    padding: 2px var(--space-18) var(--space-8);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-left: var(--space-18);
+    scrollbar-width: none;
+  }
+  .vt .ui-sheet[data-snap='peek'] .vt-lista > li {
+    flex: none;
+    width: min(82vw, 320px);
+    scroll-snap-align: start;
+  }
+  .vt .ui-sheet[data-snap='peek'] .vt-card-foto {
+    width: 96px;
+    height: 72px;
+  }
+}

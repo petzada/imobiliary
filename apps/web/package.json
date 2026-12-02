@@ -4,8 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite dev",
-    "build": "vite build",
+    "sprites": "node ../../packages/ui/scripts/gera-sprite.mjs --saida public/sprites",
+    "dev": "pnpm sprites && vite dev",
+    "build": "pnpm sprites && vite build",
     "preview": "pnpm build && node src/server/auth/preview-local.mjs",
     "types": "wrangler types --env dev",
     "lint": "eslint .",
@@ -18,6 +19,7 @@
   "dependencies": {
     "@hookform/resolvers": "7.0.10",
     "@imobiliary/db": "workspace:*",
+    "@imobiliary/map": "workspace:*",
     "@imobiliary/observability": "workspace:*",
     "@imobiliary/shared": "workspace:*",
     "@imobiliary/ui": "workspace:*",
