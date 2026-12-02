@@ -395,6 +395,9 @@ importers:
       '@imobiliary/db':
         specifier: workspace:*
         version: link:../packages/db
+      '@imobiliary/shared':
+        specifier: workspace:*
+        version: link:../packages/shared
       '@lhci/cli':
         specifier: 0.16.1
         version: 0.16.1(@types/node@26.6.11)(rollup@4.69.1)(supports-color@10.2.2)
