@@ -7,12 +7,14 @@ import {
   Chip,
   EmptyState,
   ErrorState,
+  homeIcon,
   Modal,
   NoPermission,
   OfflineBanner,
   Select,
   Skeleton,
   ToastProvider,
+  trashIcon,
   useToast,
 } from '@imobiliary/ui';
 import {
@@ -286,9 +288,9 @@ function Lista() {
             action={{ label: textos.limparFiltros, onClick: () => void navegar({ search: {} }) }}
           />
         ) : naLixeira ? (
-          <EmptyState icon="trash" title={textos.lixeiraVazia} />
+          <EmptyState icon={trashIcon} title={textos.lixeiraVazia} />
         ) : (
-          <EmptyState icon="home" title={textos.vazio} />
+          <EmptyState icon={homeIcon} title={textos.vazio} />
         )
       ) : (
         <Tabela
