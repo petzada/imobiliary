@@ -5,7 +5,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { createTestDatabase } from '@imobiliary/db/testing';
+import { connectAs, createTestDatabase } from '@imobiliary/db/testing';
 import { chromium } from 'playwright';
 import { runNode } from '../../scripts/process.mjs';
 import { testarMapa } from '../mapa/perf.mjs';
@@ -78,10 +78,13 @@ if (!existsSync(chromium.executablePath()))
 
 const resultados = {};
 const banco = await createTestDatabase();
+let login;
 let app;
 try {
   await semear(banco.url);
-  app = await subirApp({ databaseUrl: banco.url });
+  // O app entra com um login do papel da aplicação, nunca como dono: assim o RLS vale aqui.
+  login = await connectAs(banco.url, 'app');
+  app = await subirApp({ databaseUrl: login.url });
   console.log(`App local em ${app.url}`);
   for (const nome of nomes) {
     const inicio = Date.now();
@@ -98,6 +101,7 @@ try {
   }
 } finally {
   await app?.parar();
+  await login?.close();
   await banco.drop();
 }
 

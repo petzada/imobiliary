@@ -1,11 +1,19 @@
 // O hook de verdade, num repositório temporário com remoto e worktree. O `pre-push.mjs` de
 // cada cópia é trocado por um que só registra de onde rodou e devolve o código pedido.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it, vi } from 'vitest';
-import { HOOKS_PATH, installHooks } from './install-hooks.mjs';
+import { HOOK, installHooks } from './install-hooks.mjs';
 import { pushedShas } from './pre-push.mjs';
 import { childEnv, withoutGitLocation } from './verify.mjs';
 
@@ -27,11 +35,7 @@ const silent = { env, log: () => undefined };
 
 function repository(name) {
   const dir = join(base, name);
-  mkdirSync(join(dir, HOOKS_PATH), { recursive: true });
-  copyFileSync(
-    join(import.meta.dirname, 'git-hooks', 'pre-push'),
-    join(dir, HOOKS_PATH, 'pre-push'),
-  );
+  mkdirSync(join(dir, 'scripts'), { recursive: true });
   writeFileSync(
     join(dir, 'scripts', 'pre-push.mjs'),
     "import { appendFileSync } from 'node:fs';\n" +
@@ -40,13 +44,12 @@ function repository(name) {
   );
   git(base, 'init', '-q', '-b', 'main', dir);
   git(dir, 'add', '-A');
-  git(dir, 'update-index', '--chmod=+x', `${HOOKS_PATH}/pre-push`);
   git(dir, 'commit', '-qm', 'inicio');
   return dir;
 }
 
 describe('hook pre-push', () => {
-  it('é instalado uma vez, roda no push do repositório e da worktree e barra quando falha', async () => {
+  it('é instalado uma vez, roda no push do repositório e da worktree e barra quando falha', () => {
     const main = repository('principal');
     const remote = join(base, 'remoto.git');
     git(base, 'init', '-q', '--bare', remote);
@@ -55,8 +58,8 @@ describe('hook pre-push', () => {
     git(main, 'worktree', 'add', '-q', '-b', 'issue', worktree);
 
     // Instalado a partir da worktree (`.git` é um arquivo), vale para os dois.
-    expect(await installHooks(worktree, silent)).toBe('instalado');
-    expect(await installHooks(main, silent)).toBe('ja-instalado');
+    expect(installHooks(worktree, silent)).toBe('instalado');
+    expect(installHooks(main, silent)).toBe('ja-instalado');
 
     const registry = join(base, 'registro.txt');
     const push = (cwd, code, ref) =>
@@ -64,29 +67,57 @@ describe('hook pre-push', () => {
         cwd,
         env: { ...env, REGISTRO: registry, CODIGO: String(code) },
         encoding: 'utf8',
-      }).status;
-    expect(push(main, 1, 'main')).not.toBe(0);
+      });
+    expect(push(main, 1, 'main').status).not.toBe(0);
     expect(git(remote, 'branch', '--list')).toBe('');
-    expect(push(worktree, 0, 'issue')).toBe(0);
+    expect(push(worktree, 0, 'issue').status).toBe(0);
     expect(git(remote, 'branch', '--list')).toContain('issue');
 
+    // `core.hooksPath` apontando, por extenso, para a própria pasta de hooks não atrapalha.
+    git(main, 'config', 'core.hooksPath', join(main, '.git', 'hooks'));
+    expect(installHooks(worktree, silent)).toBe('ja-instalado');
+    expect(push(main, 1, 'main').status).not.toBe(0);
+
     const ran = readFileSync(registry, 'utf8').trim().split('\n');
-    expect(ran.map((dir) => dir.split(/[\\/]/).at(-1))).toEqual(['principal', 'arvore']);
+    expect(ran.map((dir) => dir.split(/[\\/]/).at(-1))).toEqual([
+      'principal',
+      'arvore',
+      'principal',
+    ]);
+
+    // Branch anterior a este hook continua podendo enviar, e é avisada.
+    git(worktree, 'switch', '-qc', 'antiga');
+    git(worktree, 'rm', '-q', 'scripts/pre-push.mjs');
+    git(worktree, 'commit', '-qm', 'sem verificador');
+    const old = push(worktree, 1, 'antiga');
+    expect(old.status).toBe(0);
+    expect(old.stderr).toContain('nada foi verificado');
   });
 
-  it('não troca hooks que já existiam', async () => {
+  it('não troca configuração nem hook de outra origem', () => {
     const other = repository('com-caminho');
     git(other, 'config', 'core.hooksPath', '.meus-hooks');
-    expect(await installHooks(other, silent)).toBe('outro-caminho');
+    expect(installHooks(other, silent)).toBe('hooks-path');
     expect(git(other, 'config', 'core.hooksPath').trim()).toBe('.meus-hooks');
+    expect(existsSync(join(other, '.git', 'hooks', 'pre-push'))).toBe(false);
 
     const own = repository('com-hook');
-    writeFileSync(join(own, '.git', 'hooks', 'pre-commit'), '#!/bin/sh\n');
-    expect(await installHooks(own, silent)).toBe('hooks-proprios');
+    const file = join(own, '.git', 'hooks', 'pre-push');
+    writeFileSync(file, '#!/bin/sh\n');
+    expect(installHooks(own, silent)).toBe('hook-proprio');
+    expect(readFileSync(file, 'utf8')).toBe('#!/bin/sh\n');
   });
 
-  it('fora de um repositório git não faz nada', async () => {
-    expect(await installHooks(base, silent)).toBe('sem-git');
+  it('atualiza uma versão antiga do próprio hook', () => {
+    const dir = repository('antigo');
+    const file = join(dir, '.git', 'hooks', 'pre-push');
+    writeFileSync(file, HOOK.replace('exec node', 'node'));
+    expect(installHooks(dir, silent)).toBe('instalado');
+    expect(readFileSync(file, 'utf8')).toBe(HOOK);
+  });
+
+  it('fora de um repositório git não faz nada', () => {
+    expect(installHooks(base, silent)).toBe('sem-git');
   });
 });
 

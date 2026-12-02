@@ -37,7 +37,7 @@ Os testes de integração precisam de `DATABASE_URL` (PostgreSQL com PostGIS) no
 
 Não há CI/CD ([ADR 0002](docs/adr/0002-execucao-local.md)): o que vale é o que roda aqui.
 
-**Hook `pre-push`.** O `pnpm i` aponta o `core.hooksPath` para `scripts/git-hooks`, e todo push com commits passa pelo `pnpm verify`. A configuração vale para o repositório e as worktrees; cada uma usa o hook da própria branch, e hooks que já existiam não são trocados (o install avisa). Se o `pnpm i` responder `Already up to date` e o hook faltar, rode `pnpm run prepare`. Quem automatiza o push precisa dar tempo ao comando (10 min).
+**Hook `pre-push`.** O `pnpm i` grava o hook em `.git/hooks/pre-push` do repositório, usado por todas as worktrees, e todo push com commits passa pelo `pnpm verify` da worktree que envia (branch sem `scripts/pre-push.mjs` envia com um aviso). Hooks de outra origem não são trocados, e com `core.hooksPath` apontando para outro lugar o git ignora essa pasta: o install avisa; remova o valor no repositório principal (`git config --unset core.hooksPath`) e rode `pnpm run prepare`. Use `pnpm run prepare` também se o `pnpm i` responder `Already up to date` e o hook faltar. Quem automatiza o push precisa dar tempo ao comando (10 min).
 
 **Uma execução por vez na máquina.** `verify` e `verify:full` de qualquer worktree entram numa fila (a trava some se o processo morrer). Ajustes: `VERIFY_SLOTS` (padrão 1), `VERIFY_WAIT_MINUTES` (60; estourado, falha) e `VITEST_MAX_WORKERS` (4 por pacote). O Turborepo roda 2 tarefas por vez. Não há repetição de teste que falha.
 
