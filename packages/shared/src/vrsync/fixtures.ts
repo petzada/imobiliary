@@ -1,0 +1,105 @@
+// Carteira fictícia do teste do feed: um imóvel por nível de localização.
+import type { VrsyncInput, VrsyncListing } from './feed';
+
+const photos = (id: string, total: number): VrsyncListing['fotos'] =>
+  Array.from({ length: total }, (_, i) => ({
+    url: `https://exemplo.imobiliary.com.br/fotos/${id}-f${i + 1}-1600.jpg`,
+    capa: i === 2,
+  }));
+
+export const apartment: VrsyncListing = {
+  id: 'ap-1',
+  codigo: 'AP001',
+  slug: 'apartamento-no-jardim',
+  status: 'publicado',
+  finalidade: 'venda',
+  tipo: 'apartamento',
+  titulo: 'Apartamento de 2 quartos no Jardim',
+  descricao:
+    'Sala com varanda e cozinha planejada.\nPerto do parque, com área < 100 m² & sol pela manhã.',
+  preco: 450000.49,
+  condominio: 520.5,
+  iptuAnual: 1800,
+  areaUtil: 68.4,
+  areaTotal: 90,
+  quartos: 2,
+  suites: 1,
+  banheiros: 2,
+  vagas: 1,
+  andar: 7,
+  pavimentos: 14,
+  ano: 2018,
+  aceitaPet: true,
+  mobiliado: false,
+  caracteristicas: ['varanda', 'elevador', 'condominio_fechado'],
+  tourUrl: 'https://youtu.be/MukVADdjQD8',
+  cep: '09015000',
+  rua: 'Rua das Figueiras',
+  numero: '120',
+  complemento: 'Apto 71',
+  bairro: 'Jardim',
+  cidade: 'Santo André',
+  codigoIbge: '3547809',
+  geom: { lat: -23.6544321, lon: -46.5321987 },
+  nivelLocalizacao: 'exata',
+  fotos: photos('ap-1', 6),
+};
+
+export const house: VrsyncListing = {
+  ...apartment,
+  id: 'ca-2',
+  codigo: 'CA002',
+  slug: 'casa-para-alugar',
+  status: 'reservado',
+  finalidade: 'locacao',
+  tipo: 'casa',
+  titulo: 'Casa com quintal para alugar',
+  preco: 3200,
+  condominio: null,
+  iptuAnual: null,
+  andar: null,
+  pavimentos: 2,
+  caracteristicas: ['quintal', 'churrasqueira'],
+  aceitaPet: null,
+  tourUrl: 'https://my.matterport.com/show/?m=exemplo',
+  complemento: null,
+  geom: { lat: -23.6601234, lon: -46.5409876 },
+  nivelLocalizacao: 'rua',
+  fotos: photos('ca-2', 5),
+};
+
+export const land: VrsyncListing = {
+  ...apartment,
+  id: 'te-3',
+  codigo: 'TE003',
+  slug: 'terreno-plano',
+  tipo: 'terreno',
+  titulo: 'Terreno plano <b>pronto</b> para construir',
+  preco: 280000,
+  areaUtil: null,
+  areaTotal: 250,
+  quartos: null,
+  suites: null,
+  banheiros: null,
+  vagas: null,
+  caracteristicas: [],
+  aceitaPet: null,
+  tourUrl: 'https://www.instagram.com/reel/exemplo',
+  numero: null,
+  complemento: null,
+  geom: { lat: -23.6712345, lon: -46.5512345 },
+  nivelLocalizacao: 'aproximada',
+  fotos: photos('te-3', 5),
+};
+
+export const portfolio: VrsyncInput = {
+  anunciante: {
+    nome: 'Imobiliária Exemplo',
+    creci: 'CRECI-SP 000001-J',
+    email: 'contato@exemplo.test',
+    telefone: '11912345678',
+    siteUrl: 'https://exemplo.imobiliary.com.br',
+  },
+  imoveis: [apartment, house, land],
+  geradoEm: new Date('2026-12-02T15:30:05Z'),
+};

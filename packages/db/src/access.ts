@@ -120,6 +120,16 @@ export function resolveHost(db: Database, host: string, baseDomain = BASE_DOMAIN
   return scoped(db, DB_ROLES.app, {}, (tx) => findByHost(tx, host, baseDomain));
 }
 
+/** Organização dona deste token de feed (RF-48), ou `null`. Depois, leia com `withOrg`. */
+export function resolveFeedToken(db: Database, token: string): Promise<string | null> {
+  return scoped(db, DB_ROLES.app, {}, async (tx) => {
+    const { rows } = await tx.execute<{ org_id: string | null }>(
+      sql`SELECT app.org_por_feed(${token}) AS org_id`,
+    );
+    return rows[0]?.org_id ?? null;
+  });
+}
+
 /**
  * Leitura pública: resolve o host e baixa para o papel `imobiliary_public`, somente leitura, que
  * não alcança tabelas de imóveis, leads nem nada fora do que a vitrine mostra (RNF-20).

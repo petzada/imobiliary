@@ -57,6 +57,13 @@
       "when": 1796202644883,
       "tag": "0007_protege_consentimento",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796206251839,
+      "tag": "0008_feed_token",
+      "breakpoints": true
     }
   ]
 }
