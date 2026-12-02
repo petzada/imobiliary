@@ -1,12 +1,20 @@
 // Better Auth (D11) sobre o esquema do `@imobiliary/db`. Sem APIs do Worker: os testes montam a
-// mesma configuração. A E09-02 acrescenta aqui o plugin `organization` (mapeamento no db).
-import { authSchema, authUserOptions, user, type Database } from '@imobiliary/db';
+// mesma configuração.
+import {
+  authOrganizationSchema,
+  authSchema,
+  authUserOptions,
+  user,
+  type Database,
+} from '@imobiliary/db';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
-import { magicLink, twoFactor } from 'better-auth/plugins';
+import { magicLink, organization, twoFactor } from 'better-auth/plugins';
+import { adminAc, memberAc, ownerAc } from 'better-auth/plugins/organization/access';
 import { tanstackStartCookies } from 'better-auth/tanstack-start';
 import { eq } from 'drizzle-orm';
 
+import { organizacoesDoUsuario } from '../org/vinculos';
 import type { Captcha } from './captcha';
 import { modelos, type Email, type Mailer } from './email';
 import { chaveDeLimite, consumirTentativa, limparTentativas } from './limites';
@@ -84,6 +92,17 @@ export function criarAuth({ db, segredo, baseURL, mailer, captcha, google }: Dep
     account: { encryptOAuthTokens: true },
     session: { expiresIn: SESSAO_SEGUNDOS, updateAge: 60 * 60 * 24 },
     verification: { storeIdentifier: 'hashed' },
+    // Sessão nova já nasce numa organização da pessoa, se houver (E09-02).
+    databaseHooks: {
+      session: {
+        create: {
+          before: async (nova) => {
+            const [primeira] = await organizacoesDoUsuario(db, nova.userId);
+            return { data: { ...nova, activeOrganizationId: primeira?.id ?? null } };
+          },
+        },
+      },
+    },
     // Por IP, no banco: os Workers não guardam estado em memória.
     rateLimit: {
       enabled: true,
@@ -119,6 +138,13 @@ export function criarAuth({ db, segredo, baseURL, mailer, captcha, google }: Dep
             .where(eq(user.email, email.toLowerCase()));
           if (dono) await enviar(modelos.linkDeEntrada(email, url));
         },
+      }),
+      // Só pelo servidor (a política recusa `/organization/*` por HTTP): quem cria e troca são as
+      // funções de `server/org`. Convites são da E12-01.
+      organization({
+        schema: authOrganizationSchema,
+        roles: { owner: ownerAc, admin: adminAc, corretor: memberAc },
+        disableOrganizationDeletion: true,
       }),
       politicaDeEntrada({ db, segredo, captcha }),
       // Precisa ser o último: repassa os cookies das server functions.

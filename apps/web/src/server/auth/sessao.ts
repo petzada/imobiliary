@@ -1,5 +1,5 @@
 // Guardas de sessão para as server functions (PRD §10.5.2, §19.6 item 8). `userId` vem sempre
-// daqui, nunca da entrada. A organização da sessão é da E09-02.
+// daqui, nunca da entrada. Organização e papel: `server/org`.
 import { ApiException } from '@imobiliary/shared/contracts';
 
 import type { Auth } from './auth';
@@ -10,18 +10,21 @@ export interface Sessao {
   email: string;
   adminPlataforma: boolean;
   doisFatores: boolean;
+  /** Organização selecionada. O vínculo ainda precisa ser conferido (`server/org`). */
+  organizacaoId: string | null;
 }
 
 export async function lerSessao(auth: Auth, headers: Headers): Promise<Sessao | null> {
   const dados = await auth.api.getSession({ headers });
   if (!dados) return null;
-  const { user } = dados;
+  const { user, session } = dados;
   return {
     userId: user.id,
     nome: user.name,
     email: user.email,
     adminPlataforma: user.adminPlataforma === true,
     doisFatores: user.twoFactorEnabled === true,
+    organizacaoId: session.activeOrganizationId ?? null,
   };
 }
 
