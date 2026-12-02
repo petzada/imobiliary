@@ -26,10 +26,10 @@ Status: pendente · em andamento · PR aberto · no épico · na main · bloquea
 |---|---|---|---|---|
 | E02-01 Esquema e migrações | em andamento |  | sonnet/high |  |
 | E02-02 Isolamento por organização (RLS) | pendente | | | |
-| E02-03 Contratos de entidades (Zod) | em andamento |  | sonnet/high |  |
+| E02-03 Contratos de entidades (Zod) | no épico | [#3](https://github.com/petzada/imobiliary/pull/3) | sonnet/high |  |
 | E02-04 Localização pública por nível | pendente | | | |
 | E02-05 Seed de demonstração e fixtures | pendente | | | |
-| E02-06 Contratos de API, server functions e eventos | pendente | | | |
+| E02-06 Contratos de API, server functions e eventos | em andamento |  | sonnet/high |  |
 | E02-07 Backup diário e restauração | pendente | | | |
 
 ## E03 — Design system (Samara adaptado)
