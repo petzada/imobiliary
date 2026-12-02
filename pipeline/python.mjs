@@ -3,7 +3,6 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { delimiter, dirname, join } from 'node:path';
-import { pathToFileURL } from 'node:url';
 
 const pipelineDir = import.meta.dirname;
 
@@ -20,8 +19,8 @@ function mainCheckoutRoot() {
   }
 }
 
-export function resolvePython(env = process.env) {
-  if (env.PIPELINE_PYTHON) return env.PIPELINE_PYTHON;
+function resolvePython() {
+  if (process.env.PIPELINE_PYTHON) return process.env.PIPELINE_PYTHON;
   const relative = process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python';
   const candidates = [pipelineDir, join(mainCheckoutRoot(), 'pipeline')].map((dir) =>
     join(dir, '.venv', relative),
@@ -33,16 +32,12 @@ export function resolvePython(env = process.env) {
   );
 }
 
-function main(args) {
-  const env = {
-    ...process.env,
-    PYTHONUTF8: '1',
-    PYTHONUNBUFFERED: '1',
-    PYTHONPATH: [pipelineDir, process.env.PYTHONPATH].filter(Boolean).join(delimiter),
-  };
-  const result = spawnSync(resolvePython(), args, { stdio: 'inherit', env });
-  if (result.error) throw result.error;
-  process.exit(result.status ?? 1);
-}
-
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main(process.argv.slice(2));
+const env = {
+  ...process.env,
+  PYTHONUTF8: '1',
+  PYTHONUNBUFFERED: '1',
+  PYTHONPATH: [pipelineDir, process.env.PYTHONPATH].filter(Boolean).join(delimiter),
+};
+const result = spawnSync(resolvePython(), process.argv.slice(2), { stdio: 'inherit', env });
+if (result.error) throw result.error;
+process.exitCode = result.status ?? 1;

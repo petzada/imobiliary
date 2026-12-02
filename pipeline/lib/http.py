@@ -35,6 +35,9 @@ def download(url: str, dest: Path, md5: str, log=print) -> None:
     """Baixa para `dest.part` (retomando o que já veio) e só promove se o MD5 conferir."""
     dest.parent.mkdir(parents=True, exist_ok=True)
     part = dest.with_name(f"{dest.name}.{md5[:12]}.part")
+    for stale in dest.parent.glob(f"{dest.name}.*.part"):
+        if stale != part:  # sobra de uma versão que a fonte já não publica
+            stale.unlink()
     for attempt in range(1, ATTEMPTS + 1):
         try:
             _fetch_into(url, part)

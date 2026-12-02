@@ -49,42 +49,34 @@ def _nodes_inside(source: str, area: BaseGeometry):
 
 
 def _select(source: str, area: BaseGeometry) -> osmium.IdTracker:
-    """Tudo o que precisa ser escrito no recorte."""
-    selected = osmium.IdTracker()  # o que toca a área
-    needed = osmium.IdTracker()  # o que toca a área mais as referências que a completam
+    """IDs de tudo o que precisa ser escrito no recorte."""
+    tracker = osmium.IdTracker()
     for batch in _nodes_inside(source, area):
         for node_id in batch:
-            selected.add_node(node_id)
-            needed.add_node(node_id)
-    selected.complete_forward_references(source, relation_depth=RELATION_DEPTH)
+            tracker.add_node(node_id)
+    # Acrescenta as vias e relações que citam os nós de dentro (ainda sem os nós de fora).
+    tracker.complete_forward_references(source, relation_depth=RELATION_DEPTH)
 
-    outer_ways = set()
+    multipolygon_ways = set()
     ways_and_relations = osmium.FileProcessor(source, osmium.osm.WAY | osmium.osm.RELATION)
-    for obj in ways_and_relations.with_filter(selected.id_filter()):
+    for obj in ways_and_relations.with_filter(tracker.id_filter()):
         if obj.is_way():
-            needed.add_way(obj.id)
-            needed.add_references(obj)
-            continue
-        needed.add_relation(obj.id)
-        if obj.tags.get("type") == "multipolygon":
-            for member in obj.members:
-                if member.type == "w":
-                    outer_ways.add(member.ref)
-                elif member.type == "n":
-                    needed.add_node(member.ref)
+            tracker.add_references(obj)  # nós da via
+        elif obj.tags.get("type") == "multipolygon":
+            tracker.add_references(obj)  # todos os membros
+            multipolygon_ways.update(member.ref for member in obj.members if member.type == "w")
 
-    if outer_ways:
+    if multipolygon_ways:
         ways = osmium.FileProcessor(source, osmium.osm.WAY)
-        for way in ways.with_filter(osmium.filter.IdFilter(outer_ways)):
-            needed.add_way(way.id)
-            needed.add_references(way)
-    return needed
+        for way in ways.with_filter(osmium.filter.IdFilter(multipolygon_ways)):
+            tracker.add_references(way)
+    return tracker
 
 
 def cut(source: Path, area: BaseGeometry, dest: Path) -> dict[str, int]:
     """Grava em `dest` o recorte de `source` por `area` e devolve a contagem de objetos."""
     source = str(source)
-    needed = _select(source, area)
+    selected = _select(source, area)
 
     reader = osmium.io.Reader(source, osmium.osm.NOTHING)
     try:
@@ -101,7 +93,7 @@ def cut(source: Path, area: BaseGeometry, dest: Path) -> dict[str, int]:
     counts = {"nodes": 0, "ways": 0, "relations": 0}
     with atomic_path(dest) as tmp:
         with osmium.SimpleWriter(str(tmp), header=header, overwrite=True) as writer:
-            for obj in osmium.FileProcessor(source).with_filter(needed.id_filter()):
+            for obj in osmium.FileProcessor(source).with_filter(selected.id_filter()):
                 counts["nodes" if obj.is_node() else "ways" if obj.is_way() else "relations"] += 1
                 writer.add(obj)
     return counts
