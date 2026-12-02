@@ -32,9 +32,13 @@ const person = {
 
 /**
  * `tile` e `coverageManifest` são do `apps/tiles`. A carteira e a ficha leem o banco (E07-09) e só
- * respondem com o stub nas vitrines de demonstração: ver abaixo.
+ * respondem com o stub nas vitrines de demonstração; os eventos de uso gravam no banco (E07-10,
+ * `events.test.ts`). Ver abaixo.
  */
-type WebName = Exclude<HttpName, 'tile' | 'coverageManifest' | 'vitrineListings' | 'listing'>;
+type WebName = Exclude<
+  HttpName,
+  'tile' | 'coverageManifest' | 'vitrineListings' | 'listing' | 'event'
+>;
 const requests: Record<WebName, { path?: Record<string, string>; body?: unknown }> = {
   listingNearby: { path: { id: 'a3' } },
   leadWhatsapp: { body: { listingId: 'a3', utm: {}, turnstileToken: 'token-de-teste' } },
@@ -47,7 +51,6 @@ const requests: Record<WebName, { path?: Record<string, string>; body?: unknown 
   privacyVerify: { body: { contato: 'ana@exemplo.com.br', codigo: '000000' } },
   visitConfirm: { path: { token: 'token-de-demonstracao' } },
   listingAvailable: { path: { tokenAssinado: 'token-de-demonstracao' } },
-  event: { body: { tipo: 'vitrine_view', host: 'marina-toledo.imobiliary.com.br' } },
   vrsyncFeed: { path: { token: 'token-de-demonstracao' } },
   ogImage: { path: { listingId: 'a3' } },
   sitemap: {},
@@ -105,6 +108,22 @@ describe('carteira e ficha', () => {
   it('o domínio raiz não tem vitrine; sem STUBS=demo e sem banco, nada de stub', async () => {
     expect((await server.fetch(httpPath('vitrineListings'))).status).toBe(404);
     expect((await disabled.fetch(demo + httpPath('vitrineListings'))).status).toBe(503);
+  });
+});
+
+describe('eventos de uso', () => {
+  const send = (target: typeof server) =>
+    target.fetch(`http://marina-toledo.localhost${httpPath('event')}`, {
+      method: 'POST',
+      headers: { 'sec-fetch-site': 'same-origin' },
+      body: JSON.stringify({ tipo: 'vitrine_view', host: 'marina-toledo.localhost' }),
+    });
+
+  it('a vitrine de demonstração aceita sem banco; sem STUBS=demo e sem banco, 503', async () => {
+    const response = await send(server);
+    expect(response.status).toBe(HTTP_ENDPOINTS.event.status);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect((await send(disabled)).status).toBe(503);
   });
 });
 

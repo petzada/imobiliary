@@ -29,7 +29,7 @@ import {
 import { type Read, readListing, readPortfolio, type VitrineHost } from './queries';
 import { contentTypeOf, type Resource, resourceFromUrl, resourceKey } from './resources';
 
-async function withDatabase<T>(run: (db: Database) => Promise<T>): Promise<T> {
+export async function withDatabase<T>(run: (db: Database) => Promise<T>): Promise<T> {
   const client = new Client({
     connectionString: env.HYPERDRIVE.connectionString,
     connectionTimeoutMillis: 10_000,
@@ -127,7 +127,7 @@ export async function cachedResponse(request: Request): Promise<Response | null>
   return readCache(edgeCache(), resourceKey(target.host, resource)).catch(() => null);
 }
 
-async function http(run: () => Promise<Response>): Promise<Response> {
+export async function http(run: () => Promise<Response>): Promise<Response> {
   try {
     return await run();
   } catch (error) {
