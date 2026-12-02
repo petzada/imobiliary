@@ -1,6 +1,7 @@
 /// <reference types="node" />
-// `pnpm db:migrate`, `pnpm db:rollback [--steps=N | --all]`, `pnpm db:logins [--rotate]` e
-// `pnpm db:seed [--imoveis=N] [--persist-to=<pasta>]`. Backup e restauração em `./backup/commands`.
+// `pnpm db:migrate`, `pnpm db:rollback [--steps=N | --all]`, `pnpm db:logins [--rotate]`,
+// `pnpm db:seed [--imoveis=N] [--persist-to=<pasta>]` e `pnpm db:load-geo <arquivos> [--reemitir]`.
+// Backup e restauração em `./backup/commands`.
 import { parseArgs } from 'node:util';
 import { log } from '@imobiliary/observability';
 import { resolveDatabaseUrl } from './env';
@@ -48,10 +49,16 @@ async function main() {
       check: { type: 'boolean' },
       backup: { type: 'string' },
       database: { type: 'string' },
+      reemitir: { type: 'boolean' },
     },
     allowPositionals: true,
   });
   const command = positionals[0];
+  if (command === 'load-geo') {
+    const { loadGeoCommand } = await import('./map-data-command');
+    await loadGeoCommand(positionals.slice(1), values.reemitir ?? false);
+    return;
+  }
   if (command === 'logins') {
     const keys = await provisionLogins(resolveDatabaseUrl(), { rotate: values.rotate });
     console.log(`.dev.vars: ${keys.length} string(s) gravada(s). ${keys.join(', ')}`);
@@ -69,7 +76,8 @@ async function main() {
   if (command !== 'migrate' && command !== 'rollback') {
     throw new Error(
       'Use: cli.ts migrate | rollback [--steps=N | --all] | logins [--rotate] | seed | ' +
-        'backup [--daily] [--hour=N] [--list | --check] | restore [--backup=ID] [--database=NOME] | pg-tools',
+        'backup [--daily] [--hour=N] [--list | --check] | restore [--backup=ID] [--database=NOME] | ' +
+        'pg-tools | load-geo <arquivos> [--reemitir]',
     );
   }
   const steps = values.all ? 'all' : Number(values.steps ?? 1);
