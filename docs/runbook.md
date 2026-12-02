@@ -100,6 +100,15 @@ Nada disto existe ainda; até lá não há backup de produção.
 5. **Restauração num projeto Neon sem os papéis** (o teste usou uma branch, que já os tem; os papéis são criados pelos mesmos blocos das migrações 0002 e 0003) e medição do RTO.
 6. Decidir se o dump também é cifrado antes do upload (o R2 já cifra em repouso).
 
+## Painel instalável e Web Push (E09-05, RF-52)
+
+- **Chaves VAPID locais:** `pnpm --filter @imobiliary/web vapid` grava o par no `.dev.vars` da raiz, sem imprimir. `pnpm dev` leva as chaves ao Worker; `pnpm preview` usa um par descartável. Sem chaves, a tela não oferece os avisos.
+- **No deploy:** gerar um par próprio e gravar `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e, opcionalmente, `VAPID_SUBJECT` (`mailto:` do suporte) com `wrangler secret put` no Worker do app e no dos jobs (E11-04). Trocar o par invalida todas as inscrições.
+- **Ícones e manifesto:** `pnpm --filter @imobiliary/web pwa` regenera `apps/web/public/pwa/` a partir dos tokens.
+- **Service worker** (`apps/web/public/sw-painel.js`): só no domínio raiz; guarda apenas `/assets/` e `/pwa/`. Ao mudar o que ele guarda, troque o nome do cache. Tela nova na raiz do grupo `(painel)` entra na lista `TELAS` (o teste `pwa.test.ts` cobra).
+- **Provas locais:** `pnpm --filter @imobiliary/web test:e2e` (instalabilidade pelo Chromium, inscrição e entrega com serviço de push falso).
+- **Conferência em aparelho (pendente do primeiro deploy, exige HTTPS):** no Android, abrir `/painel` no Chrome, instalar, ativar os avisos e receber um envio real; no iPhone (iOS 16.4+), Safari › Compartilhar › Adicionar à Tela de Início, abrir pelo ícone, entrar e ativar os avisos.
+
 ## Segredo do `ip_hash` (E18-01)
 
 `IP_HASH_SALT` (32 caracteres ou mais, aleatório, um por ambiente) é o sal do `hashIp` (`@imobiliary/shared/consent`). Gere com `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"` e guarde como Wrangler secret (local: `.dev.vars`). Sem ele, a captura falha. Trocá-lo não apaga a prova, mas os hashes novos deixam de bater com os antigos (limite de taxa por IP).
