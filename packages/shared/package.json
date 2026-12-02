@@ -6,6 +6,7 @@
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
+    "./ai": "./src/ai/index.ts",
     "./contracts": "./src/contracts/index.ts",
     "./format": "./src/format/index.ts",
     "./legal": "./src/legal/index.ts",
