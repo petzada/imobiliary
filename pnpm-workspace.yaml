@@ -1,0 +1,18 @@
+# Globs sem package.json são ignorados: tests, pipeline e assets/3d já estão previstos
+# para que os épicos donos criem seus pacotes sem editar este arquivo.
+packages:
+  - apps/*
+  - packages/*
+  - tests
+  - pipeline
+  - assets/3d
+
+# Versões exatas em novos `pnpm add`.
+savePrefix: ''
+
+# Scripts de instalação liberados (o pnpm bloqueia os demais e falha a instalação).
+# Pacote novo que precise de build entra aqui, no mesmo PR que o adiciona.
+allowBuilds:
+  esbuild: true
+  sharp: true
+  workerd: true

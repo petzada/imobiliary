@@ -1,11 +1,32 @@
-.claude/settings.local.json
-Thumbs.db
-.DS_Store
-test.html
-.venv/
-pipeline/.venv/
+# Dependências e saídas
 node_modules/
+.turbo/
+dist/
+apps/*/build/
+packages/*/build/
+*.tsbuildinfo
+
+# Cloudflare e segredos (o repositório é público)
 .wrangler/
 .dev.vars
 .env*
+
+# Pipeline do mapa
+.venv/
+pipeline/.venv/
+pipeline/.cache/
+__pycache__/
+
+# Relatórios de teste
+coverage/
+playwright-report/
+test-results/
+blob-report/
+.lighthouseci/
+
+# Local
+.claude/settings.local.json
 .claude/worktrees/
+Thumbs.db
+.DS_Store
+test.html

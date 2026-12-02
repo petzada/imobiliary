@@ -1,0 +1,8 @@
+# O .gitignore já é respeitado pelo Prettier.
+pnpm-lock.yaml
+.claude/
+prototype/
+docs/
+**/*.md
+**/*.gen.ts
+**/worker-configuration.d.ts
