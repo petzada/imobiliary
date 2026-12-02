@@ -19,6 +19,7 @@
     "db:migrate": "pnpm --filter @imobiliary/db migrate",
     "db:rollback": "pnpm --filter @imobiliary/db rollback",
     "db:logins": "pnpm --filter @imobiliary/db logins",
+    "db:seed": "pnpm --filter @imobiliary/db seed",
     "db:docs": "pnpm --filter @imobiliary/db gen:docs"
   },
   "devDependencies": {
