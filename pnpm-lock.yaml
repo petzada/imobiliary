@@ -493,6 +493,9 @@ importers:
       '@imobiliary/db':
         specifier: workspace:*
         version: link:../packages/db
+      '@imobiliary/jobs':
+        specifier: workspace:*
+        version: link:../apps/jobs
       '@imobiliary/shared':
         specifier: workspace:*
         version: link:../packages/shared

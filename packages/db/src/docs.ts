@@ -40,6 +40,8 @@ Neon PostgreSQL 17 + PostGIS (D6). Esquema em \`packages/db/src/schema\`, SQL em
 | \`pnpm db:docs\` | Regera este arquivo |
 | \`pnpm db:backup\` / \`pnpm db:restore\` | Backup do banco e restauração num banco novo ([runbook](runbook.md)) |
 | \`pnpm db:pg-tools\` | Baixa o cliente do PostgreSQL 17 (Windows), usado pelo backup e pelos testes dele |
+| \`pnpm db:local start\\|stop\\|status\` | PostgreSQL local dos testes ([ADR 0004](adr/0004-banco-de-teste-local.md)) |
+| \`pnpm db:test:neon\` | A suíte de \`packages/db\` contra o Neon, com o pooler |
 
 A \`DATABASE_URL\` (dono do banco: migrações, seed, backup) vem do ambiente ou do \`.dev.vars\` (raiz da worktree; senão, a do repositório principal).
 
@@ -83,7 +85,7 @@ O dono do banco ignora o RLS (\`BYPASSRLS\` no Neon): **o produto nunca conecta 
 
 Uma configuração por login, apontando para a conexão **direta** do Neon e com o cache de consultas **desligado** (o cache usa o texto da consulta como chave e poderia entregar linhas de outra organização):
 \`wrangler hyperdrive create imobiliary-app --connection-string="…" --caching-disabled\`.
-Localmente, a prova é pelo pooler do Neon em modo transação (\`test/rls.test.ts\`); no primeiro deploy, confira \`caching.disabled\` em cada configuração e repita a consulta para duas organizações por uma rota publicada.
+Nesta execução, a prova é pelo pooler do Neon em modo transação (\`test/rls.test.ts\`, com \`pnpm db:test:neon\`); no primeiro deploy, confira \`caching.disabled\` em cada configuração e repita a consulta para duas organizações por uma rota publicada.
 
 ## Nova migração
 
@@ -109,8 +111,9 @@ export default defineConfig({
 \`@imobiliary/db/testing\` oferece \`connectTestDatabase()\` (banco temporário da execução, já migrado),
 \`withRollback(db, fn)\` (isola cada teste), \`createTestDatabase()\` (banco próprio; chame \`drop()\`) e
 \`connectAs(url, 'app')\` (login temporário de um papel; é assim que se testa com RLS; chame \`close()\`).
-Sem \`DATABASE_URL\` a execução falha. Uma execução interrompida à força pode deixar um banco
-\`imobiliary_test_*\` para trás.
+O servidor é o da \`TEST_DATABASE_URL\`, senão o PostgreSQL local (ligado sob demanda), senão a
+\`DATABASE_URL\`; sem nenhum, a execução falha. Uma execução interrompida à força pode deixar um
+banco \`imobiliary_test_*\` para trás (no local, apagado quando o servidor liga de novo).
 
 ## Seed e fixtures (E02-05)
 

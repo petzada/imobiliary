@@ -2,13 +2,25 @@
 // `pnpm verify` e `pnpm verify:full` (docs/adr/0002-execucao-local.md). Uma execução por vez na
 // máquina inteira, porque várias worktrees disputam a mesma memória. Nada é repetido nem pulado.
 import { existsSync } from 'node:fs';
+import { registerHooks } from 'node:module';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { resolveDatabaseUrl } from '../packages/db/src/env.ts';
 import { acquireLock } from './machine-lock.mjs';
 import { runNode } from './process.mjs';
 
 const root = join(import.meta.dirname, '..');
+
+// `packages/db` importa sem extensão (como o Vite e o tsc resolvem); aqui o Node roda o
+// TypeScript direto e precisa desta ajuda.
+registerHooks({
+  resolve(specifier, context, next) {
+    const bare = specifier.startsWith('.') && !/\.\w+$/.test(specifier);
+    return next(
+      bare && context.parentURL?.endsWith('.ts') ? `${specifier}.ts` : specifier,
+      context,
+    );
+  },
+});
 
 export const TASKS = ['lint', 'lint:root', 'typecheck', 'test', 'test:root', 'build'];
 
@@ -29,7 +41,10 @@ export const withoutGitLocation = (env) =>
 export function childEnv(env, databaseUrl) {
   return {
     ...withoutGitLocation(env),
+    // O servidor de teste (ADR 0004) vale para tudo o que o verify roda, inclusive o que lê a
+    // `DATABASE_URL`: nada vai parar no banco de desenvolvimento por engano.
     DATABASE_URL: databaseUrl,
+    TEST_DATABASE_URL: databaseUrl,
     // Sem teto, cada pacote abre um processo do Vitest por núcleo, vários pacotes ao mesmo tempo.
     VITEST_MAX_WORKERS: env.VITEST_MAX_WORKERS || '4',
   };
@@ -42,10 +57,12 @@ const seconds = (ms) => `${Math.round(ms / 1000)} s`;
 export async function verify({ full = false, args = [], env = process.env } = {}) {
   const name = full ? 'verify:full' : 'verify';
   const turbo = join(root, 'node_modules', 'turbo', 'bin', 'turbo');
-  let databaseUrl;
+  let database;
   try {
     if (!existsSync(turbo)) throw new Error('Dependências ausentes nesta worktree: rode `pnpm i`.');
-    databaseUrl = resolveDatabaseUrl({ env, root });
+    const server = await import('../packages/db/src/testing/url.ts');
+    database = await server.resolveTestDatabase({ env, root });
+    console.log(`${name}: ${server.describeTestServer(database)}`);
   } catch (error) {
     console.error(`${name}: ${error.message}`);
     return 1;
@@ -57,7 +74,7 @@ export async function verify({ full = false, args = [], env = process.env } = {}
   });
   const start = Date.now();
   try {
-    const options = { cwd: root, env: childEnv(env, databaseUrl) };
+    const options = { cwd: root, env: childEnv(env, database.url) };
     // `--continue`: uma falha não interrompe os testes dos outros pacotes no meio (o que
     // deixaria bancos temporários para trás) e o relatório mostra todas de uma vez.
     let code = await runNode(

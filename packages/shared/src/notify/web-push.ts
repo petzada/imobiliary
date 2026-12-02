@@ -1,6 +1,9 @@
 // Envio de Web Push: cifra `aes128gcm` (RFC 8291) e assinatura VAPID (RFC 8292) com WebCrypto.
-// Sem APIs do Worker nem de Node. O canal `push` da fila de avisos é da E11-04, que usa a
-// interface `PushSender`. Nunca registrar o endpoint em log: ele identifica o aparelho.
+// Sem APIs do Worker nem de Node. `canalPush` é o canal da fila de avisos (E11-04).
+// Nunca registrar o endpoint em log: ele identifica o aparelho.
+import { comoFalha, falhaHttp, FalhaDeEnvio, type NotificationChannel } from './canal';
+import { type Buscar, buscarPadrao, type Bytes, type ParDeChaves, web } from './web';
+
 export interface InscricaoPush {
   endpoint: string;
   chaves: { p256dh: string; auth: string };
@@ -40,16 +43,17 @@ export function vapidDe(vars: VariaveisPush): ChavesVapid | null {
   return { publica, privada, contato: VAPID_SUBJECT || 'https://imobiliary.com.br' };
 }
 
-const texto = new TextEncoder();
-type Bytes = Uint8Array<ArrayBuffer>;
+const { subtle } = web.crypto;
+const texto = new web.TextEncoder();
 
 export function deBase64Url(valor: string): Bytes {
-  const binario = atob(valor.replaceAll('-', '+').replaceAll('_', '/'));
+  const binario = web.atob(valor.replaceAll('-', '+').replaceAll('_', '/'));
   return Uint8Array.from(binario, (c) => c.charCodeAt(0));
 }
 
 export const paraBase64Url = (bytes: Uint8Array): string =>
-  btoa(String.fromCharCode(...bytes))
+  web
+    .btoa(String.fromCharCode(...bytes))
     .replaceAll('+', '-')
     .replaceAll('/', '_')
     .replace(/=+$/, '');
@@ -65,9 +69,9 @@ function juntar(...partes: Uint8Array[]): Bytes {
 }
 
 async function hkdf(segredo: Bytes, sal: Bytes, info: Bytes, bytes: number): Promise<Bytes> {
-  const chave = await crypto.subtle.importKey('raw', segredo, 'HKDF', false, ['deriveBits']);
+  const chave = await subtle.importKey('raw', segredo, 'HKDF', false, ['deriveBits']);
   const params = { name: 'HKDF', hash: 'SHA-256', salt: sal, info };
-  return new Uint8Array(await crypto.subtle.deriveBits(params, chave, bytes * 8));
+  return new Uint8Array(await subtle.deriveBits(params, chave, bytes * 8));
 }
 
 const ECDH = { name: 'ECDH', namedCurve: 'P-256' };
@@ -82,12 +86,12 @@ function jwk(publica: Bytes, privada: string) {
 /** Sorteados a cada envio; fixos só no vetor de teste da RFC. */
 export interface Efemeros {
   sal: Bytes;
-  par: CryptoKeyPair;
+  par: ParDeChaves;
 }
 
 async function sortear(): Promise<Efemeros> {
-  const par = await crypto.subtle.generateKey(ECDH, false, ['deriveBits']);
-  return { sal: crypto.getRandomValues(new Uint8Array(16)), par };
+  const par = await subtle.generateKey(ECDH, false, ['deriveBits']);
+  return { sal: web.crypto.getRandomValues(new Uint8Array(16)), par };
 }
 
 export async function cifrar(
@@ -97,18 +101,18 @@ export async function cifrar(
 ): Promise<Bytes> {
   const { sal, par } = efemeros ?? (await sortear());
   const doAparelho = deBase64Url(p256dh);
-  const minha = new Uint8Array(await crypto.subtle.exportKey('raw', par.publicKey));
-  const dele = await crypto.subtle.importKey('raw', doAparelho, ECDH, false, []);
+  const minha = new Uint8Array(await subtle.exportKey('raw', par.publicKey));
+  const dele = await subtle.importKey('raw', doAparelho, ECDH, false, []);
   const comum = new Uint8Array(
-    await crypto.subtle.deriveBits({ name: 'ECDH', public: dele }, par.privateKey, 256),
+    await subtle.deriveBits({ name: 'ECDH', public: dele }, par.privateKey, 256),
   );
   const info = juntar(texto.encode('WebPush: info\0'), doAparelho, minha);
   const material = await hkdf(comum, deBase64Url(auth), info, 32);
   const cek = await hkdf(material, sal, texto.encode('Content-Encoding: aes128gcm\0'), 16);
   const iv = await hkdf(material, sal, texto.encode('Content-Encoding: nonce\0'), 12);
-  const chave = await crypto.subtle.importKey('raw', cek, 'AES-GCM', false, ['encrypt']);
+  const chave = await subtle.importKey('raw', cek, 'AES-GCM', false, ['encrypt']);
   // Um único registro: o delimitador 2 marca o último.
-  const cifrado = await crypto.subtle.encrypt(
+  const cifrado = await subtle.encrypt(
     { name: 'AES-GCM', iv },
     chave,
     juntar(conteudo, Uint8Array.of(2)),
@@ -123,13 +127,13 @@ const ECDSA = { name: 'ECDSA', namedCurve: 'P-256' };
 async function autorizacao(endpoint: string, vapid: ChavesVapid, agora: number) {
   const parte = (valor: object) => paraBase64Url(texto.encode(JSON.stringify(valor)));
   const corpo = `${parte({ typ: 'JWT', alg: 'ES256' })}.${parte({
-    aud: new URL(endpoint).origin,
+    aud: new web.URL(endpoint).origin,
     exp: Math.floor(agora / 1000) + 12 * 60 * 60,
     sub: vapid.contato,
   })}`;
   const privada = jwk(deBase64Url(vapid.publica), vapid.privada);
-  const chave = await crypto.subtle.importKey('jwk', privada, ECDSA, false, ['sign']);
-  const assinatura = await crypto.subtle.sign(
+  const chave = await subtle.importKey('jwk', privada, ECDSA, false, ['sign']);
+  const assinatura = await subtle.sign(
     { name: 'ECDSA', hash: 'SHA-256' },
     chave,
     texto.encode(corpo),
@@ -137,12 +141,16 @@ async function autorizacao(endpoint: string, vapid: ChavesVapid, agora: number) 
   return `vapid t=${corpo}.${paraBase64Url(new Uint8Array(assinatura))}, k=${vapid.publica}`;
 }
 
-export function webPush(vapid: ChavesVapid, buscar: typeof fetch = fetch): PushSender {
+export function webPush(
+  vapid: ChavesVapid,
+  buscar: Buscar = buscarPadrao,
+  prazoMs = 10_000,
+): PushSender {
   return {
     async enviar(inscricao, aviso) {
       const conteudo = texto.encode(JSON.stringify(aviso));
       // Os serviços de push aceitam cerca de 4 KB cifrados.
-      if (conteudo.length > 3000) throw new Error('Aviso grande demais para Web Push');
+      if (conteudo.length > 3000) throw new FalhaDeEnvio('push_aviso_grande', false);
       const resposta = await buscar(inscricao.endpoint, {
         method: 'POST',
         // O endpoint veio do navegador: não seguir para outro lugar.
@@ -155,10 +163,26 @@ export function webPush(vapid: ChavesVapid, buscar: typeof fetch = fetch): PushS
           urgency: 'high',
         },
         body: await cifrar(conteudo, inscricao.chaves),
+        signal: web.AbortSignal.timeout(prazoMs),
       });
       if (resposta.status === 404 || resposta.status === 410) return 'expirada';
-      if (!resposta.ok) throw new Error(`Serviço de push respondeu ${resposta.status}`);
+      if (!resposta.ok) throw falhaHttp('push', resposta.status);
       return 'entregue';
+    },
+  };
+}
+
+/** O canal `push`: um aparelho por vez. */
+export function canalPush(sender: PushSender): NotificationChannel<'push'> {
+  return {
+    canal: 'push',
+    async enviar({ inscricao }, { push }) {
+      try {
+        const resultado = await sender.enviar(inscricao, push);
+        return { resultado: resultado === 'expirada' ? 'destino_expirado' : 'enviado' };
+      } catch (erro) {
+        throw comoFalha(erro);
+      }
     },
   };
 }
