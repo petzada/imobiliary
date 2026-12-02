@@ -1,7 +1,7 @@
 # Progresso da execução
 
 - Milestone atual: **M0**
-- Épicos ativos: E01, E02, E03, E04, E06, E09
+- Épicos ativos: E01, E02, E04, E09
 - Próximo passo: E01-03/06, E02-05, E04-00/02/03, E05-01 (gate do M0)
 - Banco: Neon `imobiliary-dev` (`bold-sky-14955544`)
 - Remoto: https://github.com/petzada/imobiliary
@@ -28,7 +28,7 @@ Status: pendente · em andamento · PR aberto · no épico · na main · bloquea
 | E02-02 Isolamento por organização (RLS) | no épico | [#20](https://github.com/petzada/imobiliary/pull/20) | sonnet/high | revisão opus antes da main |
 | E02-03 Contratos de entidades (Zod) | na main | [#3](https://github.com/petzada/imobiliary/pull/3), [#13](https://github.com/petzada/imobiliary/pull/13) | sonnet/high |  |
 | E02-04 Localização pública por nível | no épico | [#21](https://github.com/petzada/imobiliary/pull/21) | sonnet/high | Hyperdrive real só no 1º deploy |
-| E02-05 Seed de demonstração e fixtures | pendente | | | |
+| E02-05 Seed de demonstração e fixtures | em andamento |  | sonnet/high |  |
 | E02-06 Contratos de API, server functions e eventos | na main | [#14](https://github.com/petzada/imobiliary/pull/14) | sonnet/high | contratos congelados (ADR 0003) |
 | E02-07 Backup diário e restauração | pendente | | | |
 
@@ -38,9 +38,9 @@ Status: pendente · em andamento · PR aberto · no épico · na main · bloquea
 |---|---|---|---|---|
 | E03-01 Tokens e tipografia | na main | [#4](https://github.com/petzada/imobiliary/pull/4), [#12](https://github.com/petzada/imobiliary/pull/12) | fable/low |  |
 | E03-02 Primitivos | na main | [#11](https://github.com/petzada/imobiliary/pull/11), [#12](https://github.com/petzada/imobiliary/pull/12) | fable/low |  |
-| E03-03 Superfícies flutuantes | em andamento |  | fable/low | mesmo agente faz 03, 04 e 05 |
-| E03-04 Estados e padrões de conteúdo | em andamento |  | fable/low |  |
-| E03-05 Ícones | em andamento |  | fable/low |  |
+| E03-03 Superfícies flutuantes | na main | [#23](https://github.com/petzada/imobiliary/pull/23) | fable/low | 60 fps só em emulação |
+| E03-04 Estados e padrões de conteúdo | na main | [#25](https://github.com/petzada/imobiliary/pull/25) | fable/low |  |
+| E03-05 Ícones | na main | [#19](https://github.com/petzada/imobiliary/pull/19) | fable/low |  |
 
 ## E04 — Pipeline de dados do mapa
 

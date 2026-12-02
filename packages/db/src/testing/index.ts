@@ -4,7 +4,7 @@ import type { Database } from '../client';
 import { openTestDatabase, type TestDatabaseHandle } from './database';
 import type {} from './global-setup'; // tipa o `inject('testDatabaseUrl')`
 
-export { createTestDatabase, openTestDatabase } from './database';
+export { connectAs, createTestDatabase, openTestDatabase } from './database';
 export type { TestDatabase, TestDatabaseHandle } from './database';
 
 /** Abre o banco criado pelo `globalSetup`. Chame `close()` no `afterAll`. */
