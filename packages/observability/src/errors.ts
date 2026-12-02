@@ -1,6 +1,6 @@
 // Rastreador de erros (RNF-50). Envio próprio no formato de envelope do Sentry: sem SDK, sem
 // breadcrumbs nem dados da requisição, então só sai o que é montado aqui.
-import { type ObservabilityEnv, post, type TransportOptions } from './env';
+import { type ObservabilityEnv, post, type TransportOptions, transportOptions } from './env';
 import { log } from './log';
 import { redactText } from './redact';
 
@@ -116,7 +116,8 @@ export function createErrorTracker(
         'content-type': 'application/x-sentry-envelope',
         'x-sentry-auth': `Sentry sentry_version=7, sentry_key=${target.key}`,
       };
-      const status = await post(target.url, headers, envelope(dsn, env, found), options);
+      const body = envelope(dsn, env, found);
+      const status = await post(target.url, headers, body, transportOptions(env, options));
       if (status !== 200) log.error({ outcome: 'sentry-falhou', status });
     },
   };
