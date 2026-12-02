@@ -1,7 +1,7 @@
 // Prova dos pins no navegador com GPU (E05-04): hover lista↔pin < 50 ms com 2.000 imóveis, grupo
 // que aproxima, um único marcador HTML e área só fora do nível exato.
 // Uso (com o Worker de tiles e o `serve.mjs` no ar):
-//   node packages/map/lab/listings.mjs [--url http://127.0.0.1:8797/] [--out <pasta>]
+//   node packages/map/lab/listings.mjs [--url http://127.0.0.1:8797/] [--n 2000] [--out <pasta>]
 /* global window */
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -12,6 +12,7 @@ const { values } = parseArgs({
   options: {
     url: { type: 'string', default: 'http://127.0.0.1:8797/' },
     out: { type: 'string', default: 'packages/map/lab/test-results' },
+    n: { type: 'string', default: '2000' },
   },
 });
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -29,19 +30,22 @@ try {
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   const url = new URL(values.url);
-  url.searchParams.set('n', '2000');
+  url.searchParams.set('n', values.n);
   await page.goto(url.href);
   await page.waitForFunction('window.__mapReady === true', null, { timeout: 60_000 });
   mkdirSync(values.out, { recursive: true });
   const shot = (name) => page.screenshot({ path: path.join(values.out, `${name}.png`) });
   const idle = () => page.evaluate(() => window.__lab.idle());
+  const step = (name) => console.error(name);
 
+  step('mapa');
   // O mapa de verdade chega pela extensão de imersão, a única porta pública para ele.
   await page.evaluate(() => window.__lab.attach());
   await idle();
   await shot('imoveis-carteira');
   const markersBefore = await page.locator('.maplibregl-marker').count();
 
+  step('grupo');
   // Grupo: clicar aproxima.
   const cluster = await page.evaluate(() => window.__lab.findCluster());
   const zoomBefore = await page.evaluate(() => window.__lab.map.getZoom());
@@ -50,6 +54,7 @@ try {
   await idle();
   const zoomAfter = await page.evaluate(() => window.__lab.map.getZoom());
 
+  step('hover');
   // Zoom alto: pins soltos para medir o hover nos dois sentidos.
   await page.evaluate(() => window.__lab.jump({ zoom: 17, pitch: 55 }));
   await idle();
@@ -59,7 +64,8 @@ try {
   for (const pin of pins) {
     listToPin.push(await page.evaluate((id) => window.__lab.timeListHover(id), pin.id));
     await page.evaluate(() => window.__lab.set({ hoveredId: null }));
-    await page.mouse.move(2, 2);
+    // Sobre a atribuição não há pin nem mapa sob o cursor.
+    await page.mouse.move(1500, 850);
     await page.waitForTimeout(60);
     await page.evaluate(() => window.__lab.armPinHover());
     await page.mouse.move(pin.x, pin.y);
@@ -73,6 +79,7 @@ try {
   await page.waitForTimeout(300);
   await shot('imoveis-hover');
 
+  step('selecao');
   // Seleção por clique: um marcador HTML só.
   await page.mouse.click(pins[0].x, pins[0].y);
   await page.waitForTimeout(500);
@@ -80,9 +87,17 @@ try {
   const markersSelected = await page.locator('.maplibregl-marker').count();
   await shot('imoveis-selecionado');
 
-  const filterMs = await page.evaluate(() => window.__lab.timeFilter({ finalidade: 'locacao' }));
+  step('filtro');
+  await page.evaluate(() => window.__lab.set({ selectedId: null, hoveredId: null }));
+  await page.evaluate(() => window.__lab.jump({ zoom: 13, pitch: 55 }));
+  await idle();
+  const filter = await page.evaluate(() =>
+    window.__lab.timeFilter({ finalidade: 'locacao' }, 'a1'),
+  );
+  await idle();
   await shot('imoveis-filtro');
 
+  step('area');
   // Imóvel aproximado: área no mapa.
   await page.evaluate(() => window.__lab.select('a1', { zoom: 15 }));
   await idle();
@@ -93,7 +108,7 @@ try {
   const areasExact = await page.evaluate(() => window.__lab.renderedArea());
 
   const result = {
-    imoveis: 2000,
+    imoveis: Number(values.n),
     marcadoresHtml: { antes: markersBefore, comSelecao: markersSelected },
     grupo: { zoomAntes: round(zoomBefore), zoomDepois: round(zoomAfter) },
     hoverListaPinMs: {
@@ -106,7 +121,7 @@ try {
       p75: round(p75(pinToList)),
       max: round(Math.max(...pinToList)),
     },
-    filtroAteDesenharMs: round(filterMs),
+    filtroMs: { pinos: round(filter.pinosMs), grupos: round(filter.gruposMs) },
     area: { aproximado: areas, exato: areasExact },
     erros: errors.slice(0, 5),
   };

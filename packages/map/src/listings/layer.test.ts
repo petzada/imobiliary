@@ -31,6 +31,7 @@ function fakeMap() {
   const states = new globalThis.Map<number, Record<string, boolean>>();
   const sources: Record<string, { setData: ReturnType<typeof vi.fn> }> = {};
   const handlers = new globalThis.Map<string, Handler>();
+  const moving = { now: false };
   const rendered = vi.fn((): unknown[] => []);
   const map = {
     addSprite: vi.fn(),
@@ -47,13 +48,19 @@ function fakeMap() {
       states.set(id, { ...states.get(id), ...value }),
     removeFeatureState: () => states.clear(),
     queryRenderedFeatures: rendered,
+    isMoving: () => moving.now,
     easeTo: vi.fn(),
-    on: (type: string, layer: string | Handler, handler?: Handler) =>
-      typeof layer === 'function'
-        ? handlers.set(type, layer)
-        : handlers.set(`${type}:${layer}`, handler!),
+    on: (type: string, handler: Handler) => handlers.set(type, handler),
   };
-  return { map: map as unknown as Map, states, sources, handlers, rendered, easeTo: map.easeTo };
+  return {
+    map: map as unknown as Map,
+    states,
+    sources,
+    handlers,
+    moving,
+    rendered,
+    easeTo: map.easeTo,
+  };
 }
 
 const cards = demoListings.map(toListingCard);
@@ -108,7 +115,7 @@ describe('camada de imóveis', () => {
   });
 
   it('destaca pin e grupo pelo hover da lista e avisa o hover do mapa', () => {
-    const { states, handlers, rendered, apply } = mounted();
+    const { states, handlers, moving, rendered, apply } = mounted();
     rendered.mockReturnValue([{ id: 900 }]);
     apply({ hoveredId: 'a4' });
     expect(states.get(idOf('a4'))).toMatchObject({ hover: true });
@@ -117,9 +124,15 @@ describe('camada de imóveis', () => {
     expect(states.get(900)).toMatchObject({ hover: false });
     const onHover = vi.fn();
     props = { ...props, onHover };
-    handlers.get('mousemove:imoveis.pino')!({ features: [{ id: idOf('h1') }] });
-    handlers.get('mousemove:imoveis.pino')!({ features: [{ id: idOf('h1') }] });
-    handlers.get('mouseleave:imoveis.pino')!({});
+    const move = () => handlers.get('mousemove')!({ point: { x: 1, y: 1 } });
+    rendered.mockReturnValue([{ id: idOf('h1'), properties: {} }]);
+    moving.now = true;
+    move();
+    expect(onHover).not.toHaveBeenCalled();
+    moving.now = false;
+    move();
+    move();
+    handlers.get('mouseout')!({});
     expect(onHover.mock.calls).toEqual([['h1'], [null]]);
   });
 

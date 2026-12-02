@@ -39,7 +39,8 @@ const lab = {
     await next;
   },
 };
-Object.assign(window, { __lab: Object.assign(lab, probes(lab, cards)) });
+// Os campos entram nas sondas (e não o contrário) para o `map` seguir sendo um getter.
+Object.assign(window, { __lab: Object.assign(probes(lab, cards), lab) });
 
 function Lab() {
   const [mounted, setMounted] = useState(true);

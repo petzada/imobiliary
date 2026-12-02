@@ -67,7 +67,8 @@ export function createListingsLayer(map: Map, props: () => MapViewComponentProps
   function highlight() {
     for (const id of highlighted) mark(id, { hover: false });
     highlighted = [];
-    const position = positions.get(pointer ?? props().hoveredId ?? '');
+    // O pedido da lista vale mais que um cursor esquecido sobre o mapa.
+    const position = positions.get(props().hoveredId ?? pointer ?? '');
     if (position === undefined) return;
     const clusters = map.queryRenderedFeatures({
       layers: [LAYERS.cluster],
@@ -139,13 +140,15 @@ export function createListingsLayer(map: Map, props: () => MapViewComponentProps
     props().onHover?.(id);
   }
 
-  const cursor = (value: string) => () => (map.getCanvas().style.cursor = value);
-  for (const layer of [LAYERS.pin, LAYERS.cluster]) {
-    map.on('mouseenter', layer, cursor('pointer'));
-    map.on('mouseleave', layer, cursor(''));
-  }
-  map.on('mousemove', LAYERS.pin, (event) => hover(listingAt(event.features?.[0]?.id)?.id ?? null));
-  map.on('mouseleave', LAYERS.pin, () => hover(null));
+  // Uma consulta por movimento do cursor, e nenhuma enquanto o mapa se move: os eventos por
+  // camada do MapLibre consultariam o mapa uma vez para cada inscrição, no meio do gesto.
+  map.on('mousemove', (event: MapMouseEvent) => {
+    if (map.isMoving()) return;
+    const [hit] = map.queryRenderedFeatures(event.point, { layers: [LAYERS.pin, LAYERS.cluster] });
+    map.getCanvas().style.cursor = hit ? 'pointer' : '';
+    hover(hit && !hit.properties.point_count ? (listingAt(hit.id)?.id ?? null) : null);
+  });
+  map.on('mouseout', () => hover(null));
   // Os grupos mudam com o zoom: o destaque acompanha.
   map.on('moveend', () => (highlighted.length ? highlight() : undefined));
 

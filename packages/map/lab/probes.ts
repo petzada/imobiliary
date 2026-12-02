@@ -19,14 +19,18 @@ export function probes(lab: Lab, cards: readonly ListingCard[]) {
   let drawn: () => boolean = () => false;
   const featureId = (id: string) => cards.findIndex((card) => card.id === id) + 1;
   const featureState = (id: string) =>
-    map.getFeatureState({ source: 'imoveis', id: featureId(id) }) as { hover?: boolean };
+    map.getFeatureState({ source: 'imoveis', id: featureId(id) }) as {
+      hover?: boolean;
+      esmaecido?: boolean;
+    };
   const screenPoint = (feature: MapGeoJSONFeature) =>
     map.project((feature.geometry as Point).coordinates as [number, number]);
   const center = (id: string) => cards.find((card) => card.id === id)!.localizacao.ponto;
   /** Espera o primeiro quadro desenhado em que a condição já vale. */
   const frameWith = (condition: () => boolean) =>
-    new Promise<number>((resolve) => {
+    new Promise<number>((resolve, reject) => {
       const start = performance.now();
+      setTimeout(() => reject(new Error('O quadro esperado não veio')), 5000);
       drawn = () => {
         if (!condition()) return false;
         resolve(performance.now() - start);
@@ -99,12 +103,20 @@ export function probes(lab: Lab, cards: readonly ListingCard[]) {
         if (id && moved) api.pinHoverMs = performance.now() - moved;
       };
     },
-    async timeFilter(filters: Filters) {
+    /** Do filtro ao quadro com os pins esmaecidos (estado) e com os grupos recontados (dados). */
+    async timeFilter(filters: Filters, dimmed: string) {
+      const recounted = () =>
+        map
+          .queryRenderedFeatures({ layers: ['imoveis.grupo'] })
+          .some(({ properties }) => Number(properties.ativos) < Number(properties.point_count));
+      let pins = 0;
       const start = performance.now();
+      const done = frameWith(() => {
+        pins ||= featureState(dimmed).esmaecido ? performance.now() - start : 0;
+        return pins > 0 && recounted();
+      });
       lab.set({ filters });
-      await new Promise((ok) => setTimeout(ok, 0));
-      await api.idle();
-      return performance.now() - start;
+      return { gruposMs: await done, pinosMs: pins };
     },
     async select(id: string, view: { zoom: number }) {
       const { lat, lon } = center(id);
