@@ -16,6 +16,7 @@
     "generate": "drizzle-kit generate",
     "migrate": "tsx src/cli.ts migrate",
     "rollback": "tsx src/cli.ts rollback",
+    "logins": "tsx src/cli.ts logins",
     "gen:docs": "tsx src/docs.ts"
   },
   "dependencies": {

@@ -15,6 +15,27 @@
       "when": 1796194004004,
       "tag": "0001_esquema",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796194964846,
+      "tag": "0002_rls",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796195775639,
+      "tag": "0003_localizacao",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796196615218,
+      "tag": "0004_protege_organizacao",
+      "breakpoints": true
     }
   ]
 }
