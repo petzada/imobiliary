@@ -25,3 +25,22 @@ Cada item registra a escolha conservadora feita e como reverter.
 - Contexto: o PRD não diz qual estado representa a pausa em D+10 (RF-83).
 - Escolha: vitrine pública só com CRECI validado e conta `teste`, `ativa` ou `inadimplente`; a E15 pausa mudando o estado para um que não publica.
 - Como reverter: ajustar a view pública em nova migração.
+
+
+## 5. 2026-12-02 — E04-03 — Relevo com Copernicus GLO-30 (tarefa P7 aberta)
+- Contexto: a licença do ANADEM não foi confirmada em fonte oficial (UFRGS não declara; o download em lote no OpenTopography exige conta).
+- Escolha: Copernicus GLO-30, a reserva prevista na D26. Exige publicar o aviso de origem e a isenção de responsabilidade (E18-03).
+- Como reverter: confirmar a licença do ANADEM e reprocessar o relevo no pipeline.
+
+## 6. 2026-12-02 — Testes — PostgreSQL local bloqueado por download não autorizado
+- Contexto: os testes no Neon gratuito ficaram instáveis com agentes em paralelo e o egresso do plano (5 GB/mês) passou de 1,1 GB. Um PostgreSQL local resolveria, mas o PostGIS exige baixar `postgis-bundle-pg17-*-x64.zip` de download.osgeo.org, sem autorização explícita.
+- Escolha: não baixar; seguir no Neon, com o compute gratuito ampliado para no máximo 1 CU e menos paralelismo.
+- Decisão para você: baixar o zip em `pipeline/.cache/downloads/postgis-pg17/` (ou autorizar o download) para migrar os testes para um banco local. Obs.: os binários portáteis do PostgreSQL 17.12 (EDB) já foram baixados para `pipeline/.cache/tools` pela E02-07, para o backup.
+
+## 7. 2026-12-02 — E13-05 — Elegibilidade do feed VRSync
+- Escolha do agente: reservado fica no feed; saem imóveis com descrição curta (< 50) ou sem CEP, área, preço, bairro/cidade, quartos ou banheiros; CRECI no fim da descrição; contato é o do dono; conta suspensa, cancelada ou sem CRECI validado gera feed vazio.
+- Como reverter: ajustar as regras em `packages/shared/src/vrsync`.
+
+## 8. 2026-12-02 — E09 — Autenticação
+- Bloqueio de conta por 15 min após 5 erros (terceiros conseguem provocá-lo; o link mágico continua funcionando).
+- O primeiro login de admin da plataforma sem 2FA é aceito; o ideal é criar o admin já com 2FA antes do primeiro deploy.

@@ -8,10 +8,9 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
-from pmtiles.reader import MmapSource, all_tiles
-
 from ibge.municipios import ensure_municipality
 from lib.cache import cache_dir, read_json, write_json
+from lib.tiles import measure
 from m0 import planetiler, terrain
 from osm.extract import extract, extract_path
 
@@ -55,27 +54,6 @@ def manifest(town: dict, version: str, now: datetime) -> dict:
                 "arquivos": {**file_names(town["codigoIbge"], version), "arvores": None},
             }
         ],
-    }
-
-
-def measure(path: Path) -> dict:
-    """Tamanho do arquivo e dos tiles (como guardados, isto é, comprimidos) por zoom."""
-    zooms: dict[int, list[int]] = {}
-    with path.open("rb") as file:
-        source = MmapSource(file)
-        for (z, _, _), data in all_tiles(source):
-            zooms.setdefault(z, []).append(len(data))
-        source = None  # solta o mmap antes de fechar o arquivo
-    return {
-        "bytes": path.stat().st_size,
-        "porZoom": {
-            z: {
-                "tiles": len(sizes),
-                "mediaKB": round(sum(sizes) / len(sizes) / 1000, 1),
-                "maxKB": round(max(sizes) / 1000, 1),
-            }
-            for z, sizes in sorted(zooms.items())
-        },
     }
 
 
