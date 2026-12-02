@@ -1,0 +1,3 @@
+# Gerados por `pnpm turbo build` e `types`: fora do git para as trilhas não disputarem.
+src/routeTree.gen.ts
+worker-configuration.d.ts
