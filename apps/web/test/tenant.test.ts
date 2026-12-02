@@ -128,11 +128,18 @@ describe('demonstração e falhas', () => {
       await asOwner.listen();
       const result = await page('http://alfa-imoveis.imobiliary.com.br/', asOwner);
       expect(result.status).toBe(503);
-      const logs = asOwner
-        .getLogs()
-        .map((log) => log.message)
-        .join('\n');
-      expect(logs).toContain('tenant-lookup-failed');
+      // Os logs vêm do workerd por outro canal, que pode chegar depois da resposta.
+      const logs = await vi.waitFor(
+        () => {
+          const output = asOwner
+            .getLogs()
+            .map((log) => log.message)
+            .join('\n');
+          expect(output).toContain('tenant-lookup-failed');
+          return output;
+        },
+        { timeout: 60_000, interval: 100 },
+      );
       expect(logs).not.toContain('postgresql://');
     } finally {
       process.env[HYPERDRIVE_VAR] = login?.url;
