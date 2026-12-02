@@ -1,7 +1,6 @@
 // O middleware no Worker construído, consultando um banco temporário (E01-06).
 import { join } from 'node:path';
-import { createTestDatabase, type TestDatabase } from '@imobiliary/db/testing';
-import * as testing from '@imobiliary/db/testing';
+import { connectAs, createTestDatabase, type TestDatabase } from '@imobiliary/db/testing';
 import { createTestHarness } from 'wrangler';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { HYPERDRIVE_VAR } from '../../../scripts/local-env.mjs';
@@ -18,12 +17,9 @@ const offline = harness();
 const server = harness();
 const withoutStubs = harness({ STUBS: 'off' });
 
-type Login = (url: string, kind: 'app') => Promise<{ url: string; close: () => Promise<void> }>;
-/** Com a E02-02, o app conecta com um login do papel da aplicação (o dono ignora o RLS). */
-const connectAs = (testing as unknown as Record<string, Login | undefined>).connectAs;
-
 let database: TestDatabase;
-let closeLogin: (() => Promise<void>) | undefined;
+/** Login temporário do papel da aplicação: o dono do banco ignora o RLS e é recusado. */
+let login: Awaited<ReturnType<typeof connectAs>> | undefined;
 
 beforeAll(async () => {
   delete process.env[HYPERDRIVE_VAR];
@@ -39,16 +35,15 @@ beforeAll(async () => {
       ('org-beta', 'betaimoveis.com.br', 'proprio', 'pendente'),
       ('org-alfa', 'tomado.imobiliary.com.br', 'proprio', 'ativo');
   `);
-  const login = await connectAs?.(database.url, 'app');
-  closeLogin = login?.close;
-  process.env[HYPERDRIVE_VAR] = login?.url ?? database.url;
+  login = await connectAs(database.url, 'app');
+  process.env[HYPERDRIVE_VAR] = login.url;
   await Promise.all([server.listen(), withoutStubs.listen()]);
 });
 
 afterAll(async () => {
   await Promise.all([offline.close(), server.close(), withoutStubs.close()]);
   delete process.env[HYPERDRIVE_VAR];
-  await closeLogin?.();
+  await login?.close();
   await database?.drop();
 });
 
@@ -124,6 +119,25 @@ describe('organização pelo host', () => {
 });
 
 describe('demonstração e falhas', () => {
+  it('conexão do dono do banco é recusada: 503, e o log não leva a string', async () => {
+    process.env[HYPERDRIVE_VAR] = database.url;
+    const asOwner = harness();
+    try {
+      await asOwner.listen();
+      const result = await page('http://alfa-imoveis.imobiliary.com.br/', asOwner);
+      expect(result.status).toBe(503);
+      const logs = asOwner
+        .getLogs()
+        .map((log) => log.message)
+        .join('\n');
+      expect(logs).toContain('tenant-lookup-failed');
+      expect(logs).not.toContain('postgresql://');
+    } finally {
+      process.env[HYPERDRIVE_VAR] = login?.url;
+      await asOwner.close();
+    }
+  });
+
   it('com STUBS=demo, os subdomínios de demonstração funcionam mesmo sem banco', async () => {
     for (const target of [server, offline]) {
       for (const slug of ['marina-toledo', 'imoveis-exemplo']) {
