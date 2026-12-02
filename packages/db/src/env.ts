@@ -20,19 +20,35 @@ export interface ResolveOptions {
   root?: string;
 }
 
+const devVarsFiles = (root: string) =>
+  [root, mainRepositoryRoot(root)]
+    .filter((dir) => dir !== undefined)
+    .map((dir) => join(dir, '.dev.vars'));
+
+const whereDevVars = ({ root = workspaceRoot }: ResolveOptions) =>
+  devVarsFiles(root)
+    .map((file) => dirname(file))
+    .join(' ou ');
+
 /** Ambiente, depois `.dev.vars` da raiz e, numa worktree, o do repositório principal. */
-function localVariable(name: string, { env = process.env, root = workspaceRoot }: ResolveOptions) {
-  const roots = [root, mainRepositoryRoot(root)].filter((dir) => dir !== undefined);
-  const files = roots.map((dir) => join(dir, '.dev.vars'));
-  const read = (file: string) =>
-    existsSync(file) ? parseEnv(readFileSync(file, 'utf8'))[name] : undefined;
-  const value = env[name] || files.map(read).find(Boolean);
-  return { value, where: files.map((f) => dirname(f)).join(' ou ') };
+export function readLocalVar(
+  name: string,
+  { env = process.env, root = workspaceRoot }: ResolveOptions = {},
+): string | undefined {
+  if (env[name]) return env[name];
+  for (const file of devVarsFiles(root)) {
+    if (!existsSync(file)) continue;
+    const value = parseEnv(readFileSync(file, 'utf8'))[name];
+    if (value) return value;
+  }
+  return undefined;
 }
 
+/** O banco de desenvolvimento. Para testes, `resolveTestDatabase` (`testing/url.ts`). */
 export function resolveDatabaseUrl(options: ResolveOptions = {}): string {
-  const { value, where } = localVariable('DATABASE_URL', options);
-  if (value) return value;
+  const url = readLocalVar('DATABASE_URL', options);
+  if (url) return url;
+  const where = whereDevVars(options);
   throw new Error(
     'DATABASE_URL não encontrada. Os testes de integração e as migrações precisam de um ' +
       'PostgreSQL com PostGIS. Defina a variável de ambiente DATABASE_URL ou a linha ' +
@@ -42,8 +58,9 @@ export function resolveDatabaseUrl(options: ResolveOptions = {}): string {
 
 /** Login do papel de jobs (`pnpm db:logins`), para as cargas do pipeline. */
 export function resolveJobsUrl(options: ResolveOptions = {}): string {
-  const { value, where } = localVariable('DATABASE_JOBS_URL', options);
-  if (value) return value;
+  const url = readLocalVar('DATABASE_JOBS_URL', options);
+  if (url) return url;
+  const where = whereDevVars(options);
   throw new Error(`DATABASE_JOBS_URL não encontrada em ${where} (.dev.vars): rode pnpm db:logins.`);
 }
 

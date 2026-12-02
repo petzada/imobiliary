@@ -373,19 +373,56 @@ importers:
         version: 4.169.1(@cloudflare/workers-types@5.20261129.1)(@types/node@26.6.11)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(jsdom@31.0.1(@noble/hashes@2.4.0))(msw@2.15.0(@types/node@26.6.11)(typescript@6.0.3))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)))
 
   packages/map:
-    devDependencies:
-      '@types/three':
-        specifier: 0.187.0
-        version: 0.187.0
+    dependencies:
+      '@imobiliary/shared':
+        specifier: workspace:*
+        version: link:../shared
+      '@imobiliary/ui':
+        specifier: workspace:*
+        version: link:../ui
       maplibre-gl:
         specifier: 6.20.0
         version: 6.20.0(@types/react@19.3.3)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
       pmtiles:
         specifier: 4.5.0
         version: 4.5.0
+    devDependencies:
+      '@maplibre/maplibre-gl-style-spec':
+        specifier: 26.11.0
+        version: 26.11.0
+      '@testing-library/react':
+        specifier: 16.3.3
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@types/geojson':
+        specifier: 7946.0.16
+        version: 7946.0.16
+      '@types/react':
+        specifier: 19.3.3
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: 19.3.0
+        version: 19.3.0(@types/react@19.3.3)
+      '@types/three':
+        specifier: 0.187.0
+        version: 0.187.0
+      jsdom:
+        specifier: 31.0.1
+        version: 31.0.1(@noble/hashes@2.4.0)
+      playwright:
+        specifier: 1.65.1
+        version: 1.65.1
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: 19.3.1
+        version: 19.3.1(react@19.3.1)
       three:
         specifier: 0.187.0
         version: 0.187.0
+      vite:
+        specifier: 8.4.0
+        version: 8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)
 
   packages/observability: {}
 
@@ -488,6 +525,9 @@ importers:
       '@imobiliary/db':
         specifier: workspace:*
         version: link:../packages/db
+      '@imobiliary/jobs':
+        specifier: workspace:*
+        version: link:../apps/jobs
       '@imobiliary/shared':
         specifier: workspace:*
         version: link:../packages/shared

@@ -29,6 +29,8 @@
     "restore": "tsx src/cli.ts restore",
     "pg-tools": "tsx src/cli.ts pg-tools",
     "load-geo": "tsx src/cli.ts load-geo",
+    "local": "tsx src/cli.ts local",
+    "test:neon": "tsx src/cli.ts test-neon",
     "gen:docs": "tsx src/docs.ts"
   },
   "dependencies": {

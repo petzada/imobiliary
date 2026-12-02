@@ -6,4 +6,5 @@ export * from './access';
 export * from './location';
 export * from './consent';
 export * from './map-data';
+export * from './usage';
 export { createDatabase, type Database } from './client';
