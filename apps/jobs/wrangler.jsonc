@@ -17,7 +17,7 @@
   "env": {
     "dev": {
       "vars": { "AI_SEM_CHAVE": "gravado" },
-      "triggers": { "crons": ["0 6 * * *", "0 11 * * *"] },
+      "triggers": { "crons": ["0 6 * * *", "0 11 * * *", "15 * * * *"] },
       "hyperdrive": [
         {
           "binding": "HYPERDRIVE",
@@ -76,7 +76,7 @@
     },
     "preview": {
       "vars": { "AI_SEM_CHAVE": "gravado" },
-      "triggers": { "crons": ["0 6 * * *", "0 11 * * *"] },
+      "triggers": { "crons": ["0 6 * * *", "0 11 * * *", "15 * * * *"] },
       "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "PLACEHOLDER_HYPERDRIVE_ID_PREVIEW" }],
       "r2_buckets": [
         { "binding": "MEDIA", "bucket_name": "imobiliary-preview-media" },
@@ -160,7 +160,7 @@
       },
     },
     "prod": {
-      "triggers": { "crons": ["0 6 * * *", "0 11 * * *"] },
+      "triggers": { "crons": ["0 6 * * *", "0 11 * * *", "15 * * * *"] },
       "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "PLACEHOLDER_HYPERDRIVE_ID_PROD" }],
       "r2_buckets": [
         { "binding": "MEDIA", "bucket_name": "imobiliary-prod-media" },

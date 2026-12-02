@@ -11,10 +11,15 @@ describe.each(['dev', 'preview', 'prod'])('ambiente %s', (env) => {
   it('declara R2, Hyperdrive e filas com recursos próprios', () => {
     expect(read.r2_buckets.map((b) => b.binding)).toEqual(['MEDIA', 'EXPORTS']);
     expect(read.r2_buckets.every((b) => b.bucket_name?.startsWith(prefix))).toBe(true);
-    expect(read.hyperdrive.map((h) => h.binding)).toEqual(['HYPERDRIVE', 'HYPERDRIVE_AUTH']);
+    expect(read.hyperdrive.map((h) => h.binding)).toEqual([
+      'HYPERDRIVE',
+      'HYPERDRIVE_AUTH',
+      'HYPERDRIVE_ADMIN',
+    ]);
     expect(read.hyperdrive.map((h) => h.id)).toEqual([
       `PLACEHOLDER_HYPERDRIVE_ID_${env.toUpperCase()}`,
       `PLACEHOLDER_HYPERDRIVE_AUTH_ID_${env.toUpperCase()}`,
+      `PLACEHOLDER_HYPERDRIVE_ADMIN_ID_${env.toUpperCase()}`,
     ]);
     expect(read.queues.producers).toHaveLength(12);
   });

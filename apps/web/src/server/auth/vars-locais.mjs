@@ -13,6 +13,7 @@ const RAIZ = join(import.meta.dirname, '../../../../../.dev.vars');
 const LOGINS = {
   [HYPERDRIVE_VAR]: 'DATABASE_APP_URL',
   [`${HYPERDRIVE_VAR}_AUTH`]: 'DATABASE_AUTH_URL',
+  [`${HYPERDRIVE_VAR}_ADMIN`]: 'DATABASE_ADMIN_URL',
 };
 
 const ler = (arquivo) => (existsSync(arquivo) ? parseEnv(readFileSync(arquivo, 'utf8')) : {});

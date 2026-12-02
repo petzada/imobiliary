@@ -7,6 +7,7 @@
     ".": "./src/index.ts",
     "./backup": "./src/backup/index.ts",
     "./backup/layout": "./src/backup/layout.ts",
+    "./env": "./src/env.ts",
     "./fixtures": "./src/fixtures/index.ts",
     "./fixtures/insert": "./src/fixtures/insert.ts",
     "./migrator": "./src/migrator.ts",

@@ -129,12 +129,15 @@ let ambiente: ReturnType<typeof montarAuth>;
 
 beforeAll(async () => {
   database = await createTestDatabase();
-  logins = await Promise.all([connectAs(database.url, 'app'), connectAs(database.url, 'auth')]);
-  const [loginApp, loginAuth] = logins;
+  logins = await Promise.all(
+    (['app', 'auth', 'admin'] as const).map((papel) => connectAs(database.url, papel)),
+  );
+  const [loginApp, loginAuth, loginAdmin] = logins;
   ambiente = montarAuth(loginAuth!.db, { segredo });
   await construirSonda();
   process.env[HYPERDRIVE_VAR] = loginApp!.url;
   process.env[`${HYPERDRIVE_VAR}_AUTH`] = loginAuth!.url;
+  process.env[`${HYPERDRIVE_VAR}_ADMIN`] = loginAdmin!.url;
   await Promise.all([sonda.listen(), construido.listen()]);
 });
 
@@ -142,6 +145,7 @@ afterAll(async () => {
   await Promise.all([sonda.close(), construido.close()]);
   delete process.env[HYPERDRIVE_VAR];
   delete process.env[`${HYPERDRIVE_VAR}_AUTH`];
+  delete process.env[`${HYPERDRIVE_VAR}_ADMIN`];
   rmSync(probe, { recursive: true, force: true });
   await Promise.all(logins.map((l) => l.close()));
   await database?.drop();
@@ -242,6 +246,9 @@ describe('usuário em duas organizações', () => {
     }
     expect(await chamar(bruno, 'ver')).toEqual({ erro: 'sem_permissao' });
     await virar(true);
-    expect(await (await tela(bruno, '/admin')).text()).toContain('data-ok="admin"');
+    const admin = await (await tela(bruno, '/admin')).text();
+    expect(admin).toContain('data-ok="admin"');
+    // A fila do CRECI chega do login `admin`: as organizações daqui estão nela.
+    expect(admin).toContain('Carla Corretora');
   });
 });
