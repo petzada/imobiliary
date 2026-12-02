@@ -28,9 +28,9 @@ Status: pendente · em andamento · PR aberto · no épico · na main · bloquea
 | E02-02 Isolamento por organização (RLS) | na main | [#20](https://github.com/petzada/imobiliary/pull/20), [#27](https://github.com/petzada/imobiliary/pull/27), [#22](https://github.com/petzada/imobiliary/pull/22) | sonnet/high; revisão opus/medium | correções pendentes: semente do deslocamento por local, rua sem vírgula, domínio e assinatura só por jobs |
 | E02-03 Contratos de entidades (Zod) | na main | [#3](https://github.com/petzada/imobiliary/pull/3), [#13](https://github.com/petzada/imobiliary/pull/13) | sonnet/high |  |
 | E02-04 Localização pública por nível | na main | [#21](https://github.com/petzada/imobiliary/pull/21), [#22](https://github.com/petzada/imobiliary/pull/22) | sonnet/high | Hyperdrive real só no 1º deploy |
-| E02-05 Seed de demonstração e fixtures | em andamento |  | sonnet/high |  |
+| E02-05 Seed de demonstração e fixtures | na main | [#31](https://github.com/petzada/imobiliary/pull/31), [#32](https://github.com/petzada/imobiliary/pull/32) | sonnet/high | neondb semeado |
 | E02-06 Contratos de API, server functions e eventos | na main | [#14](https://github.com/petzada/imobiliary/pull/14) | sonnet/high | contratos congelados (ADR 0003) |
-| E02-07 Backup diário e restauração | pendente | | | |
+| E02-07 Backup diário e restauração | em andamento |  | sonnet/high | junto das correções de localização da revisão |
 
 ## E03 — Design system (Samara adaptado)
 
