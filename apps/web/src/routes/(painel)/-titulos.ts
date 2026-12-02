@@ -10,6 +10,7 @@ export const titulos = {
   confirmarEmail: 'Confirmar e-mail',
   codigoTitulo: 'Código de verificação',
   duasEtapas: 'Verificação em duas etapas',
+  primeirosPassos: 'Primeiros passos',
 } as const;
 
 export const titulosOrg = {

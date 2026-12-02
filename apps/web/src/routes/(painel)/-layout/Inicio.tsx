@@ -60,7 +60,7 @@ function Quadro({ pronto, children }: { pronto?: Pronto; children: ReactNode }) 
       {pronto?.creci && (
         <Link to="/onboarding" className="inicio-cartao">
           {pronto.creci.estado === 'recusado' ? t.creciRecusado : t.creciEmValidacao}
-          <Icon name="chevron-right" />
+          <Icon icon={chevronRightIcon} />
         </Link>
       )}
       {children}
