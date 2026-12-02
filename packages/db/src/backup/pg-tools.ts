@@ -12,27 +12,18 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { dirname, join } from 'node:path';
 import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { rootCertificates } from 'node:tls';
 import { promisify } from 'node:util';
-import { directConnectionString, mainRepositoryRoot, workspaceRoot } from '../env';
+import { directConnectionString } from '../env';
+import { cacheDir, PG_ARCHIVE_SHA256, PG_ARCHIVE_URL, PG_BUILD, pgArchivePath } from './pg-build';
 
+export { cacheDir, PG_ARCHIVE_URL };
 export const PG_MAJOR = 17;
-const PG_BUILD = '17.12-2';
-const ARCHIVE = `postgresql-${PG_BUILD}-windows-x64-binaries.zip`;
-export const PG_ARCHIVE_URL = `https://get.enterprisedb.com/postgresql/${ARCHIVE}`;
-/** Publicado em `<url>.sha256`. */
-const PG_ARCHIVE_SHA256 = '520c8c6f19abb3b31fa83ec5e486e2f769eedd7593d94e60a7cda8a5bfb4df91';
 
 const run = promisify(execFile);
-
-/** `$PIPELINE_CACHE` → `<checkout principal>/pipeline/.cache`. */
-export function cacheDir(env: Record<string, string | undefined> = process.env) {
-  if (env.PIPELINE_CACHE) return resolve(env.INIT_CWD ?? process.cwd(), env.PIPELINE_CACHE);
-  return join(mainRepositoryRoot(workspaceRoot) ?? workspaceRoot, 'pipeline', '.cache');
-}
 
 const executable = (name: string) => (process.platform === 'win32' ? `${name}.exe` : name);
 const portableBin = (cache: string) =>
@@ -116,12 +107,11 @@ export async function downloadPgTools(cache = cacheDir()) {
   }
   const bin = portableBin(cache);
   if (existsSync(join(bin, executable('pg_restore')))) return bin;
-  const downloads = join(cache, 'downloads', `postgresql-${PG_BUILD}`);
+  const archive = pgArchivePath(cache);
   const target = join(cache, 'tools', `postgresql-${PG_BUILD}`);
   const staging = `${target}.parcial-${process.pid}`;
-  mkdirSync(downloads, { recursive: true });
+  mkdirSync(dirname(archive), { recursive: true });
   mkdirSync(staging, { recursive: true });
-  const archive = join(downloads, ARCHIVE);
   try {
     const response = await fetch(PG_ARCHIVE_URL);
     if (!response.ok || !response.body) {

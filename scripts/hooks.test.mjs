@@ -136,6 +136,7 @@ describe('ambiente do verify', () => {
     expect(result).toEqual({
       PATH: 'p',
       DATABASE_URL: 'postgresql://exemplo.invalid/db',
+      TEST_DATABASE_URL: 'postgresql://exemplo.invalid/db',
       VITEST_MAX_WORKERS: '4',
     });
     expect(childEnv({ VITEST_MAX_WORKERS: '2' }, 'u').VITEST_MAX_WORKERS).toBe('2');
@@ -144,7 +145,8 @@ describe('ambiente do verify', () => {
 
 describe('pnpm verify sem banco', () => {
   it('falha antes de tudo, dizendo o que falta', () => {
-    // Cópia mínima do repositório: sem DATABASE_URL no ambiente nem em .dev.vars.
+    // Cópia mínima do repositório: sem banco local no cache, sem DATABASE_URL no ambiente nem
+    // em .dev.vars.
     const bare = join(base, 'sem-banco');
     const root = join(import.meta.dirname, '..');
     for (const file of [
@@ -152,6 +154,9 @@ describe('pnpm verify sem banco', () => {
       'scripts/machine-lock.mjs',
       'scripts/process.mjs',
       'packages/db/src/env.ts',
+      'packages/db/src/backup/pg-build.ts',
+      'packages/db/src/testing/local.ts',
+      'packages/db/src/testing/url.ts',
     ]) {
       mkdirSync(join(bare, file, '..'), { recursive: true });
       copyFileSync(join(root, file), join(bare, file));
@@ -161,6 +166,8 @@ describe('pnpm verify sem banco', () => {
     writeFileSync(join(bare, 'package.json'), '{"type":"module"}');
     const withoutDatabase = { ...env };
     delete withoutDatabase.DATABASE_URL;
+    delete withoutDatabase.TEST_DATABASE_URL;
+    delete withoutDatabase.PIPELINE_CACHE;
     const result = spawnSync(process.execPath, ['scripts/verify.mjs'], {
       cwd: bare,
       env: withoutDatabase,
