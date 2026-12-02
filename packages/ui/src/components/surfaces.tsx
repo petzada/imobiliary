@@ -1,11 +1,12 @@
 import { Dialog } from 'radix-ui';
 import { useRef, type ComponentProps, type ReactNode } from 'react';
-import { Icon, type IconName } from './Icon';
+import { xIcon } from '../icons';
+import { Icon, type IconGlyph } from './Icon';
 
 const cx = (...names: (string | undefined)[]) => names.filter(Boolean).join(' ');
 
 export type IconButtonProps = Omit<ComponentProps<'button'>, 'children'> & {
-  icon: IconName;
+  icon: IconGlyph;
   /** Nome acessível; o botão não tem texto visível. */
   label: string;
 };
@@ -14,7 +15,7 @@ export type IconButtonProps = Omit<ComponentProps<'button'>, 'children'> & {
 export function IconButton({ icon, label, type = 'button', className, ...props }: IconButtonProps) {
   return (
     <button type={type} aria-label={label} className={cx('ui-icon-button', className)} {...props}>
-      <Icon name={icon} />
+      <Icon icon={icon} />
     </button>
   );
 }
@@ -54,7 +55,7 @@ function Header({ title }: { title: string }) {
     <header className="ui-surface-header">
       <Dialog.Title className="ui-surface-title">{title}</Dialog.Title>
       <Dialog.Close asChild>
-        <IconButton icon="x" label="Fechar" />
+        <IconButton icon={xIcon} label="Fechar" />
       </Dialog.Close>
     </header>
   );

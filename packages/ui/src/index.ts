@@ -15,14 +15,8 @@ export {
   type SelectProps,
 } from './components/form';
 export { SHEET_SNAPS, type SheetSnap } from './components/gestures';
-export {
-  Icon,
-  ICON_SIZES,
-  ICON_STROKE,
-  ICONS,
-  type IconName,
-  type IconProps,
-} from './components/Icon';
+export { Icon, ICON_SIZES, ICON_STROKE, type IconGlyph, type IconProps } from './components/Icon';
+export * from './icons';
 export { Lightbox, type LightboxImage, type LightboxProps } from './components/Lightbox';
 export { SegmentedControl, type SegmentedControlProps } from './components/SegmentedControl';
 export {
