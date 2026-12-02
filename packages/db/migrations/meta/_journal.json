@@ -50,6 +50,13 @@
       "when": 1796198357920,
       "tag": "0006_protege_dominio_cobranca",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796204556980,
+      "tag": "0007_feed_token",
+      "breakpoints": true
     }
   ]
 }
