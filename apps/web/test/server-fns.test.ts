@@ -103,6 +103,18 @@ export default {
     );
     write('src/start.ts', `export { startInstance } from '../../../src/start';\n`);
     write(
+      'src/routes/contexto.ts',
+      `import { createFileRoute } from '@tanstack/react-router';
+export const Route = createFileRoute('/contexto')({
+  server: {
+    handlers: {
+      GET: ({ context }) => Response.json({ org: context.org?.slug, cacheKey: context.cacheKey }),
+    },
+  },
+});
+`,
+    );
+    write(
       'src/router.tsx',
       `import { createRouter } from '@tanstack/react-router';
 import { routeTree } from './routeTree.gen';
@@ -182,6 +194,16 @@ function Probe() {
     expect(html).toContain(
       `{"total":${total},"painel":8,"corretor":"Marina Toledo","pins":8,"erro":"suporte_nao_autorizado"}`,
     );
+  });
+
+  it('rotas de servidor recebem a organização do host no contexto', async () => {
+    for (const slug of ['marina-toledo', 'imoveis-exemplo']) {
+      const response = await server.fetch(`http://${slug}.localhost/contexto?a=1`);
+      expect(await response.json()).toEqual({
+        org: slug,
+        cacheKey: `https://${slug}.localhost/contexto?a=1`,
+      });
+    }
   });
 
   it('o cliente leva só as chamadas, sem stub nem dado de demonstração', () => {

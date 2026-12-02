@@ -3,6 +3,7 @@ import { createRouter } from '@tanstack/react-router';
 import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query';
 import { NotFound } from './not-found';
 import { routeTree } from './routeTree.gen';
+import { hostRewrite } from './tenant/rewrite';
 
 // Um roteador e um cache por requisição no servidor: nada é compartilhado entre organizações.
 export function getRouter() {
@@ -10,6 +11,7 @@ export function getRouter() {
   const router = createRouter({
     routeTree,
     context: { queryClient },
+    rewrite: hostRewrite,
     defaultNotFoundComponent: NotFound,
     defaultPreload: 'intent',
     scrollRestoration: true,
