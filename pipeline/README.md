@@ -77,6 +77,47 @@ extrato em cache: 162 a 208 s (118 a 150 s para a região, o resto para os 7 rec
 
 Os limites sem margem somam 828,5 km² (PRD §9.1: ~830 km²).
 
+## Santo André para a prova técnica (E04-00)
+
+Build manual e **descartável**: alimenta o E05-01 e sai quando o E04-07 publicar o ABC. Não
+reaproveitar em produção.
+
+```sh
+node pipeline/python.mjs -m m0.build          # gera <cache>/m0/ (--offline, --force)
+pnpm --filter @imobiliary/tiles r2:put <os quatro caminhos que o build imprime>
+pnpm --filter @imobiliary/tiles dev           # noutro terminal
+node pipeline/python.mjs -m m0.prove          # confere vetor e relevo pelo Worker
+```
+
+- Base e prédios: Planetiler 0.10.2 (última que roda em Java 21), jar das releases do GitHub
+  conferido por SHA-256, perfil padrão OpenMapTiles, `-Xmx3g`. Os prédios saem do perfil num
+  arquivo próprio (camada `building`, só os do OSM); a base não os repete.
+- Relevo: PNGs Terrarium da AWS Terrain Tiles como vêm da fonte, z8–z14. No MapLibre:
+  `{ type: 'raster-dem', url: '.../3547809-dem.2026-12-m0.json', encoding: 'terrarium', tileSize: 256 }`
+  (o TileJSON não leva o `encoding`).
+- Versão `AAAA-MM-m0` (mês dos dados do OSM). O `coverage.json` substitui o do R2 local. Para
+  publicar de novo a mesma versão: `r2:put ... --substituir`.
+- Fontes auxiliares do Planetiler (água, Natural Earth, eixos de lagos) ficam em
+  `<cache>/planetiler/sources`; tiles de relevo, em `<cache>/terrarium`. Tamanhos e tempos por
+  zoom: `<cache>/m0/medicoes.json`.
+
+Medições (2026-12-02, mesma máquina, dados de 2026-12-01). Total do build: 211 s, dos quais a maior
+parte da base é o primeiro download das fontes auxiliares (1,45 GB).
+
+| Arquivo | Tamanho | Tempo | Tile z14: média / máximo |
+|---|---|---|---|
+| `3547809-base.2026-12-m0.pmtiles` (z0–14) | 3,5 MB | 162 s | 12,6 / 136 KB |
+| `3547809-predios.2026-12-m0.pmtiles` (z13–14) | 1,8 MB | 21 s | 23 / 246 KB |
+| `3547809-dem.2026-12-m0.pmtiles` (z8–14, 303 tiles) | 25,1 MB | 28 s | 101 / 125 KB |
+
+Limites conhecidos, para quem mede a prova (E05-01):
+
+- Os prédios são só os do OSM (12.415 vias dentro do limite) e, no perfil padrão, vêm agrupados em
+  multipolígonos por altura: não há feição por prédio (isso é E04-02 e E04-04).
+- O tile de relevo z14 passa do orçamento de 60 KB (PNG sem recompressão).
+- A fonte de relevo tem pixels defeituosos isolados (até −1.541 m) em alguns tiles z14 do sul do
+  município, ao sul de −23,73° de latitude. No centro, 773,7 m (protótipo: 773,5 m).
+
 ## Testes
 
 `pnpm --filter @imobiliary/pipeline test` (entra no `pnpm verify`). Só `unittest` com mapas
