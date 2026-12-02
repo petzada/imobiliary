@@ -76,13 +76,15 @@ describe('configuração', () => {
       const arquivo = join(pasta, '.dev.vars');
       writeFileSync(
         arquivo,
-        'DATABASE_URL=dono\nDATABASE_APP_URL=app\nDATABASE_AUTH_URL=auth\nGOOGLE_CLIENT_ID=id\n',
+        'DATABASE_URL=dono\nDATABASE_APP_URL=app\nDATABASE_AUTH_URL=auth\nDATABASE_JOBS_URL=jobs\n' +
+          'GOOGLE_CLIENT_ID=id\n',
       );
       const env: Record<string, string | undefined> = {};
       aplicarLogins(env, arquivo);
       expect(env).toEqual({
         CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE: 'app',
         CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_AUTH: 'auth',
+        CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_JOBS: 'jobs',
       });
       const vars = varsLocais(arquivo);
       expect(Object.keys(vars).sort()).toEqual([

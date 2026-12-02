@@ -1,5 +1,6 @@
 // `billing.*` (E15). Stubs de demonstração: troque o corpo do `handler` pela
-// implementação real, com checagem de sessão e organização.
+// implementação real, com checagem de sessão e organização. A criação no Asaas já existe
+// (`assinar.ts`); ligar `billing.subscribe` depende de o contrato receber o CPF ou CNPJ (ADR).
 import type { FnInput } from '@imobiliary/shared/contracts';
 import { createServerFn } from '@tanstack/react-start';
 import { fnStub } from '../stubs/fn';

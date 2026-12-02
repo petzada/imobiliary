@@ -29,6 +29,13 @@
           "id": "PLACEHOLDER_HYPERDRIVE_AUTH_ID_DEV",
           "localConnectionString": "postgresql://sem-banco:sem-banco@127.0.0.1:1/sem-banco",
         },
+        // Login do papel `imobiliary_jobs`: só a cobrança (E15) grava com ele. Local:
+        // DATABASE_JOBS_URL.
+        {
+          "binding": "HYPERDRIVE_JOBS",
+          "id": "PLACEHOLDER_HYPERDRIVE_JOBS_ID_DEV",
+          "localConnectionString": "postgresql://sem-banco:sem-banco@127.0.0.1:1/sem-banco",
+        },
       ],
       "r2_buckets": [
         { "binding": "MEDIA", "bucket_name": "imobiliary-dev-media" },
@@ -52,10 +59,13 @@
       },
     },
     "preview": {
-      "vars": { "STUBS": "demo" },
+      // Asaas (D12): preview no sandbox. `ASAAS_API_KEY` e `ASAAS_WEBHOOK_TOKEN` por
+      // `wrangler secret` (runbook); sem eles, a cobrança fica fechada.
+      "vars": { "STUBS": "demo", "ASAAS_AMBIENTE": "sandbox" },
       "hyperdrive": [
         { "binding": "HYPERDRIVE", "id": "PLACEHOLDER_HYPERDRIVE_ID_PREVIEW" },
         { "binding": "HYPERDRIVE_AUTH", "id": "PLACEHOLDER_HYPERDRIVE_AUTH_ID_PREVIEW" },
+        { "binding": "HYPERDRIVE_JOBS", "id": "PLACEHOLDER_HYPERDRIVE_JOBS_ID_PREVIEW" },
       ],
       "r2_buckets": [
         { "binding": "MEDIA", "bucket_name": "imobiliary-preview-media" },
@@ -92,7 +102,9 @@
       "hyperdrive": [
         { "binding": "HYPERDRIVE", "id": "PLACEHOLDER_HYPERDRIVE_ID_PROD" },
         { "binding": "HYPERDRIVE_AUTH", "id": "PLACEHOLDER_HYPERDRIVE_AUTH_ID_PROD" },
+        { "binding": "HYPERDRIVE_JOBS", "id": "PLACEHOLDER_HYPERDRIVE_JOBS_ID_PROD" },
       ],
+      "vars": { "ASAAS_AMBIENTE": "producao" },
       "r2_buckets": [
         { "binding": "MEDIA", "bucket_name": "imobiliary-prod-media" },
         { "binding": "EXPORTS", "bucket_name": "imobiliary-prod-exports" },

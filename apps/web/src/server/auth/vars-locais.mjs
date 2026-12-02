@@ -13,6 +13,7 @@ const RAIZ = join(import.meta.dirname, '../../../../../.dev.vars');
 const LOGINS = {
   [HYPERDRIVE_VAR]: 'DATABASE_APP_URL',
   [`${HYPERDRIVE_VAR}_AUTH`]: 'DATABASE_AUTH_URL',
+  [`${HYPERDRIVE_VAR}_JOBS`]: 'DATABASE_JOBS_URL',
 };
 
 const ler = (arquivo) => (existsSync(arquivo) ? parseEnv(readFileSync(arquivo, 'utf8')) : {});
@@ -42,6 +43,13 @@ const NOMES = [
   'VAPID_PUBLIC_KEY',
   'VAPID_PRIVATE_KEY',
   'VAPID_SUBJECT',
+  // Cobrança (E15, runbook). Sem a chave, o modo local usa o Asaas falso.
+  'ASAAS_AMBIENTE',
+  'ASAAS_API_KEY',
+  'ASAAS_WEBHOOK_TOKEN',
+  'ASAAS_NFSE_CODIGO',
+  'ASAAS_NFSE_SERVICO',
+  'ASAAS_NFSE_ISS',
 ];
 
 export function varsLocais(arquivo = RAIZ) {

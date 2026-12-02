@@ -96,11 +96,9 @@ describe('erros do contrato', () => {
   });
 });
 
-const webhooks: Record<WebhookName, { headers: Record<string, string>; body: unknown }> = {
-  asaas: {
-    headers: { 'asaas-access-token': 'segredo-de-teste' },
-    body: { id: 'evt_1', event: 'PAYMENT_RECEIVED' },
-  },
+/** `asaas` já é real (`billing-worker.test.ts`). */
+type StubWebhook = Exclude<WebhookName, 'asaas'>;
+const webhooks: Record<StubWebhook, { headers: Record<string, string>; body: unknown }> = {
   whatsmiau: {
     headers: { 'x-webhook-secret': 'segredo-de-teste' },
     body: { event: 'connection.update', instance: 'plataforma', data: { state: 'open' } },
@@ -117,7 +115,7 @@ const webhooks: Record<WebhookName, { headers: Record<string, string>; body: unk
   },
 };
 
-describe.each(Object.keys(webhooks) as WebhookName[])('webhook %s', (name) => {
+describe.each(Object.keys(webhooks) as StubWebhook[])('webhook %s', (name) => {
   const { headers, body } = webhooks[name];
 
   it('aceita o evento do contrato', async () => {
@@ -140,7 +138,7 @@ describe('sem STUBS=demo', () => {
     expect(await response.json()).toMatchObject({ code: 'nao_implementado' });
   });
 
-  it.each(Object.keys(webhooks) as WebhookName[])('webhook %s responde 501', async (name) => {
+  it.each(Object.keys(webhooks) as StubWebhook[])('webhook %s responde 501', async (name) => {
     const { headers, body } = webhooks[name];
     const init = { method: 'POST', headers, body: JSON.stringify(body) };
     expect((await disabled.fetch(WEBHOOKS[name].path, init)).status).toBe(501);
