@@ -13,10 +13,10 @@ Status: pendente · em andamento · PR aberto · no épico · na main · bloquea
 | Issue | Status | PR | Agente/modelo | Observações |
 |---|---|---|---|---|
 | E01-01 Monorepo e padrões de código | na main | [#1](https://github.com/petzada/imobiliary/pull/1) e [#2](https://github.com/petzada/imobiliary/pull/2) | sonnet/high | verify 26/26 |
-| E01-02 App TanStack Start no Cloudflare Workers | em andamento |  | sonnet/high |  |
+| E01-02 App TanStack Start no Cloudflare Workers | PR aberto | [#8](https://github.com/petzada/imobiliary/pull/8) | sonnet/high | resolvendo conflito |
 | E01-03 CI/CD com preview por pull request | pendente | | | |
 | E01-04 Observabilidade base | pendente | | | |
-| E01-05 Worker de tiles (PMTiles) | em andamento |  | sonnet/high |  |
+| E01-05 Worker de tiles (PMTiles) | no épico | [#6](https://github.com/petzada/imobiliary/pull/6) | sonnet/high |  |
 | E01-06 Resolução de organização pelo domínio | pendente | | | |
 | E01-07 Disponibilidade e alertas (milestone M4) | pendente | | | |
 
@@ -47,7 +47,7 @@ Status: pendente · em andamento · PR aberto · no épico · na main · bloquea
 | Issue | Status | PR | Agente/modelo | Observações |
 |---|---|---|---|---|
 | E04-00 Build manual de Santo André (para a prova técnica) | pendente | | | |
-| E04-01 Recorte OSM por município | pendente | | | |
+| E04-01 Recorte OSM por município | em andamento |  | sonnet/high |  |
 | E04-02 Prédios Overture com altura | pendente | | | |
 | E04-03 Relevo | pendente | | | |
 | E04-04 Perfil Planetiler (base e prédios) | pendente | | | |
@@ -82,7 +82,7 @@ Status: pendente · em andamento · PR aberto · no épico · na main · bloquea
 | E06-03 Luz, sombra e oclusão | pendente | | | |
 | E06-04 Fachadas procedurais | pendente | | | |
 | E06-05 Árvores | pendente | | | |
-| E06-06 Pipeline de marcos (Blender → GLB) | pendente | | | |
+| E06-06 Pipeline de marcos (Blender → GLB) | em andamento |  | sonnet/high |  |
 | E06-07 Modelagem dos 14 marcos | pendente | | | |
 | E06-10 Carregador de marcos no mapa | pendente | | | |
 | E06-08 Qualidade adaptativa e renderização sob demanda | pendente | | | |
@@ -228,7 +228,7 @@ Status: pendente · em andamento · PR aberto · no épico · na main · bloquea
 | E20-01 Testes ponta a ponta | pendente | | | |
 | E20-02 Teste visual do mapa | pendente | | | |
 | E20-03 Telemetria de performance real | pendente | | | |
-| E20-04 Laboratório de aparelhos | em andamento |  | sonnet/high |  |
+| E20-04 Laboratório de aparelhos | na main | [#5](https://github.com/petzada/imobiliary/pull/5), [#7](https://github.com/petzada/imobiliary/pull/7) | sonnet/high | medição do gate M0 depende da E05-01; aparelhos físicos são tarefa humana |
 | E20-05 Revisão de performance (gate de cada milestone) | pendente | | | |
 | E20-06 Revisão de realismo e imersão (gate do M1 e do M5) | pendente | | | |
 | E20-07 Revisão de UX (gate de cada milestone com telas) | pendente | | | |
