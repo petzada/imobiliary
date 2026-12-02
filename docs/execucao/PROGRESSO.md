@@ -2,7 +2,7 @@
 
 - Milestone atual: **M0**
 - Épicos ativos: E01, E02, E04, E09
-- Próximo passo: E01-03/06, E02-05, E04-00/02/03, E05-01 (gate do M0)
+- Próximo passo: E04-00 e E05-01 (gate do M0), E02-07, E07-09, E09-02
 - Banco: Neon `imobiliary-dev` (`bold-sky-14955544`)
 - Remoto: https://github.com/petzada/imobiliary
 
@@ -15,9 +15,9 @@ Status: pendente · em andamento · PR aberto · no épico · na main · bloquea
 | E01-01 Monorepo e padrões de código | na main | [#1](https://github.com/petzada/imobiliary/pull/1) | sonnet/high |  |
 | E01-02 App TanStack Start no Cloudflare Workers | na main | [#8](https://github.com/petzada/imobiliary/pull/8), [#9](https://github.com/petzada/imobiliary/pull/9) | sonnet/high |  |
 | E01-03 CI/CD com preview por pull request | em andamento |  | sonnet/high |  |
-| E01-04 Observabilidade base | pendente | | | |
+| E01-04 Observabilidade base | em andamento |  | sonnet/high |  |
 | E01-05 Worker de tiles (PMTiles) | na main | [#6](https://github.com/petzada/imobiliary/pull/6), [#9](https://github.com/petzada/imobiliary/pull/9) | sonnet/high | teste instável sob carga em correção |
-| E01-06 Resolução de organização pelo domínio | em andamento |  | sonnet/high | inclui fila export.run, queueMessage e stubs no web |
+| E01-06 Resolução de organização pelo domínio | na main | [#24](https://github.com/petzada/imobiliary/pull/24), [#28](https://github.com/petzada/imobiliary/pull/28) | sonnet/high | stubs só com STUBS=demo |
 | E01-07 Disponibilidade e alertas (milestone M4) | pendente | | | |
 
 ## E02 — Banco de dados e contratos
@@ -117,7 +117,7 @@ Status: pendente · em andamento · PR aberto · no épico · na main · bloquea
 
 | Issue | Status | PR | Agente/modelo | Observações |
 |---|---|---|---|---|
-| E09-01 Autenticação | em andamento |  | sonnet/high |  |
+| E09-01 Autenticação | PR aberto | [#29](https://github.com/petzada/imobiliary/pull/29) | sonnet/high | resolvendo conflito com E01-06 |
 | E09-02 Organizações e papéis | pendente | | | |
 | E09-03 Onboarding | pendente | | | |
 | E09-04 Perfil e marca | pendente | | | |
