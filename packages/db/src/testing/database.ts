@@ -6,6 +6,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { Client, Pool } from 'pg';
 import { createDatabase, type Database } from '../client';
 import { directConnectionString, resolveDatabaseUrl } from '../env';
+import { generatePassword, loginUrl, saveLogin, type LoginKind } from '../logins';
 import { migrateUp } from '../migrator';
 
 export interface TestDatabaseHandle {
@@ -21,8 +22,8 @@ export interface TestDatabase extends TestDatabaseHandle {
   drop(): Promise<void>;
 }
 
-export function openTestDatabase(url: string): TestDatabaseHandle {
-  const pool = new Pool({ connectionString: url, max: 4 });
+export function openTestDatabase(url: string, max = 4): TestDatabaseHandle {
+  const pool = new Pool({ connectionString: url, max });
   // Conexão ociosa derrubada pelo servidor não pode derrubar o processo de teste.
   pool.on('error', () => undefined);
   return { url, pool, db: createDatabase(pool), close: () => pool.end() };
@@ -66,6 +67,50 @@ export async function createTestDatabase({ migrate = true } = {}): Promise<TestD
     drop: async () => {
       await handle.close();
       await drop();
+    },
+  };
+}
+
+async function asOwner<T>(run: (client: Client) => Promise<T>) {
+  const client = new Client({
+    connectionString: directConnectionString(resolveDatabaseUrl()),
+    connectionTimeoutMillis: 30_000,
+  });
+  await client.connect();
+  try {
+    return await run(client);
+  } finally {
+    await client.end();
+  }
+}
+
+/**
+ * Conexão com um login temporário de um papel: é assim que se prova o RLS (o dono do banco o
+ * ignora). `pooled` passa pelo pooler em modo transação da `DATABASE_URL`. `close()` apaga o login.
+ */
+export async function connectAs(
+  databaseUrl: string,
+  kind: LoginKind,
+  { pooled = false, max = 4 } = {},
+): Promise<TestDatabaseHandle & { role: string }> {
+  const role = `imobiliary_test_${kind}_${Date.now().toString(36)}_${randomBytes(4).toString('hex')}`;
+  const password = generatePassword();
+  // Se a execução morrer, o login que sobrar vence sozinho.
+  const validUntil = new Date(Date.now() + 24 * 60 * 60 * 1000);
+  await asOwner((client) => saveLogin(client, { name: role, kind, password, validUntil }));
+  const target = new URL(databaseUrl);
+  const server = new URL(pooled ? resolveDatabaseUrl() : databaseUrl);
+  server.pathname = target.pathname;
+  if (server.searchParams.get('sslmode') === 'require') {
+    server.searchParams.set('sslmode', 'verify-full');
+  }
+  const handle = openTestDatabase(loginUrl(server.toString(), role, password), max);
+  return {
+    ...handle,
+    role,
+    close: async () => {
+      await handle.close();
+      await asOwner((client) => client.query(`DROP ROLE IF EXISTS ${role}`));
     },
   };
 }

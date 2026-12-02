@@ -17,6 +17,16 @@ async function catalog({ pool }: TestDatabase) {
     UNION ALL SELECT 'tipo ' || nspname || '.' || typname FROM pg_type JOIN ns ON ns.oid = typnamespace
     UNION ALL SELECT 'funcao ' || nspname || '.' || proname FROM pg_proc JOIN ns ON ns.oid = pronamespace
     UNION ALL SELECT 'extensao ' || extname FROM pg_extension
+    UNION ALL SELECT 'politica ' || tablename || '.' || policyname FROM pg_policies
+    UNION ALL SELECT 'rls ' || nspname || '.' || relname FROM pg_class JOIN ns ON ns.oid = relnamespace
+      WHERE relrowsecurity
+    UNION ALL SELECT 'gatilho ' || tgname FROM pg_trigger WHERE NOT tgisinternal
+    UNION ALL SELECT 'privilegio ' || relname || ' ' || pg_get_userbyid(p.grantee) || ' ' || p.privilege_type
+      FROM pg_class JOIN ns ON ns.oid = relnamespace, aclexplode(relacl) p
+      WHERE pg_get_userbyid(p.grantee) LIKE 'imobiliary%'
+    UNION ALL SELECT 'coluna ' || relname || '.' || attname || ' ' || pg_get_userbyid(p.grantee) || ' ' || p.privilege_type
+      FROM pg_attribute JOIN pg_class c ON c.oid = attrelid JOIN ns ON ns.oid = c.relnamespace,
+      aclexplode(attacl) p WHERE pg_get_userbyid(p.grantee) LIKE 'imobiliary%'
     ORDER BY 1`);
   return rows.map((r) => r.item);
 }
