@@ -8,11 +8,15 @@
   "send_metrics": false,
   "workers_dev": false,
   // Ids e nomes de recursos são placeholders: nada foi criado na Cloudflare (ADR 0002).
+  // IA (E14): sem o segredo `ANTHROPIC_API_KEY`, `AI_SEM_CHAVE=gravado` faz dev e preview usarem a
+  // IA falsa; em prod, sem a chave, os trabalhos terminam em erro. `AI_MODEL_TEXT` e
+  // `AI_MODEL_PHOTOS` trocam o modelo (padrão: Haiku).
   // Bindings não são herdados: todo ambiente declara os seus. Hyperdrive: a mesma
   // configuração do apps/web, com o cache de consultas DESLIGADO (PRD §11.3).
   // Mensagem que esgota as 3 reentregas vai para a fila `-dlq` do ambiente.
   "env": {
     "dev": {
+      "vars": { "AI_SEM_CHAVE": "gravado" },
       "triggers": { "crons": ["0 6 * * *", "0 11 * * *"] },
       "hyperdrive": [
         {
@@ -71,6 +75,7 @@
       },
     },
     "preview": {
+      "vars": { "AI_SEM_CHAVE": "gravado" },
       "triggers": { "crons": ["0 6 * * *", "0 11 * * *"] },
       "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "PLACEHOLDER_HYPERDRIVE_ID_PREVIEW" }],
       "r2_buckets": [
