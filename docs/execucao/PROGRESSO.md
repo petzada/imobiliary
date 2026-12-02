@@ -1,7 +1,7 @@
 # Progresso da execução
 
 - Milestone atual: **M0**
-- Épicos ativos: E01, E02, E04, E09
+- Épicos ativos: E01, E02, E04, E06, E09, E18
 - Próximo passo: E04-00 e E05-01 (gate do M0), E02-07, E07-09, E09-02
 - Banco: Neon `imobiliary-dev` (`bold-sky-14955544`)
 - Remoto: https://github.com/petzada/imobiliary
@@ -14,8 +14,8 @@ Status: pendente · em andamento · PR aberto · no épico · na main · bloquea
 |---|---|---|---|---|
 | E01-01 Monorepo e padrões de código | na main | [#1](https://github.com/petzada/imobiliary/pull/1) | sonnet/high |  |
 | E01-02 App TanStack Start no Cloudflare Workers | na main | [#8](https://github.com/petzada/imobiliary/pull/8), [#9](https://github.com/petzada/imobiliary/pull/9) | sonnet/high |  |
-| E01-03 CI/CD com preview por pull request | em andamento |  | sonnet/high |  |
-| E01-04 Observabilidade base | em andamento |  | sonnet/high |  |
+| E01-03 CI/CD com preview por pull request | na main | [#33](https://github.com/petzada/imobiliary/pull/33) | sonnet/high | verify:full reprova por JS da vitrine 121.752 B > 120.000 B (correção na fila) |
+| E01-04 Observabilidade base | na main | [#38](https://github.com/petzada/imobiliary/pull/38), [#39](https://github.com/petzada/imobiliary/pull/39) | sonnet/high | só com Sentry/PostHog falsos |
 | E01-05 Worker de tiles (PMTiles) | na main | [#6](https://github.com/petzada/imobiliary/pull/6), [#9](https://github.com/petzada/imobiliary/pull/9) | sonnet/high | teste instável sob carga em correção |
 | E01-06 Resolução de organização pelo domínio | na main | [#24](https://github.com/petzada/imobiliary/pull/24), [#28](https://github.com/petzada/imobiliary/pull/28) | sonnet/high | stubs só com STUBS=demo |
 | E01-07 Disponibilidade e alertas (milestone M4) | pendente | | | |
@@ -28,9 +28,9 @@ Status: pendente · em andamento · PR aberto · no épico · na main · bloquea
 | E02-02 Isolamento por organização (RLS) | na main | [#20](https://github.com/petzada/imobiliary/pull/20), [#27](https://github.com/petzada/imobiliary/pull/27), [#22](https://github.com/petzada/imobiliary/pull/22) | sonnet/high; revisão opus/medium | correções pendentes: semente do deslocamento por local, rua sem vírgula, domínio e assinatura só por jobs |
 | E02-03 Contratos de entidades (Zod) | na main | [#3](https://github.com/petzada/imobiliary/pull/3), [#13](https://github.com/petzada/imobiliary/pull/13) | sonnet/high |  |
 | E02-04 Localização pública por nível | na main | [#21](https://github.com/petzada/imobiliary/pull/21), [#22](https://github.com/petzada/imobiliary/pull/22) | sonnet/high | Hyperdrive real só no 1º deploy |
-| E02-05 Seed de demonstração e fixtures | em andamento |  | sonnet/high |  |
+| E02-05 Seed de demonstração e fixtures | na main | [#31](https://github.com/petzada/imobiliary/pull/31), [#32](https://github.com/petzada/imobiliary/pull/32) | sonnet/high | neondb semeado |
 | E02-06 Contratos de API, server functions e eventos | na main | [#14](https://github.com/petzada/imobiliary/pull/14) | sonnet/high | contratos congelados (ADR 0003) |
-| E02-07 Backup diário e restauração | pendente | | | |
+| E02-07 Backup diário e restauração | em andamento |  | sonnet/high | junto das correções de localização da revisão |
 
 ## E03 — Design system (Samara adaptado)
 
@@ -117,8 +117,8 @@ Status: pendente · em andamento · PR aberto · no épico · na main · bloquea
 
 | Issue | Status | PR | Agente/modelo | Observações |
 |---|---|---|---|---|
-| E09-01 Autenticação | PR aberto | [#29](https://github.com/petzada/imobiliary/pull/29) | sonnet/high | resolvendo conflito com E01-06 |
-| E09-02 Organizações e papéis | pendente | | | |
+| E09-01 Autenticação | no épico | [#29](https://github.com/petzada/imobiliary/pull/29) | sonnet/high | Resend, Turnstile e Google atrás de interfaces |
+| E09-02 Organizações e papéis | em andamento |  | sonnet/high |  |
 | E09-03 Onboarding | pendente | | | |
 | E09-04 Perfil e marca | pendente | | | |
 | E09-05 Painel instalável (PWA) | pendente | | | |
@@ -213,7 +213,7 @@ Status: pendente · em andamento · PR aberto · no épico · na main · bloquea
 | E18-02 Direitos do titular | pendente | | | |
 | E18-03 Páginas legais | pendente | | | |
 | E18-04 Retenção e auditoria | pendente | | | |
-| E18-05 Checagens legais automáticas | pendente | | | |
+| E18-05 Checagens legais automáticas | em andamento |  | sonnet/high |  |
 
 ## E19 — Site de vendas do Imobiliary
 

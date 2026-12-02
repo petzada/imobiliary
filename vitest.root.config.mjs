@@ -1,6 +1,5 @@
-import { defineConfig } from 'vitest/config';
+import { defineConfig, mergeConfig } from 'vitest/config';
+import shared from './vitest.shared.ts';
 
-// Testes da raiz. Os pacotes usam o Vitest sem configuração própria.
-export default defineConfig({
-  test: { include: ['scripts/**/*.test.mjs'] },
-});
+// Testes da raiz.
+export default mergeConfig(shared, defineConfig({ test: { include: ['scripts/**/*.test.mjs'] } }));
