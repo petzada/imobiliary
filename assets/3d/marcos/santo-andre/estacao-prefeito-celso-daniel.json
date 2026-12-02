@@ -1,0 +1,41 @@
+{
+  "id": "estacao-prefeito-celso-daniel",
+  "nome": "Estação Prefeito Celso Daniel–Santo André",
+  "municipio": { "ibge": "3547809", "nome": "Santo André" },
+  "lat": -23.652099,
+  "lon": -46.528071,
+  "rotacao": 53.85,
+  "escala": 1,
+  "arquivo": "estacao-prefeito-celso-daniel.glb",
+  "status": "inicial",
+  "fontes": [
+    "Plantas, trilhos e passarela: © OpenStreetMap contributors (ODbL), extração de 2026-12-02 em prototype/data/santo-andre.json",
+    "Alturas e fachadas estimadas; falta conferir com fotos de referência (E06-07)"
+  ],
+  "ocultar": [
+    [
+      [-46.528353, -23.652111],
+      [-46.528073, -23.652462],
+      [-46.5282, -23.652547],
+      [-46.52848, -23.652196]
+    ],
+    [
+      [-46.529174, -23.651072],
+      [-46.527832, -23.652754],
+      [-46.527885, -23.65279],
+      [-46.529227, -23.651107]
+    ],
+    [
+      [-46.529088, -23.651018],
+      [-46.527689, -23.652772],
+      [-46.527743, -23.652808],
+      [-46.529142, -23.651054]
+    ],
+    [
+      [-46.528982, -23.650942],
+      [-46.52758, -23.6527],
+      [-46.527628, -23.652732],
+      [-46.52903, -23.650974]
+    ]
+  ]
+}
