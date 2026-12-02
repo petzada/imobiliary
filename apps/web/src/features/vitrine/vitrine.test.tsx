@@ -76,4 +76,18 @@ describe('card', () => {
     expect(html).not.toContain('<img');
     expect(texto(html)).toContain('Sem foto');
   });
+
+  it('é um link para o endereço canônico; o card aberto fica marcado', () => {
+    const fechado = renderToStaticMarkup(<Cartao imovel={card('a1')} />);
+    expect(fechado).toContain('href="/apartamento-de-2-dormitorios-perto-do-paco-municipal-MTA1"');
+    expect(fechado).not.toContain('aria-current');
+    const aberto = renderToStaticMarkup(<Cartao imovel={card('a1')} atual />);
+    expect(aberto).toContain('aria-current="true"');
+  });
+
+  it('só o primeiro card carrega a foto com prioridade', () => {
+    expect(renderToStaticMarkup(<Cartao imovel={card('a2')} prioridade />)).toMatch(
+      /<img[^>]*loading="eager"/,
+    );
+  });
 });

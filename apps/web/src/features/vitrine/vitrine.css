@@ -347,3 +347,92 @@
     height: 72px;
   }
 }
+
+/* E07-02: barra de filtros, estados do card e painel de filtros */
+.vt-barra {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+.vt-barra .vt-lista-titulo {
+  flex: 1;
+  min-width: 0;
+}
+.vt-barra .ui-chip {
+  min-height: 44px;
+  padding: var(--space-6) var(--space-12);
+}
+.vt-lista > li[hidden] {
+  display: none;
+}
+/* Fora da tela o navegador não desenha o card: 500 imóveis custam o mesmo que 10. */
+.vt-lista > li {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px auto 106px;
+}
+.vt-card {
+  transition: box-shadow var(--duration-fast) var(--ease-out);
+}
+.vt-card:hover,
+[data-realce] > .vt-card {
+  box-shadow: var(--shadow-sm);
+}
+.vt-card[aria-current] {
+  box-shadow: inset 0 0 0 2px var(--color-action);
+  background: var(--color-action-soft);
+}
+.vt-card-texto > span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.vt-vazio {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-12);
+}
+.vt-vazio p {
+  margin: 0;
+}
+.vt-filtros {
+  display: grid;
+  gap: var(--space-18);
+}
+.vt-filtro {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.vt-filtro legend {
+  margin-bottom: var(--space-6);
+  padding: 0;
+  font-size: var(--text-caption);
+  font-weight: var(--font-weight-medium);
+}
+.vt-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.vt-par {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-12);
+}
+.vt-filtros-acoes {
+  position: sticky;
+  bottom: calc(-1 * var(--space-24));
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-12);
+  margin: 0 calc(-1 * var(--space-24)) calc(-1 * var(--space-24));
+  padding: var(--space-12) var(--space-24);
+  background: var(--color-bg);
+  box-shadow: 0 -0.5px 0 var(--color-border);
+}
+.vt-carregando {
+  display: grid;
+  gap: var(--space-12);
+  width: min(380px, 100vw);
+  padding: var(--space-12);
+}
