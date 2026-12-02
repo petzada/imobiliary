@@ -1,0 +1,23 @@
+{
+  "name": "@imobiliary/assets-3d",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./manifesto": "./src/manifesto.ts",
+    "./marcos/*": "./marcos/*"
+  },
+  "scripts": {
+    "gerar": "node scripts/gerar.ts",
+    "validar": "node scripts/validar.ts",
+    "ver": "node scripts/ver.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/three": "0.187.0",
+    "gltfpack": "1.3.0",
+    "three": "0.187.0"
+  }
+}

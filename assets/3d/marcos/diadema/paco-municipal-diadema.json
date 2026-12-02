@@ -1,0 +1,28 @@
+{
+  "id": "paco-municipal-diadema",
+  "nome": "Paço Municipal de Diadema",
+  "municipio": {
+    "ibge": "3513801",
+    "nome": "Diadema"
+  },
+  "lat": -23.686391,
+  "lon": -46.611378,
+  "rotacao": 293.6,
+  "escala": 1,
+  "arquivo": "paco-municipal-diadema.glb",
+  "status": "inicial",
+  "fontes": [
+    "Contorno: © OpenStreetMap contributors (ODbL), área da Prefeitura, Overpass em 2026-12-02",
+    "Estrutura de concreto aparente a partir de fotos públicas de imprensa do prédio da Prefeitura, vistas só como referência; confirmar a ala que permanece após a demolição de 2024"
+  ],
+  "ocultar": [
+    [
+      [-46.611294, -23.686272],
+      [-46.611064, -23.686323],
+      [-46.61123, -23.686687],
+      [-46.611726, -23.686487],
+      [-46.611648, -23.686282],
+      [-46.611342, -23.686387]
+    ]
+  ]
+}
