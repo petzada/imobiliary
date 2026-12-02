@@ -205,7 +205,11 @@ describe('cache de edge', () => {
 
   it('pedido com cookie ou credencial não lê nem grava o cache', async () => {
     const path = `${PORTFOLIO}?vagas=1`;
-    for (const headers of [{ cookie: 'sessao=abc' }, { authorization: 'Bearer abc' }]) {
+    const identified: Record<string, string>[] = [
+      { cookie: 'sessao=abc' },
+      { authorization: 'Bearer abc' },
+    ];
+    for (const headers of identified) {
       const result = await get(path, 'alfa', headers);
       expect(result.cache).toBe('BYPASS');
       expect(result.headers.get('cache-control')).toBe('private, no-store');

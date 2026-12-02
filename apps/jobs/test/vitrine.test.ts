@@ -5,7 +5,10 @@ import { onCoveragePublished, onListingChanged, onListingPublished } from '../sr
 import { cacheApiPurger, purgerFor, zonePurger } from '../src/vitrine/purge';
 import { sample } from './samples';
 
-const ok = () => Promise.resolve(Response.json({ success: true }));
+const zone = () =>
+  vi.fn<(url: string, init: RequestInit) => Promise<Response>>(() =>
+    Promise.resolve(Response.json({ success: true })),
+  );
 const context = (env: object = {}) => ({ env, messageId: 'm', attempts: 1 }) as JobContext;
 const deploy = { CF_PURGE_ZONE_ID: 'zona', CF_PURGE_TOKEN: 'token-de-teste' };
 
@@ -22,7 +25,7 @@ afterEach(() => {
 
 describe('purge por marca na zona (deploy)', () => {
   it('pede à API da zona as marcas, com o token', async () => {
-    const send = vi.fn((_url: string, _init: RequestInit) => ok());
+    const send = zone();
     await zonePurger({ zoneId: 'zona', token: 'token-de-teste', fetch: send }).purge(['org-a']);
     const [url, init] = send.mock.calls[0]!;
     expect(url).toBe('https://api.cloudflare.com/client/v4/zones/zona/purge_cache');
@@ -45,7 +48,7 @@ describe('purge por marca na zona (deploy)', () => {
   });
 
   it('com os segredos, os consumidores usam a zona; com um só, falham', async () => {
-    const send = vi.fn((_url: string, _init: RequestInit) => ok());
+    const send = zone();
     vi.stubGlobal('fetch', send);
     await onListingChanged(sample('listing.changed'), context(deploy));
     expect(send.mock.calls[0]?.[1].body).toBe('{"tags":["org-org-1"]}');
@@ -56,7 +59,7 @@ describe('purge por marca na zona (deploy)', () => {
 
 describe('purge local, pela Cache API', () => {
   it('grava o instante no marcador de cada marca', async () => {
-    await cacheApiPurger({ put } as unknown as Cache, () => 1234).purge(['org-a', 'org-b']);
+    await cacheApiPurger({ put }, () => 1234).purge(['org-a', 'org-b']);
     expect(put.mock.calls.map(([key]) => key)).toEqual(['org-a', 'org-b'].map(vitrinePurgeMarker));
     expect(await put.mock.calls[0]![1].text()).toBe('1234');
     expect(put.mock.calls[0]![1].headers.get('cache-control')).toBe('public, max-age=120');
