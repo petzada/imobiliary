@@ -6,8 +6,6 @@ import { parseEnv } from 'node:util';
 
 import { describe, expect, it } from 'vitest';
 
-import { gerarVapid, gravarVapid } from '../scripts/gera-vapid.mjs';
-import { endpointAceito } from '../src/server/notifications/inscricoes';
 import {
   cifrar,
   deBase64Url,
@@ -16,7 +14,9 @@ import {
   vapidDe,
   webPush,
   type PushSender,
-} from '../src/server/notifications/web-push';
+} from '@imobiliary/shared/notify';
+import { gerarVapid, gravarVapid } from '../scripts/gera-vapid.mjs';
+import { endpointAceito } from '../src/server/notifications/inscricoes';
 import { conferirVapid, criarAparelho } from './push-apoio';
 
 const aviso = { titulo: 'Novo contato', texto: 'Casa na Rua das Acácias', caminho: '/leads' };
@@ -97,11 +97,13 @@ describe('envio', () => {
     }
     for (const status of [302, 429, 500]) {
       const falha = (await remetente(status)).sender.enviar(inscricao, aviso);
-      await expect(falha).rejects.toThrow(`Serviço de push respondeu ${status}`);
+      await expect(falha).rejects.toMatchObject({ codigo: `push_${status}` });
       await expect(falha).rejects.not.toThrow(/aparelho-de-teste/);
     }
     const grande = { ...aviso, texto: 'a'.repeat(4000) };
-    await expect((await remetente()).sender.enviar(inscricao, grande)).rejects.toThrow('grande');
+    await expect((await remetente()).sender.enviar(inscricao, grande)).rejects.toMatchObject({
+      codigo: 'push_aviso_grande',
+    });
   });
 
   it('a implementação falsa guarda o que seria enviado', async () => {
