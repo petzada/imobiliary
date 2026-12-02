@@ -1,6 +1,7 @@
 // Localização pública por nível (E02-04, D3, RF-33, RF-53, RNF-20).
 import {
   APPROXIMATE_RADIUS_M,
+  hasHouseNumber,
   PublicLocation,
   ufFromCodigoIbge,
 } from '@imobiliary/shared/contracts';
@@ -19,6 +20,8 @@ const SECRET = { numero: '9137', complemento: 'apto 4242', cep: '09015777' };
 /** Rua a uns 60 m ao norte, de leste a oeste; o meio fica em lon -46.5300. */
 const STREET = 'LINESTRING(-46.5320 -23.6629, -46.5280 -23.6629)';
 const MIDDLE = { lon: -46.53, lat: -23.6629 };
+/** Menor afastamento do ponto publicado no nível "rua". */
+const STREET_MIN_M = 60;
 
 let owner: TestDatabase;
 let app: Awaited<ReturnType<typeof connectAs>>;
@@ -62,6 +65,8 @@ async function addListing(
 beforeAll(async () => {
   owner = await createTestDatabase();
   app = await connectAs(owner.url, 'app');
+  // Segredo, organizações e coordenadas fixos: o mesmo ponto publicado em toda execução.
+  await owner.pool.query(`UPDATE app.sal_localizacao SET sal = sha256('teste')`);
   a = await seedOrg(owner.db, 'a');
   b = await seedOrg(owner.db, 'b');
   const street = (id: string, nome: string, geom: string) => ({
@@ -72,12 +77,17 @@ beforeAll(async () => {
     codigoIbge: '3547809',
     versao: '1',
   });
-  await owner.db
-    .insert(schema.streetSegment)
-    .values([
-      street('perto', 'Rua das Figueiras', STREET),
-      street('longe', 'Rua Distante', 'LINESTRING(-46.5320 -23.6650, -46.5280 -23.6650)'),
-    ]);
+  await owner.db.insert(schema.streetSegment).values([
+    street('perto', 'Rua das Figueiras', STREET),
+    street('longe', 'Rua Distante', 'LINESTRING(-46.5320 -23.6650, -46.5280 -23.6650)'),
+    // Quadra curta (40 m) e a quadra seguinte da mesma rua, 100 m a leste.
+    street('curta-1', 'Rua Curta', 'LINESTRING(-46.5002 -23.7000, -46.4998 -23.7000)'),
+    street('curta-2', 'Rua Curta', 'LINESTRING(-46.4992 -23.7000, -46.4988 -23.7000)'),
+    street('vizinha', 'Rua Vizinha', 'LINESTRING(-46.5002 -23.7008, -46.4998 -23.7008)'),
+    // Rua sem saída, de 40 m, sem continuação.
+    street('beco', 'Beco', 'LINESTRING(-46.4802 -23.7000, -46.4798 -23.7000)'),
+    street('comprida', 'Rua Comprida', 'LINESTRING(-46.4620 -23.7000, -46.4580 -23.7000)'),
+  ]);
   await addListing('APROX');
   await addListing('RUA', { nivelLocalizacao: 'rua', rua: 'Rua das Figueiras, 9137' });
   await addListing('EXATA', { nivelLocalizacao: 'exata' });
@@ -143,7 +153,16 @@ describe('view pública', () => {
 
   it('nos níveis rua e aproximada, nada da resposta revela o endereço exato', async () => {
     for (const codigo of ['APROX', 'RUA', 'VENDIDO']) {
-      const text = JSON.stringify(await publicRow(codigo));
+      // Ids aleatórios e datas podem conter os mesmos dígitos por acaso, e um ponto deslocado pode
+      // repetir a latitude exata em 6 casas (rumo leste ou oeste): os ids são conferidos por
+      // igualdade e o ponto, pela distância em metros. Todo o resto é procurado como texto.
+      const { id, responsavelId, geomPublica, publicadoEm, atualizadoEm, ...rest } =
+        (await publicRow(codigo))!;
+      expect([id, responsavelId]).toEqual([ids[codigo], a.userId]);
+      expect([publicadoEm, atualizadoEm].every((value) => value instanceof Date)).toBe(true);
+      const minimum = codigo === 'RUA' ? STREET_MIN_M : 150;
+      expect(await meters(EXACT, geomPublica), codigo).toBeGreaterThanOrEqual(minimum);
+      const text = JSON.stringify(rest);
       for (const secret of [
         ...Object.values(SECRET),
         'predio-overture',
@@ -242,30 +261,35 @@ describe('ponto publicado', () => {
     expect((await publicRow('APROX'))!.geomPublica).toEqual(first);
   });
 
-  it('espalha os imóveis do mesmo endereço sempre dentro do anel', async () => {
+  it('espalha locais diferentes sempre dentro do anel, em todas as direções', async () => {
+    // 300 locais a cerca de 200 m uns dos outros: cada um tem o próprio deslocamento.
     await owner.pool.query(
       `INSERT INTO listing (org_id, responsavel_id, codigo, geom)
-       SELECT $1, $2, 'MASSA' || n, ST_SetSRID(ST_MakePoint($3, $4), 4326) FROM generate_series(1, 300) n`,
-      [b.orgId, b.userId, EXACT.lon, EXACT.lat],
+       SELECT $1, $2, 'MASSA' || n,
+         ST_SetSRID(ST_MakePoint(-46.40 + (n % 20) * 0.002, -23.80 + (n / 20) * 0.002), 4326)
+       FROM generate_series(0, 299) n`,
+      [b.orgId, b.userId],
     );
     const { rows } = await owner.pool.query<Record<string, number>>(
       `SELECT min(ST_Distance(geom::geography, geom_publica::geography)) AS min,
          max(ST_Distance(geom::geography, geom_publica::geography)) AS max,
-         count(DISTINCT ST_AsText(geom_publica))::int AS pontos,
+         count(DISTINCT round(degrees(ST_Azimuth(geom::geography, geom_publica::geography))))::int AS rumos,
          count(DISTINCT floor(degrees(ST_Azimuth(geom::geography, geom_publica::geography)) / 90))::int AS quadrantes
        FROM listing WHERE codigo LIKE 'MASSA%'`,
     );
-    const { min, max, pontos, quadrantes } = rows[0]!;
+    const { min, max, rumos, quadrantes } = rows[0]!;
     expect(min).toBeGreaterThanOrEqual(150);
     expect(max).toBeLessThanOrEqual(400);
     expect(max! - min!).toBeGreaterThan(150);
-    expect([pontos, quadrantes]).toEqual([300, 4]);
+    expect(rumos).toBeGreaterThan(150);
+    expect(quadrantes).toBe(4);
   });
 
   it('o deslocamento depende de um segredo que nenhum papel lê', async () => {
     const attempts = [
       'SELECT sal FROM app.sal_localizacao',
-      `SELECT app.deslocar_ponto('x', ST_SetSRID(ST_MakePoint(0, 0), 4326))`,
+      'SELECT geom FROM app.ancora_localizacao',
+      `SELECT app.deslocar_ponto('x', ST_SetSRID(ST_MakePoint(0, 0), 4326), NULL)`,
     ];
     for (const text of attempts) {
       await expect(app.pool.query(text)).rejects.toMatchObject({ code: '42501' });
@@ -278,6 +302,46 @@ describe('ponto publicado', () => {
     await owner.pool.query(`UPDATE app.sal_localizacao SET sal = sha256('outro')`);
     await update('APROX', { geom: EXACT });
     expect(await publicPoint('APROX')).not.toEqual(before);
+    // Os pontos gravados daqui em diante usam o segredo fixo, e tudo é recalculado com ele.
+    await owner.pool.query(`UPDATE app.sal_localizacao SET sal = sha256('teste')`);
+    await owner.pool.query('UPDATE listing SET geom_publica = NULL');
+    expect(await publicPoint('APROX')).toEqual(before);
+  });
+
+  it('rua: nunca quase em frente; usa outro ponto da mesma rua ou desloca', async () => {
+    const published = async (codigo: string, geom: { lon: number; lat: number }) => {
+      await addListing(codigo, { nivelLocalizacao: 'rua', geom });
+      const point = await publicPoint(codigo);
+      return { point, distance: await meters(geom, point) };
+    };
+    // Em frente ao meio de uma quadra curta: vai para o meio da quadra seguinte da mesma rua.
+    const short = await published('CURTA', { lon: -46.5, lat: -23.69985 });
+    expect(await meters(short.point, { lon: -46.499, lat: -23.7 })).toBeLessThan(1);
+    // Em frente ao meio de uma rua comprida: um quarto dela.
+    const long = await published('COMPRIDA', { lon: -46.46, lat: -23.69985 });
+    expect(Math.abs(Math.abs(long.point.lon + 46.46) - 0.001)).toBeLessThan(0.00001);
+    expect(long.point.lat).toBeCloseTo(-23.7, 5);
+    // Rua curta sem alternativa: deslocamento.
+    const alley = await published('BECO', { lon: -46.48, lat: -23.69985 });
+    expect(alley.distance).toBeGreaterThanOrEqual(150);
+    expect(alley.distance).toBeLessThanOrEqual(400);
+    for (const { distance } of [short, long]) expect(distance).toBeGreaterThanOrEqual(STREET_MIN_M);
+  });
+
+  it('rua: em volta de uma quadra curta, o ponto fica sempre a 60 m ou mais', async () => {
+    await owner.pool.query(
+      `INSERT INTO listing (org_id, responsavel_id, codigo, nivel_localizacao, geom)
+       SELECT $1, $2, 'QUADRA' || x || 'Y' || y, 'rua',
+         ST_SetSRID(ST_MakePoint(-46.5008 + x * 0.0001, -23.7006 + y * 0.0001), 4326)
+       FROM generate_series(0, 20) x, generate_series(0, 12) y`,
+      [b.orgId, b.userId],
+    );
+    const { rows } = await owner.pool.query<{ min: number; total: number }>(
+      `SELECT min(ST_Distance(geom::geography, geom_publica::geography)) AS min, count(*)::int AS total
+       FROM listing WHERE codigo LIKE 'QUADRA%'`,
+    );
+    expect(rows[0]!.total).toBe(273);
+    expect(rows[0]!.min).toBeGreaterThanOrEqual(STREET_MIN_M);
   });
 
   it('rua: o meio do trecho mais próximo; sem rua por perto, desloca', async () => {
@@ -295,6 +359,158 @@ describe('ponto publicado', () => {
   it('sem coordenada não há ponto publicado', async () => {
     const row = await addListing('VAZIO', { geom: null, geomPublica: EXACT });
     expect(row.geomPublica).toBeNull();
+  });
+});
+
+describe('mesmo local, mesmo deslocamento (a média não revela o ponto)', () => {
+  const SPOT = { lon: -46.7, lat: -23.5 };
+  /** Metros ao norte e a leste do local, aproximadamente. */
+  const near = (north: number, east = 0) => ({
+    lon: SPOT.lon + east / 102_090,
+    lat: SPOT.lat + north / 110_760,
+  });
+  /** Sem o prédio padrão das outras provas: aqui o que agrupa é a distância. */
+  const addAt = (
+    codigo: string,
+    geom: { lon: number; lat: number },
+    values: Partial<typeof listing.$inferInsert> = {},
+    org = a,
+  ) => addListing(codigo, { geom, buildingRef: null, ...values }, org);
+  /** Vetor do deslocamento: do ponto exato ao publicado. */
+  async function offset(codigo: string) {
+    const { rows } = await owner.pool.query<{ metros: number; rumo: number }>(
+      `SELECT ST_Distance(geom::geography, geom_publica::geography) AS metros,
+         degrees(ST_Azimuth(geom::geography, geom_publica::geography)) AS rumo
+       FROM listing WHERE id = $1`,
+      [ids[codigo]],
+    );
+    return rows[0]!;
+  }
+  async function expectSame(codigo: string, reference: string) {
+    const [got, want] = [await offset(codigo), await offset(reference)];
+    expect(Math.abs(got.metros - want.metros), codigo).toBeLessThan(0.5);
+    expect(Math.abs(got.rumo - want.rumo), codigo).toBeLessThan(0.1);
+  }
+  const differ = async (codigo: string, reference: string) => {
+    const [got, want] = [await offset(codigo), await offset(reference)];
+    return Math.abs(got.metros - want.metros) > 0.5 || Math.abs(got.rumo - want.rumo) > 0.1;
+  };
+
+  it('imóveis no mesmo ponto publicam o mesmo ponto', async () => {
+    await addAt('UNID1', SPOT);
+    await addAt('UNID2', SPOT);
+    expect(await publicPoint('UNID2')).toEqual(await publicPoint('UNID1'));
+    const { metros } = await offset('UNID1');
+    expect(metros).toBeGreaterThanOrEqual(150);
+    expect(metros).toBeLessThanOrEqual(400);
+  });
+
+  it('pontos quase iguais, em qualquer direção, dividem o deslocamento', async () => {
+    const pins = [near(1), near(-25), near(40, 30), near(0, -75), near(75)];
+    for (const [i, geom] of pins.entries()) {
+      await addAt(`PERTO${i}`, geom);
+      await expectSame(`PERTO${i}`, 'UNID1');
+    }
+  });
+
+  it('o mesmo prédio divide o deslocamento mesmo com pinos afastados', async () => {
+    await addAt('TORRE1', near(1000), { buildingRef: 'predio-9' });
+    await addAt('TORRE2', near(1150), { buildingRef: 'predio-9' });
+    await addAt('SOLTO', near(1150, 150));
+    await expectSame('TORRE2', 'TORRE1');
+    expect(await differ('SOLTO', 'TORRE1')).toBe(true);
+    // Identificador repetido a quilômetros não junta nada.
+    await addAt('LONGE', near(5000), { buildingRef: 'predio-9' });
+    expect(await differ('LONGE', 'TORRE1')).toBe(true);
+  });
+
+  it('recalcular não muda ponto nenhum, mesmo depois de surgirem âncoras vizinhas', async () => {
+    // MEIO está a 70 m da primeira âncora e a 20 m de uma criada depois (a de DEPOIS).
+    await addAt('MEIO', near(-70));
+    await addAt('DEPOIS', near(-90));
+    expect(await differ('DEPOIS', 'UNID1')).toBe(true);
+    const snapshot = async () => {
+      const { rows } = await owner.pool.query<{ id: string; p: string | null }>(
+        'SELECT id, ST_AsText(geom_publica) AS p FROM listing ORDER BY id',
+      );
+      return rows;
+    };
+    const before = await snapshot();
+    await owner.pool.query('UPDATE listing SET geom_publica = NULL');
+    expect(await snapshot()).toEqual(before);
+    await expectSame('MEIO', 'UNID1');
+  });
+
+  it('outra organização no mesmo ponto não revela o deslocamento desta', async () => {
+    await addAt('ALHEIO', SPOT, {}, b);
+    expect(await publicPoint('ALHEIO')).not.toEqual(await publicPoint('UNID1'));
+  });
+
+  it('gravações simultâneas num local novo criam uma âncora só', async () => {
+    const geom = near(-3000);
+    const codes = ['SIMUL1', 'SIMUL2', 'SIMUL3'];
+    await Promise.all(codes.map((codigo) => addAt(codigo, geom)));
+    await expectSame('SIMUL2', 'SIMUL1');
+    await expectSame('SIMUL3', 'SIMUL1');
+    const { rows } = await owner.pool.query<{ n: number }>(
+      `SELECT count(*)::int AS n FROM app.ancora_localizacao
+       WHERE ST_DWithin(geom::geography, ST_SetSRID(ST_MakePoint($1, $2), 4326)::geography, 5)`,
+      [geom.lon, geom.lat],
+    );
+    expect(rows[0]!.n).toBe(1);
+  });
+});
+
+describe('rua publicada sem número', () => {
+  it.each([
+    ['Av. Brasil 1500', 'Av. Brasil'],
+    ['Av. Brasil, 1500', 'Av. Brasil'],
+    ['Rua Laura nº 120', 'Rua Laura'],
+    ['Rua Laura 120A', 'Rua Laura'],
+    ['Rua Laura 12 fundos', 'Rua Laura'],
+    ['Rua Laura - 120', 'Rua Laura'],
+    ['Rua Laura (120)', 'Rua Laura'],
+    ['Rua Laura 120 - Centro', 'Rua Laura'],
+    ['Rua Laura 120 Centro', 'Rua Laura'],
+    ['Rua Laura casa 2', 'Rua Laura'],
+    ['Rua das Figueiras 9137 apto 4242', 'Rua das Figueiras'],
+    ['Alameda São Caetano 1.200', 'Alameda São Caetano'],
+    ['Rua A 120', 'Rua A'],
+    ['Rua 7 120', 'Rua 7'],
+    ['Rua 7 de Setembro 450', 'Rua 7 de Setembro'],
+    ['Rodovia SP-122 1500', 'Rodovia SP-122'],
+    ['Rodovia BR 116 2000', 'Rodovia BR 116'],
+    ['Rodovia Anchieta km 23,5', 'Rodovia Anchieta'],
+    ['Rodovia dos Imigrantes km 20', 'Rodovia dos Imigrantes'],
+    ['1500', null],
+    ['Rua 7 de Setembro', 'Rua 7 de Setembro'],
+    ['Rua 25 de Março', 'Rua 25 de Março'],
+    ['25 de Março', '25 de Março'],
+    ['Avenida 9 de Julho', 'Avenida 9 de Julho'],
+    ['Rua 1º de Maio', 'Rua 1º de Maio'],
+    ['Rua 14 Bis', 'Rua 14 Bis'],
+    ['Praça dos 3 Poderes', 'Praça dos 3 Poderes'],
+    ['Rua 3', 'Rua 3'],
+    ['Rua 1500', 'Rua 1500'],
+    ['Rua Projetada 5', 'Rua Projetada 5'],
+    ['Quadra 104', 'Quadra 104'],
+    ['Rodovia SP-122', 'Rodovia SP-122'],
+    ['Rodovia SP 122', 'Rodovia SP 122'],
+    ['Rodovia BR 116', 'Rodovia BR 116'],
+    ['Rua Coronel Fernando Prestes', 'Rua Coronel Fernando Prestes'],
+  ])('%s → %s', async (typed, expected) => {
+    const { rows } = await owner.pool.query<{ rua: string | null }>(
+      'SELECT app.rua_sem_numero($1) AS rua',
+      [typed],
+    );
+    expect(rows[0]!.rua).toBe(expected);
+    // O que sai sempre passa no contrato público.
+    expect(hasHouseNumber(rows[0]!.rua ?? '')).toBe(false);
+  });
+
+  it('a view aplica a regra', async () => {
+    await addListing('SEMVIRGULA', { nivelLocalizacao: 'exata', rua: 'Av. Brasil 1500' });
+    expect((await publicRow('SEMVIRGULA'))!.rua).toBe('Av. Brasil');
   });
 });
 

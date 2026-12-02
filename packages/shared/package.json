@@ -8,6 +8,7 @@
     ".": "./src/index.ts",
     "./contracts": "./src/contracts/index.ts",
     "./format": "./src/format/index.ts",
+    "./legal": "./src/legal/index.ts",
     "./stubs": "./src/stubs/index.ts"
   },
   "scripts": {

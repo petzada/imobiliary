@@ -44,6 +44,8 @@ export async function seedOrg(db: Database, tag: string) {
   const [org] = await db
     .insert(schema.organization)
     .values({
+      // Fixo: o deslocamento do ponto publicado depende da organização.
+      id: `org-teste-${tag}`,
       nome: `Org ${tag}`,
       slug: `org-${tag}`,
       statusConta: 'ativa',

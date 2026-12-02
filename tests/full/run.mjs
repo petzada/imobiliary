@@ -1,6 +1,7 @@
-// Parte do `verify:full` que precisa do app no ar (rodar depois do build, com `--import tsx`):
-// banco temporário migrado, `wrangler dev` local, Playwright, Lighthouse CI e perf do mapa.
-// Uso: run.mjs [e2e|lighthouse|mapa [argumentos do Playwright]]
+// O que precisa do app no ar (rodar depois do build, com `--import tsx`): banco temporário
+// migrado, `wrangler dev` local, checagens legais no DOM, Playwright, Lighthouse CI e perf do mapa.
+// O `verify` pede só o passo `legal`; o `verify:full`, todos.
+// Uso: run.mjs [legal|e2e|lighthouse|mapa [argumentos do Playwright]]
 import { existsSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
@@ -8,6 +9,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { connectAs, createTestDatabase } from '@imobiliary/db/testing';
 import { chromium } from 'playwright';
 import { runNode } from '../../scripts/process.mjs';
+import { checarLegal } from '../legal/dom.ts';
+import { lerRotasLegais } from '../legal/rotas.ts';
 import { testarMapa } from '../mapa/perf.mjs';
 import { subirApp } from './app.mjs';
 import { lerRotas } from './rotas.mjs';
@@ -62,6 +65,7 @@ async function semear(url) {
 }
 
 const PASSOS = {
+  legal: (base) => checarLegal(base),
   e2e: (base, args) => playwright(base, args),
   lighthouse,
   mapa: (base) => testarMapa(base, lerRotas()),
@@ -70,6 +74,12 @@ const PASSOS = {
 const [pedido, ...args] = process.argv.slice(2).filter((a) => a !== '--');
 if (pedido && !PASSOS[pedido]) throw new Error(`Passo desconhecido: ${pedido}`);
 const nomes = pedido ? [pedido] : Object.keys(PASSOS);
+
+// Sem tela legal registrada não há app a subir: o passo só avisa que ficou sem alvo.
+if (pedido === 'legal' && !lerRotasLegais().length) {
+  await checarLegal('');
+  process.exit(0);
+}
 
 if (!existsSync(chromium.executablePath()))
   throw new Error(
