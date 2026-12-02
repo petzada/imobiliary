@@ -1,0 +1,4 @@
+data,marco,aparelho,tipo,url,execucoes,interativo_p75_ms,fps_medio,fps_p5,ficha_lcp_p75_ms,imersao_p75_ms,fps_foco,dados_ate_interativo_mb,total_mb,heap_js_mb,memoria_aba_mb,gpu,resultado,observacoes
+,M0,A1 notebook Iris Xe,fisico,,,,,,,,,,,,,,pendente-humano,Aguarda E05-01 e aparelho
+,M0,A2 Android 4 GB Snapdragon 680,fisico,,,,,,,,,,,,,,pendente-humano,Aguarda E05-01 e aparelho
+,M0,A3 iPhone 14,fisico,,,,,,,,,,,,,,pendente-humano,Aguarda E05-01 e aparelho
