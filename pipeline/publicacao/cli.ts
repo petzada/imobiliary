@@ -1,4 +1,4 @@
-// `pnpm mapa publicar {ibge}...|--abc [--rotulo v0] | rollback [--para id] | historico |
+// `pnpm mapa publicar {ibge}...|--abc|--brasil [--rotulo v0] | rollback [--para id] | historico |
 // limpar [--simular] | sincronizar`. Opções comuns: `--persist-to <pasta>` e `--sem-banco`.
 import { parseArgs } from 'node:util';
 import { createDatabase } from '@imobiliary/db';
@@ -10,12 +10,12 @@ import { pipelineCache } from './ambiente';
 import { openLocalStore, type MapStore } from './armazenamento';
 import { syncCoverage } from './cobertura';
 import { MANIFEST_KEY, parseManifest } from './manifesto';
-import { readPackage } from './pacotes';
+import { readBase, readPackage } from './pacotes';
 import { cleanup, publish, readHistory, rollback, type Publication } from './publicar';
 
 const ABC = ['3547809', '3548708', '3548807', '3513801', '3529401', '3543303', '3544103'];
 const USAGE =
-  'Use: publicar <ibge>...|--abc [--rotulo r] | rollback [--para id] | historico | limpar [--simular] | sincronizar';
+  'Use: publicar <ibge>...|--abc|--brasil [--rotulo r] | rollback [--para id] | historico | limpar [--simular] | sincronizar';
 
 async function updateDatabase(manifest: string, previous: string | null) {
   const client = new Client({ connectionString: directConnectionString(resolveJobsUrl()) });
@@ -35,27 +35,42 @@ async function updateDatabase(manifest: string, previous: string | null) {
 }
 
 async function run(store: MapStore, command: string, codes: string[], options: Options) {
-  const finish = async ({ id, manifesto, anterior, publicados }: Publication) => {
+  const finish = async (
+    { id, manifesto, anterior, publicados, base }: Publication,
+    skipDatabase = options.skipDatabase,
+  ) => {
     if (id === null) {
       console.log('Nada a publicar: o que está no ar já é isto.');
     } else {
-      console.log(`${MANIFEST_KEY} no ar (${id}): ${publicados.length} municípios.`);
+      const what = [
+        ...(publicados.length || !base ? [`${publicados.length} municípios`] : []),
+        ...(base ? [`base do Brasil ${base}`] : []),
+      ];
+      console.log(`${MANIFEST_KEY} no ar (${id}): ${what.join(', ')}.`);
     }
-    if (manifesto && !options.skipDatabase) await updateDatabase(manifesto, anterior);
+    if (manifesto && !skipDatabase) await updateDatabase(manifesto, anterior);
   };
   if (command === 'publicar') {
-    if (!codes.length) throw new Error('Informe os códigos IBGE ou --abc.');
+    if (!codes.length && !options.country) {
+      throw new Error('Informe os códigos IBGE, --abc ou --brasil.');
+    }
     const packages = codes.map((code) => readPackage(pipelineCache(), code));
-    await finish(await publish(store, packages, { label: options.label, log: console.log }));
+    const base = options.country ? readBase(pipelineCache()) : undefined;
+    const done = await publish(store, packages, { base, label: options.label, log: console.log });
+    // Só a base não muda `municipality_coverage`.
+    await finish(done, options.skipDatabase || !codes.length);
   } else if (command === 'rollback') {
     await finish(await rollback(store, { to: options.to }));
   } else if (command === 'historico') {
     const live = (await store.read(MANIFEST_KEY))?.text;
     for (const entry of await readHistory(store)) {
-      const towns = parseManifest(entry.manifesto).municipios;
+      const { municipios: towns, base } = parseManifest(entry.manifesto);
       const versions = [...new Set(towns.map((town) => town.versao))].join(', ');
       const mark = entry.manifesto === live ? '  <- no ar' : '';
-      console.log(`${entry.id}  ${entry.acao}  ${towns.length} municípios  ${versions}${mark}`);
+      const country = base ? `  ${base}` : '';
+      console.log(
+        `${entry.id}  ${entry.acao}  ${towns.length} municípios  ${versions}${country}${mark}`,
+      );
     }
   } else if (command === 'limpar') {
     const keys = await cleanup(store, { dryRun: options.dryRun });
@@ -71,6 +86,7 @@ async function run(store: MapStore, command: string, codes: string[], options: O
 }
 
 interface Options {
+  country?: boolean;
   label?: string;
   to?: string;
   dryRun?: boolean;
@@ -82,6 +98,7 @@ async function main() {
     args: process.argv.slice(2).filter((arg) => arg !== '--'),
     options: {
       abc: { type: 'boolean' },
+      brasil: { type: 'boolean' },
       rotulo: { type: 'string' },
       para: { type: 'string' },
       simular: { type: 'boolean' },
@@ -96,6 +113,7 @@ async function main() {
   const store = await openLocalStore(persist);
   try {
     await run(store, command, codes, {
+      country: values.brasil,
       label: values.rotulo,
       to: values.para,
       dryRun: values.simular,

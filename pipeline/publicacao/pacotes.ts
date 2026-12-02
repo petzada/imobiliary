@@ -1,7 +1,7 @@
-// O que os passos anteriores do pipeline deixaram no cache, por município.
+// O que os passos anteriores do pipeline deixaram no cache.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { MapPackage } from './publicar';
+import type { CountryBase, MapPackage } from './publicar';
 
 export const IBGE_ATTRIBUTION = 'Limites municipais: IBGE';
 
@@ -16,6 +16,17 @@ interface VectorReport {
 function read<T>(path: string, step: string): T {
   if (!existsSync(path)) throw new Error(`Falta ${path}; rode antes: ${step}`);
   return JSON.parse(readFileSync(path, 'utf8')) as T;
+}
+
+/** A base do Brasil que `vetor/brasil.sh` deixou no cache (E04-08). */
+export function readBase(cache: string): CountryBase {
+  const report = read<{ nome: string; dadosOsm: string; atribuicoes: string[] }>(
+    join(cache, 'vetor', 'brasil-base.json'),
+    'pipeline/vetor/brasil.sh',
+  );
+  const arquivo = join(cache, 'vetor', report.nome);
+  if (!existsSync(arquivo)) throw new Error(`Falta ${arquivo}.`);
+  return { arquivo, mes: report.dadosOsm.slice(0, 7), atribuicoes: report.atribuicoes };
 }
 
 export function readPackage(cache: string, code: string): MapPackage {

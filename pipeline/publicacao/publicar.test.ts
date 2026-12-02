@@ -1,11 +1,12 @@
 // E04-06: publicação, rollback e limpeza sobre o R2 local de verdade, numa pasta temporária.
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { isVersioned } from '../../apps/tiles/src/names';
 import { openLocalStore, type MapStore } from './armazenamento';
 import { expired, filesOf, MANIFEST_KEY, parseManifest, versionCandidates } from './manifesto';
+import { readBase } from './pacotes';
 import { cleanup, publish, readHistory, rollback, type MapPackage } from './publicar';
 
 vi.setConfig({ testTimeout: 90_000, hookTimeout: 90_000 });
@@ -163,6 +164,58 @@ describe('publicação versionada', () => {
     for (const key of filesOf(await live())) expect(await store.head(key)).not.toBeNull();
     expect(await store.head('brasil-base.pmtiles')).not.toBeNull();
     await expect(rollback(store, { now: at(80) })).rejects.toThrow();
+  });
+});
+
+describe('base 2D do Brasil', () => {
+  /** O que `vetor/brasil.sh` deixa no cache, com um PMTiles de mentira. */
+  async function country(content: string) {
+    const cache = join(dir, `cache-${content}`);
+    await mkdir(join(cache, 'vetor'), { recursive: true });
+    await writeFile(join(cache, 'vetor', 'brasil-base.pmtiles'), `PMTiles brasil ${content}`);
+    const report = {
+      nome: 'brasil-base.pmtiles',
+      dadosOsm: '2026-12-01T20:58:13Z',
+      atribuicoes: [`© OpenStreetMap contributors (brasil ${content})`],
+    };
+    await writeFile(join(cache, 'vetor', 'brasil-base.json'), JSON.stringify(report));
+    return readBase(cache);
+  }
+
+  it('entra no manifesto sem mexer nos municípios, e eles não a tiram', async () => {
+    const before = await live();
+    const done = await publish(store, [], { base: await country('um'), now: at(90) });
+    const after = await live();
+    expect(done.base).toBe('brasil-base.2026-12.pmtiles');
+    expect(after.base).toBe(done.base);
+    expect(isVersioned('brasil-base.2026-12')).toBe(true);
+    expect(after.municipios).toEqual(before.municipios);
+    expect(after.atribuicoes).toEqual([
+      '© OpenStreetMap contributors (brasil um)',
+      ...before.atribuicoes,
+    ]);
+
+    const again = await publish(store, [], { base: await country('um'), now: at(91) });
+    expect(again.id).toBeNull();
+    await publish(store, [await build(CODE, 'quatro')], { now: at(91) });
+    expect((await live()).base).toBe(done.base);
+  });
+
+  it('versões da base: rollback volta, e a antiga só sai 30 dias depois', async () => {
+    const next = await publish(store, [], { base: await country('dois'), now: at(92) });
+    expect(next.base).toBe('brasil-base.2026-12-r2.pmtiles');
+    await rollback(store, { now: at(93) });
+    expect((await live()).base).toBe('brasil-base.2026-12.pmtiles');
+    await publish(store, [], { base: await country('tres'), now: at(94) });
+
+    expect(await cleanup(store, { now: at(110), dryRun: true })).not.toContain(next.base);
+    const removed = await cleanup(store, { now: at(200) });
+
+    expect(removed.filter((key) => key.startsWith('brasil-')).sort()).toEqual([
+      'brasil-base.2026-12-r2.pmtiles',
+      'brasil-base.2026-12.pmtiles',
+    ]);
+    expect(await store.head((await live()).base!)).not.toBeNull();
   });
 });
 

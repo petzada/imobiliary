@@ -11,7 +11,7 @@ const DAY_MS = 86_400_000;
 export const KINDS = ['base', 'predios', 'dem', 'arvores'] as const;
 export type Kind = (typeof KINDS)[number];
 /** Arquivos que este comando publica e, vencido o prazo, apaga. Nada além disto é apagado. */
-const PACKAGE_FILE = /^\d{7}-(base|predios|dem|arvores)\.[A-Za-z0-9_-]+\.pmtiles$/;
+const PACKAGE_FILE = /^(\d{7}-(base|predios|dem|arvores)|brasil-base)\.[A-Za-z0-9_-]+\.pmtiles$/;
 
 export type Entry = CoverageManifest['municipios'][number];
 
@@ -33,6 +33,9 @@ export const serialize = (manifest: CoverageManifest) =>
 export const fileName = (code: string, kind: Kind, version: string) =>
   `${code}-${kind}.${version}.pmtiles`;
 
+/** Base 2D do Brasil (E04-08, D32): o campo `base` do manifesto. */
+export const baseFileName = (version: string) => `brasil-base.${version}.pmtiles`;
+
 /** `2026-12`, `2026-12-v0`, `2026-12-v0-r2`… na ordem em que são tentadas. */
 export function* versionCandidates(month: string, label?: string) {
   if (!/^\d{4}-\d{2}$/.test(month)) throw new Error(`Mês dos dados inválido: ${month}`);
@@ -44,18 +47,22 @@ export function* versionCandidates(month: string, label?: string) {
   for (let n = 2; n < 100; n += 1) yield `${first}-r${n}`;
 }
 
-export const filesOf = (manifest: CoverageManifest): string[] =>
-  manifest.municipios.flatMap((town) => KINDS.flatMap((kind) => town.arquivos[kind] ?? []));
+export const filesOf = (manifest: CoverageManifest): string[] => [
+  ...(manifest.base ? [manifest.base] : []),
+  ...manifest.municipios.flatMap((town) => KINDS.flatMap((kind) => town.arquivos[kind] ?? [])),
+];
 
 /**
- * Manifesto novo: os municípios publicados agora substituem os de mesmo código; os demais ficam.
- * As atribuições antigas só continuam enquanto sobrar algum município antigo.
+ * Manifesto novo: os municípios publicados agora substituem os de mesmo código; os demais ficam,
+ * assim como a base do Brasil quando `base` não vem. As atribuições antigas só continuam enquanto
+ * sobrar algo antigo.
  */
 export function compose(
   current: CoverageManifest | null,
   published: readonly Entry[],
   attributions: readonly string[],
   now: Date,
+  base?: string,
 ): CoverageManifest {
   const replaced = new Set(published.map((town) => town.codigoIbge));
   const kept = current?.municipios.filter((town) => !replaced.has(town.codigoIbge)) ?? [];
@@ -63,7 +70,7 @@ export function compose(
   return {
     geradoEm: now.toISOString(),
     atribuicoes: [...new Set([...attributions, ...inherited])],
-    base: current?.base ?? null,
+    base: base ?? current?.base ?? null,
     municipios: [...kept, ...published].sort((a, b) => a.codigoIbge.localeCompare(b.codigoIbge)),
   };
 }
