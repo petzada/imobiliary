@@ -2,7 +2,10 @@
 // filas e Hyperdrive simulados e nenhum banco no ar.
 import { join } from 'node:path';
 import { createTestHarness } from 'wrangler';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+
+// Os testes sobem o workerd: folga para máquina carregada.
+vi.setConfig({ testTimeout: 60_000, hookTimeout: 120_000 });
 
 const server = createTestHarness({
   root: join(import.meta.dirname, '..'),
@@ -11,7 +14,7 @@ const server = createTestHarness({
 
 beforeAll(async () => {
   await server.listen();
-}, 60_000);
+});
 afterAll(() => server.close());
 
 describe.each([

@@ -2,14 +2,17 @@
 // numa pasta de persistência temporária.
 import { execFile, execFileSync, spawn, type ChildProcess } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { createServer, type AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { promisify } from 'node:util';
 import { PMTiles, TileType } from 'pmtiles';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { buildPmtiles } from './fixture';
+
+// Os testes sobem processos do wrangler: folga para máquina carregada.
+vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
+const BOOT_TIMEOUT = 120_000;
 
 const app = join(import.meta.dirname, '..');
 const IMMUTABLE = 'public, max-age=31536000, immutable';
@@ -27,14 +30,6 @@ let base: string;
 let server: ChildProcess;
 let log = '';
 
-async function freePort() {
-  const socket = createServer();
-  await new Promise<void>((done) => socket.listen(0, '127.0.0.1', done));
-  const { port } = socket.address() as AddressInfo;
-  await new Promise((done) => socket.close(done));
-  return port;
-}
-
 const publish = (...args: string[]) =>
   promisify(execFile)(process.execPath, ['scripts/r2-put.mjs', ...args, '--persist-to', dir], {
     cwd: app,
@@ -49,37 +44,39 @@ async function file(name: string, content: Buffer | string) {
 const get = (path: string, headers: Record<string, string> = {}, method = 'GET') =>
   fetch(base + path, { method, headers });
 
-/** Duas requisições iguais; o intervalo dá tempo de o `waitUntil` gravar no cache. */
+/** Duas requisições iguais; a segunda espera o `waitUntil` terminar de gravar no cache. */
 async function twice(path: string, headers: Record<string, string> = {}) {
   const first = await get(path, headers);
   const firstBody = Buffer.from(await first.arrayBuffer());
-  await sleep(500);
-  const second = await get(path, headers);
-  const secondBody = Buffer.from(await second.arrayBuffer());
-  return { first, firstBody, second, secondBody };
+  return vi.waitFor(
+    async () => {
+      const second = await get(path, headers);
+      const secondBody = Buffer.from(await second.arrayBuffer());
+      expect(second.headers.get('x-cache')).toBe('HIT');
+      return { first, firstBody, second, secondBody };
+    },
+    { timeout: 20_000, interval: 250 },
+  );
 }
 
 beforeAll(async () => {
   dir = await mkdtemp(join(tmpdir(), 'tiles-'));
-  const port = await freePort();
-  base = `http://127.0.0.1:${port}`;
   server = spawn(
     process.execPath,
-    ['scripts/dev.mjs', '--persist-to', dir, '--port', String(port), '--inspector-port', '0'],
+    ['scripts/dev.mjs', '--persist-to', dir, '--port', '0', '--inspector-port', '0'],
     { cwd: app, stdio: ['ignore', 'pipe', 'pipe'], detached: process.platform !== 'win32' },
   );
   server.stdout?.on('data', (chunk: Buffer) => (log += chunk.toString()));
   server.stderr?.on('data', (chunk: Buffer) => (log += chunk.toString()));
-  for (let attempt = 0; ; attempt++) {
-    const up = await fetch(base).then(
-      () => true,
-      () => false,
-    );
-    if (up) break;
-    if (attempt > 240 || server.exitCode !== null)
+  // O wrangler escolhe a porta e a anuncia: outra worktree não tem como tomá-la.
+  const deadline = Date.now() + BOOT_TIMEOUT;
+  let ready: RegExpExecArray | null;
+  while (!(ready = /Ready on .*?(http:\/\/127\.0\.0\.1:\d+)/.exec(log))) {
+    if (Date.now() > deadline || server.exitCode !== null)
       throw new Error(`wrangler dev não subiu\n${log}`);
-    await sleep(250);
+    await sleep(100);
   }
+  base = ready[1]!;
   // Publica com o servidor já no ar, como no dia a dia.
   await publish(
     await file('coverage.json', JSON.stringify(coverage)),
@@ -90,7 +87,7 @@ beforeAll(async () => {
     ),
     await file('brasil-base.pmtiles', archive),
   );
-}, 120_000);
+}, BOOT_TIMEOUT + 60_000);
 
 afterAll(async () => {
   if (server?.pid && server.exitCode === null) {
@@ -104,7 +101,7 @@ afterAll(async () => {
     await exited;
   }
   await rm(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
-}, 30_000);
+});
 
 describe('tiles', () => {
   it('serve o tile imutável, comprimido, com CORS, e acerta o cache na segunda vez', async () => {
