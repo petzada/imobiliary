@@ -1,7 +1,7 @@
 # Progresso da execução
 
 - Milestone atual: **M0**
-- Épicos ativos: E01, E02, E03, E20
+- Épicos ativos: E01, E02, E03, E04, E06
 - Próximo passo: E02-06, E04-00..03, E05-01 (gate do M0)
 - Banco: Neon `imobiliary-dev` (`bold-sky-14955544`)
 - Remoto: https://github.com/petzada/imobiliary
@@ -24,10 +24,10 @@ Status: pendente · em andamento · PR aberto · no épico · na main · bloquea
 
 | Issue | Status | PR | Agente/modelo | Observações |
 |---|---|---|---|---|
-| E02-01 Esquema e migrações | em andamento |  | sonnet/high |  |
-| E02-02 Isolamento por organização (RLS) | pendente | | | |
+| E02-01 Esquema e migrações | no épico | [#10](https://github.com/petzada/imobiliary/pull/10) | sonnet/high | neondb migrado |
+| E02-02 Isolamento por organização (RLS) | em andamento |  | sonnet/high | mesmo agente da E02-04 |
 | E02-03 Contratos de entidades (Zod) | no épico | [#3](https://github.com/petzada/imobiliary/pull/3) | sonnet/high |  |
-| E02-04 Localização pública por nível | pendente | | | |
+| E02-04 Localização pública por nível | em andamento |  | sonnet/high |  |
 | E02-05 Seed de demonstração e fixtures | pendente | | | |
 | E02-06 Contratos de API, server functions e eventos | em andamento |  | sonnet/high |  |
 | E02-07 Backup diário e restauração | pendente | | | |
