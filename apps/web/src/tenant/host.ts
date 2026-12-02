@@ -24,7 +24,8 @@ export function normalizeHost(value: string): string | null {
 export function classifyHost(value: string): HostTarget {
   const host = normalizeHost(value);
   if (!host) return { tipo: 'invalido' };
-  if (LOOPBACK.includes(host)) return { tipo: 'site', host };
+  // IP local e o endereço de preview do Worker (E01-02), que não tem subdomínios.
+  if (LOOPBACK.includes(host) || host.endsWith('.workers.dev')) return { tipo: 'site', host };
   for (const dominioBase of BASE_DOMAINS) {
     if (host === dominioBase || host === `www.${dominioBase}`) return { tipo: 'site', host };
     if (!host.endsWith(`.${dominioBase}`)) continue;

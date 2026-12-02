@@ -10,6 +10,7 @@ describe('classifyHost', () => {
     'localhost:5173',
     '127.0.0.1:8787',
     '[::1]:8787',
+    'imobiliary-web-preview.conta.workers.dev',
   ])('%s é o site de vendas', (host) => {
     expect(classifyHost(host).tipo).toBe('site');
   });
