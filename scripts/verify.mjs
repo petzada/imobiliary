@@ -71,6 +71,8 @@ export async function verify({ full = false, args = [], env = process.env } = {}
       ],
       options,
     );
+    // JS inicial da vitrine contra o teto da PRD §9.7, em segundos, sem subir o app.
+    if (code === 0) code = await runNode(['scripts/orcamento-js.mjs'], options);
     if (code === 0) {
       if (full)
         console.log(`verify: OK em ${seconds(Date.now() - start)}. Seguindo para o verify:full.`);

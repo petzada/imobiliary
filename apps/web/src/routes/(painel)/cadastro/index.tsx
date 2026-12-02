@@ -11,12 +11,13 @@ import { continuarEm, DESTINOS, SENHA_MINIMA } from '../../../server/auth/regras
 import { useCaptcha } from '../-auth/Captcha';
 import { authClient, useEnvio } from '../-auth/cliente';
 import { cabecalho } from '../-auth/cabecalho';
+import { titulos } from '../-titulos';
 import { Enviar, EntrarComGoogle, Erro, ReenviarConfirmacao, Tela } from '../-auth/Tela';
 import { textos, validacao } from '../-auth/textos';
 
 export const Route = createFileRoute('/(painel)/cadastro/')({
   loader: () => buscarConfigDeEntrada(),
-  head: cabecalho(textos.criarConta),
+  head: cabecalho(titulos.criarConta),
   component: Cadastro,
 });
 
