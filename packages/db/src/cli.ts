@@ -1,6 +1,6 @@
 /// <reference types="node" />
 // `pnpm db:migrate`, `pnpm db:rollback [--steps=N | --all]`, `pnpm db:logins [--rotate]` e
-// `pnpm db:seed [--imoveis=N] [--persist-to=<pasta>]`.
+// `pnpm db:seed [--imoveis=N] [--persist-to=<pasta>]`. Backup e restauração em `./backup/commands`.
 import { parseArgs } from 'node:util';
 import { log } from '@imobiliary/observability';
 import { resolveDatabaseUrl } from './env';
@@ -42,6 +42,12 @@ async function main() {
       rotate: { type: 'boolean' },
       imoveis: { type: 'string' },
       'persist-to': { type: 'string' },
+      daily: { type: 'boolean' },
+      hour: { type: 'string' },
+      list: { type: 'boolean' },
+      check: { type: 'boolean' },
+      backup: { type: 'string' },
+      database: { type: 'string' },
     },
     allowPositionals: true,
   });
@@ -55,9 +61,15 @@ async function main() {
     await seed(values.imoveis, values['persist-to']);
     return;
   }
+  if (command === 'backup' || command === 'restore' || command === 'pg-tools') {
+    const { backupCommand } = await import('./backup/commands');
+    await backupCommand(command, values);
+    return;
+  }
   if (command !== 'migrate' && command !== 'rollback') {
     throw new Error(
-      'Use: cli.ts migrate | rollback [--steps=N | --all] | logins [--rotate] | seed',
+      'Use: cli.ts migrate | rollback [--steps=N | --all] | logins [--rotate] | seed | ' +
+        'backup [--daily] [--hour=N] [--list | --check] | restore [--backup=ID] [--database=NOME] | pg-tools',
     );
   }
   const steps = values.all ? 'all' : Number(values.steps ?? 1);

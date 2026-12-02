@@ -38,6 +38,8 @@ Neon PostgreSQL 17 + PostGIS (D6). Esquema em \`packages/db/src/schema\`, SQL em
 | \`pnpm db:logins [--rotate]\` | Gera os logins dos papéis e grava as strings no \`.dev.vars\` |
 | \`pnpm db:seed\` | Recria os dados de demonstração (abaixo) |
 | \`pnpm db:docs\` | Regera este arquivo |
+| \`pnpm db:backup\` / \`pnpm db:restore\` | Backup do banco e restauração num banco novo ([runbook](runbook.md)) |
+| \`pnpm db:pg-tools\` | Baixa o cliente do PostgreSQL 17 (Windows), usado pelo backup e pelos testes dele |
 
 A \`DATABASE_URL\` (dono do banco: migrações, seed, backup) vem do ambiente ou do \`.dev.vars\` (raiz da worktree; senão, a do repositório principal).
 
@@ -59,13 +61,17 @@ O dono do banco ignora o RLS (\`BYPASSRLS\` no Neon): **o produto nunca conecta 
 - Use um \`Pool\` (ou uma conexão por transação): os utilitários recusam duas transações simultâneas na mesma conexão.
 - Administração abre a plataforma, mas leads, visitas e outros dados pessoais só com \`support_grant\` vigente (\`withSupport\`, somente leitura).
 - \`admin_plataforma\` só o dono do banco concede.
+- Cobrança (\`subscription\`, \`invoice\`): a aplicação só lê. Quem grava o espelho do Asaas são os jobs (\`withJob\`) ou uma função \`SECURITY DEFINER\` auditada.
+- Domínio (\`domain\`): a aplicação cadastra pendente, pede nova verificação (\`verificando\`) e remove; não troca host nem tipo. \`ativo\`, \`erro\` e \`verificado_em\` são dos jobs e da administração. Antes de ativar, o job confere no provedor que o host verificado é o da linha (\`cf_hostname_id\` é escrito pela aplicação).
 - Tabela nova com \`org_id\`: na mesma migração, ligue o RLS, crie as políticas e dê os \`GRANT\`; acrescente em \`test/fixtures.ts\`. Sem \`GRANT\`, ninguém acessa.
 - Consulta sem contexto (token de feed, webhook): crie uma função \`SECURITY DEFINER\` que devolva só o \`org_id\`, como \`app.org_por_host\`.
 
 ## Localização pública (RNF-20)
 
-- \`listing.geom_publica\` é calculada por gatilho a partir de \`geom\` e \`nivel_localizacao\`; valor enviado pela aplicação é ignorado. Exata: o ponto real. Rua: meio do trecho de \`street_segment\` mais próximo (até 300 m). Aproximada, ou rua sem trecho por perto: deslocamento de 150–400 m, fixo por imóvel.
-- O deslocamento usa o segredo de \`app.sal_localizacao\`, aleatório por banco: sem ele, o id (público) bastaria para desfazer a conta. Nenhum papel o lê; o backup precisa incluir o esquema \`app\`.
+- \`listing.geom_publica\` é calculada por gatilho a partir de \`geom\`, \`nivel_localizacao\` e \`building_ref\`; valor enviado pela aplicação é ignorado. Exata: o ponto real. Rua: meio do trecho de \`street_segment\` mais próximo (até 300 m), nunca a menos de 60 m do imóvel (então outro ponto da mesma rua). Aproximada, ou rua sem ponto que sirva: deslocamento de 150–400 m.
+- O deslocamento é do local, não do imóvel: o primeiro ponto deslocado vira âncora (\`app.ancora_localizacao\`) e os imóveis da mesma organização a até 80 m dela, ou no mesmo \`building_ref\` a até 300 m, somam o mesmo deslocamento. Assim a média de vários anúncios não revela o ponto. Entre organizações o deslocamento é diferente: se fosse igual, bastaria criar um imóvel num ponto escolhido para descobri-lo.
+- Rumo e distância saem do segredo de \`app.sal_localizacao\`, aleatório por banco: o código é público. Nenhum papel lê o segredo nem as âncoras; o backup precisa incluir o esquema \`app\`.
+- A rua publicada sai sem número, com ou sem vírgula (\`app.rua_sem_numero\`).
 - Depois de carregar ruas novas (E04-05), recalcule com \`withJob\` por organização: \`UPDATE listing SET geom_publica = NULL WHERE nivel_localizacao = 'rua'\`.
 - Leitura pública de imóveis: só \`vitrine.listing_public\` (\`listingPublic\` no Drizzle), dentro de \`withPublicHost\`. Sem \`geom\`, número, complemento e CEP; rua nos níveis exata e rua; vendido/alugado por 30 dias e sem valores; só organização com CRECI validado e conta em teste, ativa ou inadimplente.
 - Coordenada exata para o visitante: só \`unlockedLocation(tx, listingId, sessaoHash)\`, que exige a linha em \`location_unlock\`.

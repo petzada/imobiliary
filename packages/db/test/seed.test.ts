@@ -103,13 +103,21 @@ describe('seed', () => {
       expect(row.rua).toBe(localizacao.nivel === 'aproximada' ? null : localizacao.rua);
       expect(row.preco).toBe(stub.preco);
       const exact = demoExactPoint(stub.id)!;
-      if (localizacao.nivel === 'exata') expect(row.geomPublica).toEqual(exact);
-      else expect(row.geomPublica).not.toEqual(exact);
-      if (localizacao.nivel !== 'aproximada') continue;
+      if (localizacao.nivel === 'exata') {
+        expect(row.geomPublica).toEqual(exact);
+        continue;
+      }
       const { lat, lon } = row.geomPublica;
       const metros = Math.hypot((lat - exact.lat) * 111_319, (lon - exact.lon) * 101_963);
-      expect(metros).toBeGreaterThan(150);
-      expect(metros).toBeLessThan(400);
+      if (localizacao.nivel === 'rua') {
+        // Sai das ruas, sem segredo: o stub publica o mesmo ponto que o banco.
+        expect(lat).toBeCloseTo(localizacao.ponto.lat, 6);
+        expect(lon).toBeCloseTo(localizacao.ponto.lon, 6);
+        expect(metros).toBeGreaterThanOrEqual(60);
+      } else {
+        expect(metros).toBeGreaterThan(150);
+        expect(metros).toBeLessThan(400);
+      }
     }
   });
 
