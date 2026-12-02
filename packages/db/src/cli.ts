@@ -2,6 +2,7 @@
 // `pnpm db:migrate`, `pnpm db:rollback [--steps=N | --all]`, `pnpm db:logins [--rotate]` e
 // `pnpm db:seed [--imoveis=N] [--persist-to=<pasta>]`. Backup e restauração em `./backup/commands`.
 import { parseArgs } from 'node:util';
+import { log } from '@imobiliary/observability';
 import { resolveDatabaseUrl } from './env';
 import { provisionLogins } from './logins';
 import { migrateUp, rollback } from './migrator';
@@ -84,6 +85,7 @@ async function main() {
 }
 
 main().catch((error: unknown) => {
-  console.error(error instanceof Error ? error.message : error);
+  // O erro do banco pode trazer a string de conexão ou valores de linha.
+  log.error(error instanceof Error ? error.message : String(error));
   process.exitCode = 1;
 });

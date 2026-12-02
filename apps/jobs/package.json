@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@imobiliary/db": "workspace:*",
+    "@imobiliary/observability": "workspace:*",
     "@imobiliary/shared": "workspace:*"
   },
   "devDependencies": {
