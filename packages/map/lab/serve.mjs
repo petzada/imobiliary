@@ -1,5 +1,6 @@
 // Build de produção da página de laboratório e servidor com compressão, para a medição valer.
 // Uso: node packages/map/lab/serve.mjs [--port 8797]
+import { execFileSync } from 'node:child_process';
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import path from 'node:path';
@@ -11,6 +12,8 @@ import { build, runnerImport } from 'vite';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(HERE, 'dist');
 const STUBS = path.join(HERE, '../../shared/src/stubs/index.ts');
+const SPRITE = path.join(HERE, '../../ui/scripts/gera-sprite.mjs');
+const PUBLIC = path.join(HERE, 'test-results/public');
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript',
@@ -34,11 +37,13 @@ async function listingsPlugin() {
 export async function construct() {
   // Sem isto o `runnerImport` deixa `NODE_ENV=development` e o React sai sem minificar.
   process.env.NODE_ENV = 'production';
+  // O app serve o sprite de pins em `/sprites` (ver `@imobiliary/ui/pins`).
+  execFileSync(process.execPath, [SPRITE, '--saida', path.join(PUBLIC, 'sprites')]);
   await build({
     configFile: false,
     root: HERE,
     base: './',
-    publicDir: 'test-results/public',
+    publicDir: PUBLIC,
     logLevel: 'warn',
     plugins: [await listingsPlugin()],
     build: { outDir: OUT, emptyOutDir: true, target: 'es2022', chunkSizeWarningLimit: 2000 },
