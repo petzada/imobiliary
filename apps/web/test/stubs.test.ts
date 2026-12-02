@@ -1,4 +1,4 @@
-// Cada HTTP público e webhook do contrato responde com o stub no Worker construído.
+// Cada HTTP público e webhook do contrato ainda em stub responde no Worker construído.
 import { join } from 'node:path';
 import {
   HTTP_ENDPOINTS,
@@ -30,8 +30,8 @@ const person = {
   turnstileToken: 'token-de-teste',
 };
 
-/** `tile` e `coverageManifest` são do `apps/tiles`. */
-type WebName = Exclude<HttpName, 'tile' | 'coverageManifest'>;
+/** `tile` e `coverageManifest` são do `apps/tiles`; `listingAvailable` já é real (E10-06). */
+type WebName = Exclude<HttpName, 'tile' | 'coverageManifest' | 'listingAvailable'>;
 const requests: Record<WebName, { path?: Record<string, string>; body?: unknown }> = {
   vitrineListings: {},
   listing: { path: { id: 'a3' } },
@@ -45,7 +45,6 @@ const requests: Record<WebName, { path?: Record<string, string>; body?: unknown 
   privacyRequest: { body: { contato: 'ana@exemplo.com.br', tipo: 'acesso' } },
   privacyVerify: { body: { contato: 'ana@exemplo.com.br', codigo: '000000' } },
   visitConfirm: { path: { token: 'token-de-demonstracao' } },
-  listingAvailable: { path: { tokenAssinado: 'token-de-demonstracao' } },
   event: { body: { tipo: 'vitrine_view', host: 'marina-toledo.imobiliary.com.br' } },
   vrsyncFeed: { path: { token: 'token-de-demonstracao' } },
   ogImage: { path: { listingId: 'a3' } },
