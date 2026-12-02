@@ -28,7 +28,8 @@
     "db:pg-tools": "pnpm --filter @imobiliary/db pg-tools",
     "db:load-geo": "pnpm --filter @imobiliary/db load-geo",
     "db:docs": "pnpm --filter @imobiliary/db gen:docs",
-    "mapa": "pnpm --filter @imobiliary/pipeline mapa"
+    "mapa": "pnpm --filter @imobiliary/pipeline mapa",
+    "mapa:rodar": "pnpm --filter @imobiliary/pipeline rodar"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
