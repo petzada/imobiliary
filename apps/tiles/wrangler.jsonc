@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // O topo é o ambiente dev (local). O bucket só guarda dados públicos do mapa.
+  "name": "imobiliary-tiles-dev",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-27",
+  "send_metrics": false,
+  "r2_buckets": [{ "binding": "TILES", "bucket_name": "imobiliary-tiles-dev" }],
+  "env": {
+    // Em *.workers.dev a Cache API não guarda nada: o cache só vale em domínio próprio.
+    "preview": {
+      "name": "imobiliary-tiles-preview",
+      "r2_buckets": [{ "binding": "TILES", "bucket_name": "imobiliary-tiles-preview" }],
+    },
+    // Worker e hostname próprios: o purge dos tiles não toca o app.
+    "prod": {
+      "name": "imobiliary-tiles",
+      "workers_dev": false,
+      "routes": [{ "pattern": "tiles.imobiliary.com.br", "custom_domain": true }],
+      "r2_buckets": [{ "binding": "TILES", "bucket_name": "imobiliary-tiles" }],
+    },
+  },
+}
