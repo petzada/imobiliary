@@ -3,4 +3,5 @@
 export * from './schema';
 export * from './auth';
 export * from './access';
+export * from './location';
 export { createDatabase, type Database } from './client';
