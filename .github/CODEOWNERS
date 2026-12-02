@@ -1,0 +1,102 @@
+# Donos por área (PRD §10.4 e §19.6). A última regra que casa vence.
+# Mexer na área de outro épico: PR separado, marcado `cross-epico`.
+
+# E01: raiz do monorepo
+*                                              @petzada
+
+# E01: apps (raiz, router, middleware), tiles e filas
+/apps/web/                                     @petzada
+/apps/tiles/                                   @petzada
+/apps/jobs/                                    @petzada
+/.github/                                      @petzada
+
+# E02: banco e contratos
+/packages/db/                                  @petzada
+/packages/shared/                              @petzada
+# E11: notificações
+/packages/shared/src/notify/                   @petzada
+# E13: VRSync
+/packages/shared/src/vrsync/                   @petzada
+# E14: IA
+/packages/shared/src/ai/                       @petzada
+# E18: consentimento
+/packages/shared/src/consent/                  @petzada
+
+# E03: design system
+/packages/ui/                                  @petzada
+/DESIGN.md                                     @petzada
+/STYLE-REFERENCE.md                            @petzada
+
+# E04: pipeline do mapa
+/pipeline/                                     @petzada
+/apps/jobs/src/coverage/                       @petzada
+/.github/workflows/map-*.yml                   @petzada
+# E05: motor do mapa
+/packages/map/                                 @petzada
+# E06: imersão e marcos 3D
+/packages/map/src/immersion/                   @petzada
+/assets/3d/                                    @petzada
+
+# E19: site de vendas
+/apps/web/src/routes/(site)/                   @petzada
+# E18: páginas legais, dados do titular e retenção
+/apps/web/src/routes/(site)/privacidade/       @petzada
+/apps/web/src/routes/(site)/termos/            @petzada
+/apps/web/src/routes/(site)/suboperadores/     @petzada
+/apps/web/src/routes/(site)/meus-dados/        @petzada
+/apps/jobs/src/retention/                      @petzada
+
+# E07: vitrine
+/apps/web/src/routes/(vitrine)/                @petzada
+/apps/web/src/features/vitrine/                @petzada
+/apps/web/src/server/vitrine/                  @petzada
+# E08: página do imóvel, OG e SEO
+/apps/web/src/routes/(vitrine)/imovel/         @petzada
+/apps/web/src/server/og/                       @petzada
+/apps/web/src/server/seo/                      @petzada
+
+# E09: autenticação, onboarding, perfil, layout e início do painel
+/apps/web/src/routes/(painel)/                 @petzada
+/apps/web/src/server/auth/                     @petzada
+/apps/web/src/server/org/                      @petzada
+# E10: imóveis e fotos
+/apps/web/src/routes/(painel)/imoveis/         @petzada
+/apps/web/src/features/listing-wizard/         @petzada
+/apps/web/src/server/listings/                 @petzada
+/apps/jobs/src/photos/                         @petzada
+# E14: IA (inclui os botões no wizard)
+/apps/web/src/features/listing-wizard/ai/      @petzada
+/apps/jobs/src/ai/                             @petzada
+# E11: leads, visitas e notificações
+/apps/web/src/routes/(painel)/leads/           @petzada
+/apps/web/src/routes/(painel)/visitas/         @petzada
+/apps/web/src/server/leads/                    @petzada
+/apps/web/src/routes/api/v1/leads/             @petzada
+/apps/web/src/routes/api/v1/visits/            @petzada
+/apps/web/src/routes/api/v1/unlock/            @petzada
+/apps/web/src/routes/api/v1/reports/           @petzada
+/apps/web/src/routes/api/webhooks/whatsmiau/   @petzada
+/apps/jobs/src/notify/                         @petzada
+# E12: equipe
+/apps/web/src/routes/(painel)/equipe/          @petzada
+/apps/web/src/server/team/                     @petzada
+# E13: importação e exportação
+/apps/web/src/routes/(painel)/importar/        @petzada
+/apps/jobs/src/import/                         @petzada
+/apps/jobs/src/feeds/                          @petzada
+/apps/jobs/src/export/                         @petzada
+# E15: cobrança
+/apps/web/src/routes/(painel)/plano/           @petzada
+/apps/web/src/server/billing/                  @petzada
+/apps/web/src/routes/api/webhooks/asaas/       @petzada
+# E16: admin e operação
+/apps/web/src/routes/(admin)/                  @petzada
+/apps/web/src/server/admin/                    @petzada
+# E17: domínios próprios
+/apps/web/src/routes/(painel)/dominio/         @petzada
+/apps/web/src/server/domains/                  @petzada
+
+# E20: qualidade e revisões
+/tests/                                        @petzada
+/docs/revisoes/                                @petzada
+/.github/workflows/quality-*.yml               @petzada
