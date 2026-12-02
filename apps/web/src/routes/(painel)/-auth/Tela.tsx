@@ -1,5 +1,5 @@
 // Moldura das telas de entrada (T7): centralizada no desktop, tela cheia no celular.
-import { Button } from '@imobiliary/ui';
+import { Button, OfflineBanner } from '@imobiliary/ui';
 import { Link } from '@tanstack/react-router';
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 
@@ -28,6 +28,7 @@ export function Tela({ titulo, children }: { titulo: string; children?: ReactNod
 
   return (
     <main className="auth" data-pronto={hidratado || undefined}>
+      <OfflineBanner />
       <div className="auth-cartao">
         <Link to="/" className="auth-marca">
           {textos.marca}

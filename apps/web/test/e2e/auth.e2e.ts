@@ -214,6 +214,16 @@ describe('telas de entrada', () => {
     await conferir('11-entrar-link-vencido', 'Entrar');
   });
 
+  it('avisa quando o celular fica sem rede', async () => {
+    await abrir('/entrar');
+    await page.context().setOffline(true);
+    await page.getByText('Sem conexão', { exact: true }).waitFor();
+    await entrar(senha);
+    await page.getByRole('alert').getByText('Sem conexão. Tente de novo').waitFor();
+    await conferir('12-sem-conexao', 'Entrar');
+    await page.context().setOffline(false);
+  });
+
   it('bloqueio por tentativas', async () => {
     await abrir('/entrar');
     await campo('E-mail').fill('bloqueio@exemplo.test');
@@ -224,7 +234,7 @@ describe('telas de entrada', () => {
       expect((await resposta).status()).toBe(i < 5 ? 401 : 429);
     }
     await page.getByRole('alert').getByText('Aguarde 15 minutos').waitFor();
-    await conferir('12-conta-bloqueada', 'Entrar');
+    await conferir('13-conta-bloqueada', 'Entrar');
   });
 
   it('admin da plataforma é obrigado a ativar a verificação em duas etapas', async () => {
@@ -232,27 +242,27 @@ describe('telas de entrada', () => {
     await page.context().clearCookies();
     await abrir('/entrar');
     await entrar(novaSenha);
-    await conferir('13-duas-etapas', 'Verificação em duas etapas');
+    await conferir('14-duas-etapas', 'Verificação em duas etapas');
     expect(page.url()).toContain('/entrar/duas-etapas');
     await campo('Senha').fill(novaSenha);
     await botao('Ativar').click();
     const chave = (await page.getByTestId('chave-totp').textContent())!;
-    await conferir('14-duas-etapas-codigo', 'Verificação em duas etapas');
+    await conferir('15-duas-etapas-codigo', 'Verificação em duas etapas');
     await campo('Código de 6 números').fill(codigoTotp(chave));
     await botao('Confirmar').click();
-    await conferir('15-codigos-reserva', 'Guarde os códigos reserva');
+    await conferir('16-codigos-reserva', 'Guarde os códigos reserva');
     await elo('Concluir').click();
     await painel();
 
     await abrir('/entrar/duas-etapas');
-    await conferir('16-duas-etapas-ativada', 'Verificação em duas etapas');
+    await conferir('17-duas-etapas-ativada', 'Verificação em duas etapas');
     expect(await botao('Desativar').count()).toBe(0);
     await botao('Sair').click();
     await titulo('Entrar').waitFor();
 
     await abrir('/entrar');
     await entrar(novaSenha);
-    await conferir('17-codigo', 'Código de verificação');
+    await conferir('18-codigo', 'Código de verificação');
     await campo('Código de 6 números').fill(codigoTotp(chave));
     await botao('Confirmar').click();
     await painel();
