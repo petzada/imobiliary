@@ -1,9 +1,10 @@
 // O mapa da vitrine e seus controles. Só entra por `import()`, depois do HTML (PRD §9.7, §9.9).
 // Norte, zoom, escala e coordenada sob o cursor são do E05-07: este arquivo só reserva o lugar.
 import { type CameraPadding, MapView, type MapViewRef } from '@imobiliary/map';
-import type { ListingCard } from '@imobiliary/shared/contracts';
-import { IconButton, maximizeIcon, SHEET_SNAPS, type SheetSnap } from '@imobiliary/ui';
+import type { Filters, ListingCard } from '@imobiliary/shared/contracts';
+import { IconButton, maximizeIcon } from '@imobiliary/ui';
 import { useRef, useState, useSyncExternalStore } from 'react';
+import { type Altura, ALTURAS } from './Gaveta';
 import { textos } from './textos';
 
 /** As mesmas medidas do `vitrine.css`. */
@@ -22,12 +23,20 @@ const useMedia = (media: string) =>
 export interface MapaProps {
   tilesUrl: string;
   imoveis: ListingCard[];
+  /** Quem não passa fica esmaecido no mapa (RF-20). */
+  filtros: Filters;
+  selecionado: string | null;
+  /** Imóvel sob o cursor ou com o foco, na lista ou no mapa. */
+  destaque: string | null;
   /** Altura da gaveta no celular: a câmera não põe o alvo embaixo dela. */
-  gaveta: SheetSnap;
+  gaveta: Altura;
+  onSelecionar: (id: string | null) => void;
+  onDestaque: (id: string | null) => void;
   onSemMapa: (motivo: 'semSuporte' | 'indisponivel') => void;
 }
 
-export default function Mapa({ tilesUrl, imoveis, gaveta, onSemMapa }: MapaProps) {
+export default function Mapa(props: MapaProps) {
+  const { tilesUrl, imoveis, filtros, selecionado, destaque, gaveta } = props;
   const mapa = useRef<MapViewRef>(null);
   const [plano, setPlano] = useState(false);
   const celular = useMedia(CELULAR);
@@ -36,7 +45,7 @@ export default function Mapa({ tilesUrl, imoveis, gaveta, onSemMapa }: MapaProps
   const coberto: CameraPadding = celular
     ? {
         top: 76,
-        bottom: Math.round(SHEET_SNAPS[gaveta === 'full' ? 'half' : gaveta] * innerHeight),
+        bottom: Math.round(ALTURAS[gaveta === 'full' ? 'half' : gaveta] * innerHeight),
       }
     : { left: (largo ? 380 : 320) + 2 * MARGEM };
 
@@ -47,15 +56,20 @@ export default function Mapa({ tilesUrl, imoveis, gaveta, onSemMapa }: MapaProps
         mode="vitrine"
         tilesUrl={tilesUrl}
         listings={imoveis}
+        filters={filtros}
+        selectedId={selecionado}
+        hoveredId={destaque}
         quality={plano ? '2d' : undefined}
         cameraPadding={coberto}
         // Marca lida pelo laboratório de performance (tests/mapa).
         onReady={() => Object.assign(window, { __mapReady: true })}
+        onSelect={props.onSelecionar}
+        onHover={props.onDestaque}
         onUnsupported={(motivo) =>
-          onSemMapa(motivo === 'sem_webgl2' ? 'semSuporte' : 'indisponivel')
+          props.onSemMapa(motivo === 'sem_webgl2' ? 'semSuporte' : 'indisponivel')
         }
         onCoverage={({ cobertos, base2d }) => {
-          if (!cobertos.length && !base2d) onSemMapa('indisponivel');
+          if (!cobertos.length && !base2d) props.onSemMapa('indisponivel');
         }}
       />
       <div className="vt-controles" role="group" aria-label={textos.mapa.grupo}>

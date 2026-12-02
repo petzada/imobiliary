@@ -10,6 +10,14 @@ export const textos = {
   quartos: (n: number) => (n === 1 ? '1 quarto' : `${n} quartos`),
   vagas: (n: number) => (n === 1 ? '1 vaga' : `${n} vagas`),
   semImoveis: 'Nenhum imóvel publicado',
+  carregando: 'Carregando',
+  gaveta: { ampliar: 'Ampliar painel', reduzir: 'Reduzir painel' },
+  finalidade: { venda: 'Venda', locacao: 'Locação' },
+  filtros: {
+    titulo: 'Filtros',
+    nenhum: 'Nenhum imóvel com esses filtros',
+    limpar: 'Limpar filtros',
+  },
   erro: 'Não foi possível carregar',
   tentar: 'Tentar de novo',
   mapa: {
