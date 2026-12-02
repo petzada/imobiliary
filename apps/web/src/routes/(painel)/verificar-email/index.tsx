@@ -6,6 +6,7 @@ import { DESTINOS } from '../../../server/auth/regras';
 import { authClient } from '../-auth/cliente';
 import { PedirPorEmail } from '../-auth/PedirPorEmail';
 import { cabecalho } from '../-auth/cabecalho';
+import { titulos } from '../-titulos';
 import { Tela } from '../-auth/Tela';
 import { textos } from '../-auth/textos';
 
@@ -16,7 +17,7 @@ export const Route = createFileRoute('/(painel)/verificar-email/')({
     ...(typeof busca.error === 'string' && { error: busca.error }),
   }),
   loader: () => buscarConfigDeEntrada(),
-  head: cabecalho(textos.confirmarEmail),
+  head: cabecalho(titulos.confirmarEmail),
   component: VerificarEmail,
 });
 
