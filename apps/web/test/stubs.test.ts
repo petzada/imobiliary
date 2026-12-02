@@ -30,11 +30,16 @@ const person = {
   turnstileToken: 'token-de-teste',
 };
 
-/** `tile` e `coverageManifest` são do `apps/tiles`; `vrsyncFeed` já é real (`feed.test.ts`). */
-type WebName = Exclude<HttpName, 'tile' | 'coverageManifest' | 'vrsyncFeed'>;
+/**
+ * `tile` e `coverageManifest` são do `apps/tiles`; `vrsyncFeed` já é real (`feed.test.ts`). A
+ * carteira e a ficha leem o banco (E07-09) e só respondem com o stub nas vitrines de demonstração;
+ * os eventos de uso gravam no banco (E07-10, `events.test.ts`). Ver abaixo.
+ */
+type WebName = Exclude<
+  HttpName,
+  'tile' | 'coverageManifest' | 'vrsyncFeed' | 'vitrineListings' | 'listing' | 'event'
+>;
 const requests: Record<WebName, { path?: Record<string, string>; body?: unknown }> = {
-  vitrineListings: {},
-  listing: { path: { id: 'a3' } },
   listingNearby: { path: { id: 'a3' } },
   leadWhatsapp: { body: { listingId: 'a3', utm: {}, turnstileToken: 'token-de-teste' } },
   visitRequest: { body: { ...person, listingId: 'a3', dia: '2026-12-10', periodo: 'manha' } },
@@ -46,7 +51,6 @@ const requests: Record<WebName, { path?: Record<string, string>; body?: unknown 
   privacyVerify: { body: { contato: 'ana@exemplo.com.br', codigo: '000000' } },
   visitConfirm: { path: { token: 'token-de-demonstracao' } },
   listingAvailable: { path: { tokenAssinado: 'token-de-demonstracao' } },
-  event: { body: { tipo: 'vitrine_view', host: 'marina-toledo.imobiliary.com.br' } },
   ogImage: { path: { listingId: 'a3' } },
   sitemap: {},
   robots: {},
@@ -76,6 +80,49 @@ describe.each(Object.keys(requests) as WebName[])('%s', (name) => {
         ? new Uint8Array(await response.arrayBuffer())
         : await response.text();
     expect(endpoint.response.safeParse(body).error).toBeUndefined();
+  });
+});
+
+describe('carteira e ficha', () => {
+  const demo = 'http://marina-toledo.localhost';
+
+  it.each([
+    ['vitrineListings', httpPath('vitrineListings')],
+    ['listing', httpPath('listing').replace('{id}', 'a3')],
+  ] as const)('%s: stub na vitrine de demonstração, sem cache', async (name, path) => {
+    const endpoint = HTTP_ENDPOINTS[name];
+    const response = await server.fetch(demo + path);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(response.headers.get('content-type')).toBe(endpoint.contentType);
+    expect(endpoint.response.safeParse(await response.json()).error).toBeUndefined();
+  });
+
+  it('imóvel que a demonstração não tem responde 404', async () => {
+    const response = await server.fetch(`${demo}/api/v1/listings/nao-existe`);
+    expect(response.status).toBe(404);
+    expect(await response.json()).toMatchObject({ code: 'nao_encontrado' });
+  });
+
+  it('o domínio raiz não tem vitrine; sem STUBS=demo e sem banco, nada de stub', async () => {
+    expect((await server.fetch(httpPath('vitrineListings'))).status).toBe(404);
+    expect((await disabled.fetch(demo + httpPath('vitrineListings'))).status).toBe(503);
+  });
+});
+
+describe('eventos de uso', () => {
+  const send = (target: typeof server) =>
+    target.fetch(`http://marina-toledo.localhost${httpPath('event')}`, {
+      method: 'POST',
+      headers: { 'sec-fetch-site': 'same-origin' },
+      body: JSON.stringify({ tipo: 'vitrine_view', host: 'marina-toledo.localhost' }),
+    });
+
+  it('a vitrine de demonstração aceita sem banco; sem STUBS=demo e sem banco, 503', async () => {
+    const response = await send(server);
+    expect(response.status).toBe(HTTP_ENDPOINTS.event.status);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect((await send(disabled)).status).toBe(503);
   });
 });
 
