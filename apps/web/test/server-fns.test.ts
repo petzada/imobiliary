@@ -189,7 +189,8 @@ function Probe() {
   });
 
   it('as funções respondem no servidor com os dados de demonstração', async () => {
-    const response = await server.fetch('/probe');
+    // A carteira só tem demonstração nas vitrines de demonstração (E07-09).
+    const response = await server.fetch('http://marina-toledo.localhost/probe');
     expect(response.status).toBe(200);
     const html = (await response.text()).replaceAll('&quot;', '"');
     const total = Object.keys(SERVER_FUNCTIONS).length + 4; // + as 4 da vitrine
