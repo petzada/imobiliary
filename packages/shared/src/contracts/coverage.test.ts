@@ -69,7 +69,7 @@ E16 admin creciQueue creciDecide orgs enterSupport reports coverage reprocessCov
 const QUEUES = `
 photo.process | E10 | E10
 photo.ready | E10 | E10 E14
-listing.changed | E10 E13 | E07-09 E13-05
+listing.changed | E10 E13 | E07-09 E04-09 E13-05
 listing.published | E10 E13 | E07-09 E07-04 E04-09 E13-05
 ai.text | E14 | E14
 ai.photos | E14 | E14

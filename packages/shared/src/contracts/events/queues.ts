@@ -3,13 +3,14 @@
 import { z } from 'zod';
 
 import { API_VERSION, type Epic } from '../api/version';
-import { CodigoIbge, DateOnly, Id, text, Timestamp } from '../primitives';
+import { CodigoIbge, Id, text, Timestamp } from '../primitives';
 import { Notification } from './notify';
 
 const listing = { orgId: Id, listingId: Id };
 const photo = z.strictObject({ ...listing, photoId: Id });
 const aiJob = z.strictObject({ ...listing, jobId: Id });
-const cron = z.strictObject({ referencia: DateOnly });
+/** Instante do disparo, em milissegundos (`ScheduledController.scheduledTime`). */
+const cron = z.strictObject({ scheduledTime: z.int().nonnegative() });
 
 export const QUEUE_PAYLOADS = {
   'photo.process': photo,
@@ -42,7 +43,7 @@ export interface QueueRoute {
 export const QUEUE_ROUTES: Record<QueueEventName, QueueRoute> = {
   'photo.process': { produz: ['E10'], consome: ['E10'] },
   'photo.ready': { produz: ['E10'], consome: ['E10', 'E14'] },
-  'listing.changed': { produz: ['E10', 'E13'], consome: ['E07-09', 'E13-05'] },
+  'listing.changed': { produz: ['E10', 'E13'], consome: ['E07-09', 'E04-09', 'E13-05'] },
   'listing.published': {
     produz: ['E10', 'E13'],
     consome: ['E07-04', 'E07-09', 'E04-09', 'E13-05'],

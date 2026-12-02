@@ -65,7 +65,10 @@ export const visitsFns = {
   get: fn('membro', z.strictObject(visit), VisitDetail),
   setStatus: fn(
     'membro',
-    z.strictObject({ ...visit, status: VisitStatus.extract(['cancelada', 'realizada']) }),
+    z.strictObject({
+      ...visit,
+      status: VisitStatus.extract(['confirmada', 'cancelada', 'realizada']),
+    }),
     VisitSummary,
   ),
   addNote: fn('membro', z.strictObject({ ...visit, ...note }), LeadEvent),

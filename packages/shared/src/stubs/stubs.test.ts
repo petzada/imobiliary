@@ -57,7 +57,7 @@ const requests = (id: string): Record<HttpName, StubParts> => ({
   ogImage: { params: { listingId: id } },
   sitemap: {},
   robots: {},
-  tile: { params: { arquivo: '3547809-base.demo', z: '14', x: '6069', y: '9291.mvt' } },
+  tile: { params: { arquivo: '3547809-base.v0', z: '14', x: '6069', y: '9291.mvt' } },
   coverageManifest: {},
 });
 
