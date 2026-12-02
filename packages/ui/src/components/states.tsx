@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
+import { alertIcon, lockIcon, searchXIcon, wifiOffIcon } from '../icons';
 import { Button } from './Button';
-import { Icon, type IconName } from './Icon';
+import { Icon, type IconGlyph } from './Icon';
 
 /**
  * Estados de tela (E03-04): vazio, erro, sem permissão e offline.
@@ -19,13 +20,13 @@ export type StateProps = {
   headingLevel?: 1 | 2 | 3;
 };
 
-type BaseProps = StateProps & { icon: IconName; kind: string; role?: 'alert' };
+type BaseProps = StateProps & { icon: IconGlyph; kind: string; role?: 'alert' };
 
 function State({ icon, kind, role, title, action, size = 'panel', headingLevel = 2 }: BaseProps) {
   const Heading = `h${headingLevel}` as const;
   return (
     <div className="ui-state" data-kind={kind} data-size={size} role={role}>
-      <Icon name={icon} size="lg" className="ui-state-icon" />
+      <Icon icon={icon} size="lg" className="ui-state-icon" />
       <Heading className="ui-state-title">{title}</Heading>
       {action && <Button onClick={action.onClick}>{action.label}</Button>}
     </div>
@@ -33,7 +34,7 @@ function State({ icon, kind, role, title, action, size = 'panel', headingLevel =
 }
 
 /** Lista ou busca sem resultado. A ação costuma desfazer o que esvaziou ("Limpar filtros"). */
-export function EmptyState({ icon = 'search-x', ...props }: StateProps & { icon?: IconName }) {
+export function EmptyState({ icon = searchXIcon, ...props }: StateProps & { icon?: IconGlyph }) {
   return <State kind="empty" icon={icon} {...props} />;
 }
 
@@ -52,7 +53,7 @@ export function ErrorState({
   return (
     <State
       kind="error"
-      icon="alert"
+      icon={alertIcon}
       role="alert"
       title={title}
       action={onRetry && { label: 'Tentar de novo', onClick: onRetry }}
@@ -66,7 +67,7 @@ export function NoPermission({
   title = 'Você não tem acesso a esta página',
   ...props
 }: Omit<StateProps, 'title'> & { title?: string }) {
-  return <State kind="no-permission" icon="lock" title={title} {...props} />;
+  return <State kind="no-permission" icon={lockIcon} title={title} {...props} />;
 }
 
 function subscribeToConnection(notify: () => void) {
@@ -102,7 +103,7 @@ export function OfflineBanner({ offline, message = 'Sem conexão' }: OfflineBann
     <div className="ui-offline-region" role="status">
       {show && (
         <p className="ui-offline">
-          <Icon name="wifi-off" size="sm" />
+          <Icon icon={wifiOffIcon} size="sm" />
           {message}
         </p>
       )}

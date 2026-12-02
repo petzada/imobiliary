@@ -11,6 +11,7 @@ import { continuarEm, DESTINOS } from '../../../server/auth/regras';
 import { useCaptcha } from '../-auth/Captcha';
 import { authClient, useEnvio } from '../-auth/cliente';
 import { cabecalho } from '../-auth/cabecalho';
+import { titulos } from '../-titulos';
 import { Enviar, EntrarComGoogle, Erro, ReenviarConfirmacao, Tela } from '../-auth/Tela';
 import { ERROS_DE_ENTRADA, textos, validacao } from '../-auth/textos';
 
@@ -20,7 +21,7 @@ export const Route = createFileRoute('/(painel)/entrar/')({
     ...(typeof busca.redirecionar === 'string' && { redirecionar: busca.redirecionar }),
   }),
   loader: () => buscarConfigDeEntrada(),
-  head: cabecalho(textos.entrar),
+  head: cabecalho(titulos.entrar),
   component: Entrar,
 });
 

@@ -1,6 +1,15 @@
 // Início do painel (T9): organização, pendentes e o lugar dos números (E10-08), com os estados
 // carregando, vazio e erro.
-import { EmptyState, ErrorState, Icon, Skeleton } from '@imobiliary/ui';
+import {
+  chevronRightIcon,
+  EmptyState,
+  ErrorState,
+  externalLinkIcon,
+  Icon,
+  infoIcon,
+  plusIcon,
+  Skeleton,
+} from '@imobiliary/ui';
 import { getRouteApi, Link, useRouter } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 
@@ -32,13 +41,13 @@ function Quadro({ pronto, children }: { pronto?: { vitrineUrl: string }; childre
           {pronto && (
             <a className="inicio-vitrine" href={pronto.vitrineUrl}>
               {new URL(pronto.vitrineUrl).host}
-              <Icon name="external-link" size="sm" />
+              <Icon icon={externalLinkIcon} size="sm" />
             </a>
           )}
         </div>
         {/* O cadastro é da E10; por ora o atalho leva à lista. */}
         <Link to="/imoveis" className="ui-button inicio-acao" data-variant="primary">
-          <Icon name="plus" />
+          <Icon icon={plusIcon} />
           {t.cadastrar}
         </Link>
       </header>
@@ -74,7 +83,7 @@ function Resumo({ numeros }: { numeros?: NumerosDoInicio }) {
               <Link to={p.to} className="inicio-cartao">
                 {p.valor !== undefined && <span className="ui-num inicio-valor">{p.valor}</span>}
                 {p.rotulo}
-                <Icon name="chevron-right" />
+                <Icon icon={chevronRightIcon} />
               </Link>
             </li>
           ))}
@@ -92,7 +101,7 @@ function Resumo({ numeros }: { numeros?: NumerosDoInicio }) {
           </dl>
         ) : (
           <div className="inicio-vazio">
-            <EmptyState icon="info" title={t.semNumeros} headingLevel={3} />
+            <EmptyState icon={infoIcon} title={t.semNumeros} headingLevel={3} />
           </div>
         )}
       </Secao>
