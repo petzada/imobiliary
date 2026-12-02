@@ -19,6 +19,7 @@
   --color-fill-subtle: rgba(0, 0, 0, 0.04); /* botão fantasma, fundo de campo */
   --color-fill-hover: rgba(0, 0, 0, 0.08);
   --color-disabled: #d3d3d3;
+  --color-overlay: rgba(0, 0, 0, 0.4); /* fundo atrás de modal e gaveta */
   --color-stone: #999999; /* só decorativo, nunca texto */
 
   /* Tipografia */
@@ -97,6 +98,7 @@
   --focus-ring-color: var(--color-ink);
   --duration-fast: 120ms;
   --duration-base: 200ms;
+  --duration-slow: 320ms; /* gaveta e folha inferior */
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
 }
 
@@ -104,5 +106,6 @@
   :root {
     --duration-fast: 0ms;
     --duration-base: 0ms;
+    --duration-slow: 0ms;
   }
 }

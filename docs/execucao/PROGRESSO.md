@@ -25,9 +25,9 @@ Status: pendente · em andamento · PR aberto · no épico · na main · bloquea
 | Issue | Status | PR | Agente/modelo | Observações |
 |---|---|---|---|---|
 | E02-01 Esquema e migrações | na main | [#10](https://github.com/petzada/imobiliary/pull/10), [#13](https://github.com/petzada/imobiliary/pull/13) | sonnet/high | neondb migrado |
-| E02-02 Isolamento por organização (RLS) | em andamento |  | sonnet/high | mesmo agente da E02-04 |
+| E02-02 Isolamento por organização (RLS) | no épico | [#20](https://github.com/petzada/imobiliary/pull/20) | sonnet/high | revisão opus antes da main |
 | E02-03 Contratos de entidades (Zod) | na main | [#3](https://github.com/petzada/imobiliary/pull/3), [#13](https://github.com/petzada/imobiliary/pull/13) | sonnet/high |  |
-| E02-04 Localização pública por nível | em andamento |  | sonnet/high |  |
+| E02-04 Localização pública por nível | no épico | [#21](https://github.com/petzada/imobiliary/pull/21) | sonnet/high | Hyperdrive real só no 1º deploy |
 | E02-05 Seed de demonstração e fixtures | pendente | | | |
 | E02-06 Contratos de API, server functions e eventos | na main | [#14](https://github.com/petzada/imobiliary/pull/14) | sonnet/high | contratos congelados (ADR 0003) |
 | E02-07 Backup diário e restauração | pendente | | | |
