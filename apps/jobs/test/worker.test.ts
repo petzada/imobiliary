@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { createTestHarness } from 'wrangler';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { producer, EVENTS } from '../src/events';
+import { sample } from './samples';
 
 // Os testes sobem o workerd: folga para máquina carregada.
 vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
@@ -42,7 +43,16 @@ describe('Worker de filas', () => {
 
   it('entrega uma mensagem de cada fila ao consumidor', async () => {
     const env = await server.getWorker<Env>().getEnv();
-    await Promise.all(EVENTS.map((event) => producer(env, event).send({})));
+    await Promise.all(EVENTS.map((event) => producer(env, event).send(sample(event))));
     await Promise.all(EVENTS.map(acked));
+  });
+
+  it('não confirma mensagem fora do contrato', async () => {
+    const env = await server.getWorker<Env>().getEnv();
+    await producer(env, 'export.run').send({});
+    await vi.waitFor(() => expect(logs()).toMatch(/'export.run'[^}]*outcome: 'invalid'/), {
+      timeout: 60_000,
+      interval: 200,
+    });
   });
 });

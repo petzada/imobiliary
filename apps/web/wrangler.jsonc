@@ -10,8 +10,11 @@
   // Bindings não são herdados: todo ambiente declara os seus.
   // Hyperdrive (PRD §11.3): criar cada configuração com o cache de consultas DESLIGADO
   // (`--caching-disabled true`); o cache poderia devolver dados de outra organização.
+  // `STUBS=demo` liga as respostas de demonstração (sem sessão, Turnstile nem segredo):
+  // só em dev e preview. Sem a variável, cada stub responde 501.
   "env": {
     "dev": {
+      "vars": { "STUBS": "demo" },
       "hyperdrive": [
         {
           "binding": "HYPERDRIVE",
@@ -37,10 +40,12 @@
           { "binding": "QUEUE_COVERAGE_PUBLISHED", "queue": "imobiliary-dev-coverage-published" },
           { "binding": "QUEUE_POI_UPDATED", "queue": "imobiliary-dev-poi-updated" },
           { "binding": "QUEUE_IMPORT_RUN", "queue": "imobiliary-dev-import-run" },
+          { "binding": "QUEUE_EXPORT_RUN", "queue": "imobiliary-dev-export-run" },
         ],
       },
     },
     "preview": {
+      "vars": { "STUBS": "demo" },
       "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "PLACEHOLDER_HYPERDRIVE_ID_PREVIEW" }],
       "r2_buckets": [
         { "binding": "MEDIA", "bucket_name": "imobiliary-preview-media" },
@@ -62,6 +67,7 @@
           },
           { "binding": "QUEUE_POI_UPDATED", "queue": "imobiliary-preview-poi-updated" },
           { "binding": "QUEUE_IMPORT_RUN", "queue": "imobiliary-preview-import-run" },
+          { "binding": "QUEUE_EXPORT_RUN", "queue": "imobiliary-preview-export-run" },
         ],
       },
     },
@@ -84,6 +90,7 @@
           { "binding": "QUEUE_COVERAGE_PUBLISHED", "queue": "imobiliary-prod-coverage-published" },
           { "binding": "QUEUE_POI_UPDATED", "queue": "imobiliary-prod-poi-updated" },
           { "binding": "QUEUE_IMPORT_RUN", "queue": "imobiliary-prod-import-run" },
+          { "binding": "QUEUE_EXPORT_RUN", "queue": "imobiliary-prod-export-run" },
         ],
       },
     },

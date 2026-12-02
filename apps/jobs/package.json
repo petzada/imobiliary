@@ -11,6 +11,9 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
   },
+  "dependencies": {
+    "@imobiliary/shared": "workspace:*"
+  },
   "devDependencies": {
     "wrangler": "4.169.1"
   }
