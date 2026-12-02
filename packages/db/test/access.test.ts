@@ -12,6 +12,7 @@ import {
   organization,
   resolveHost,
   withAdmin,
+  withOrg,
   withPublicHost,
   withSupport,
   type Transaction,
@@ -206,6 +207,43 @@ describe('administração auditada', () => {
       await expect(auth.pool.query(statement)).rejects.toMatchObject({ code: '42501' });
     }
     await expect(auth.pool.query('SELECT * FROM lead')).rejects.toMatchObject({ code: '42501' });
+  });
+
+  it('validação do CRECI, estado da conta e plano ficam com a plataforma', async () => {
+    await owner.pool.query(
+      `UPDATE organization SET status_conta = 'suspensa' WHERE id = '${a.orgId}'`,
+    );
+    const forged = [
+      `creci_validado_em = now()`,
+      `status_conta = 'ativa'`,
+      `plano_id = 'pro'`,
+      `teste_termina_em = now() + interval '10 years'`,
+      `beta = true`,
+    ];
+    for (const set of forged) {
+      const update = `UPDATE organization SET ${set} WHERE id = '${a.orgId}'`;
+      await expect(
+        withOrg(app.db, { orgId: a.orgId, userId: a.userId }, (tx) => tx.execute(sql.raw(update))),
+      ).rejects.toMatchObject(denied);
+      await expect(auth.pool.query(update)).rejects.toMatchObject({ code: '42501' });
+    }
+    await expect(
+      auth.pool.query(
+        `INSERT INTO organization (nome, slug, creci_validado_em, status_conta)
+         VALUES ('x', 'x-validada', now(), 'ativa')`,
+      ),
+    ).rejects.toMatchObject({ code: '42501' });
+    // O que é da organização continua editável, e o CRECI corrigido volta para a fila.
+    const own = `UPDATE organization SET nome_vitrine = 'Nova', creci_validado_em = NULL WHERE id = '${a.orgId}'`;
+    await withOrg(app.db, { orgId: a.orgId, userId: a.userId }, (tx) => tx.execute(sql.raw(own)));
+    const created = await auth.pool.query(
+      `INSERT INTO organization (nome, slug) VALUES ('x', 'x-em-validacao') RETURNING status_conta`,
+    );
+    expect(created.rows).toEqual([{ status_conta: 'em_validacao' }]);
+    // A plataforma segue podendo validar.
+    await owner.pool.query(
+      `UPDATE organization SET creci_validado_em = now(), status_conta = 'ativa' WHERE id = '${a.orgId}'`,
+    );
   });
 });
 
