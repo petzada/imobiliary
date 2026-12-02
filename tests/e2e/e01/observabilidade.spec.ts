@@ -81,8 +81,9 @@ test('navegar sem recarregar conta outra página; no painel o pedido leva a sess
   await page.goto('/');
   await home;
   const next = sent(page, 'pagina');
-  await page.evaluate(() => history.pushState(null, '', '/leads'));
+  // Tela do painel que abre sem sessão: as demais exigem entrar (E09-02).
+  await page.evaluate(() => history.pushState(null, '', '/entrar'));
   const request = await next;
-  expect(request.postDataJSON()).toMatchObject({ rota: '/(painel)/leads/' });
+  expect(request.postDataJSON()).toMatchObject({ rota: '/(painel)/entrar/' });
   expect((await request.allHeaders()).cookie).toBe('sessao=ficticia');
 });
