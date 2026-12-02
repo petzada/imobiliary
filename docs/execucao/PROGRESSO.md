@@ -1,7 +1,7 @@
 # Progresso da execução
 
 - Milestone atual: **M0**
-- Épicos ativos: E01, E02, E03, E04, E06
+- Épicos ativos: E01, E02, E03, E04, E06, E09
 - Próximo passo: E01-03/06, E02-05, E04-00/02/03, E05-01 (gate do M0)
 - Banco: Neon `imobiliary-dev` (`bold-sky-14955544`)
 - Remoto: https://github.com/petzada/imobiliary
@@ -82,7 +82,7 @@ Status: pendente · em andamento · PR aberto · no épico · na main · bloquea
 | E06-03 Luz, sombra e oclusão | pendente | | | |
 | E06-04 Fachadas procedurais | pendente | | | |
 | E06-05 Árvores | pendente | | | |
-| E06-06 Pipeline de marcos (Blender → GLB) | em andamento |  | sonnet/high |  |
+| E06-06 Pipeline de marcos (Blender → GLB) | no épico | [#18](https://github.com/petzada/imobiliary/pull/18) | sonnet/high | KTX2 não exercitado (sem texturas) |
 | E06-07 Modelagem dos 14 marcos | pendente | | | |
 | E06-10 Carregador de marcos no mapa | pendente | | | |
 | E06-08 Qualidade adaptativa e renderização sob demanda | pendente | | | |
@@ -117,7 +117,7 @@ Status: pendente · em andamento · PR aberto · no épico · na main · bloquea
 
 | Issue | Status | PR | Agente/modelo | Observações |
 |---|---|---|---|---|
-| E09-01 Autenticação | pendente | | | |
+| E09-01 Autenticação | em andamento |  | sonnet/high |  |
 | E09-02 Organizações e papéis | pendente | | | |
 | E09-03 Onboarding | pendente | | | |
 | E09-04 Perfil e marca | pendente | | | |
