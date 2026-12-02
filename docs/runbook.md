@@ -99,3 +99,7 @@ Nada disto existe ainda; até lá não há backup de produção.
 4. **Vigia no Worker**: ligar `watchBackups` a um cron de `apps/jobs`, com o binding do bucket de backups.
 5. **Restauração num projeto Neon sem os papéis** (o teste usou uma branch, que já os tem; os papéis são criados pelos mesmos blocos das migrações 0002 e 0003) e medição do RTO.
 6. Decidir se o dump também é cifrado antes do upload (o R2 já cifra em repouso).
+
+## Segredo do `ip_hash` (E18-01)
+
+`IP_HASH_SALT` (32 caracteres ou mais, aleatório, um por ambiente) é o sal do `hashIp` (`@imobiliary/shared/consent`). Gere com `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"` e guarde como Wrangler secret (local: `.dev.vars`). Sem ele, a captura falha. Trocá-lo não apaga a prova, mas os hashes novos deixam de bater com os antigos (limite de taxa por IP).

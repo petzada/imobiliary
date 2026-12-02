@@ -20,19 +20,6 @@ afterAll(() => server.close());
 describe.each([
   ['/', 'site'],
   ['/vitrine', 'vitrine'],
-  ['/painel', 'painel'],
-  ['/entrar', 'painel/entrar'],
-  ['/cadastro', 'painel/cadastro'],
-  ['/onboarding', 'painel/onboarding'],
-  ['/perfil', 'painel/perfil'],
-  ['/imoveis', 'painel/imoveis'],
-  ['/leads', 'painel/leads'],
-  ['/visitas', 'painel/visitas'],
-  ['/equipe', 'painel/equipe'],
-  ['/importar', 'painel/importar'],
-  ['/plano', 'painel/plano'],
-  ['/dominio', 'painel/dominio'],
-  ['/admin', 'admin'],
 ])('rota %s', (path, id) => {
   it('responde com HTML renderizado no servidor', async () => {
     const response = await server.fetch(path);
@@ -41,6 +28,30 @@ describe.each([
     const html = await response.text();
     expect(html).toContain('<html lang="pt-BR">');
     expect(html).toContain(`<main data-ok="${id}">ok</main>`);
+  });
+});
+
+// Guarda do painel e do admin (E09-02): sem cookie, vai para a entrada sem abrir o banco.
+// Com sessão: org-server-fns.test.ts.
+describe.each([
+  '/painel',
+  '/onboarding',
+  '/perfil',
+  '/imoveis',
+  '/leads',
+  '/visitas',
+  '/equipe',
+  '/importar',
+  '/plano',
+  '/dominio',
+  '/cadastro/organizacao',
+  '/admin',
+])('rota protegida %s', (path) => {
+  it('sem sessão leva à entrada e volta depois', async () => {
+    const response = await server.fetch(path, { redirect: 'manual' });
+    expect(response.status).toBe(307);
+    const destino = `/entrar?redirecionar=${encodeURIComponent(path)}`;
+    expect(response.headers.get('location')).toBe(destino);
   });
 });
 

@@ -1,0 +1,71 @@
+# Organizações, papéis e server functions autenticadas (E09-02)
+
+Toda server function do painel e do admin segue o mesmo caminho: **sessão → organização →
+papel → transação com RLS**. Não monte conexão, não leia cookie e não aceite `orgId` da tela.
+
+## Como escrever uma server function
+
+No `functions.ts` do seu domínio, troque o `fnStub` por um dos três executores de `servidor.ts`:
+
+| Acesso no contrato | Executor            | O contexto traz                                                 |
+| ------------------ | ------------------- | --------------------------------------------------------------- |
+| `membro`, `gestor` | `fnDaOrganizacao`   | `orgId`, `userId`, `papel`, `statusConta`, `creciValidado`, `noBanco` |
+| `usuario`          | `fnDoUsuario`       | `userId`, `sessao`, `noBanco` (só os dados da própria pessoa)   |
+| `plataforma`       | `fnDaPlataforma`    | `userId`, `sessao`                                              |
+
+```ts
+export const listingsTrash = createServerFn({ method: 'POST' })
+  .validator((data: FnInput<'listings.trash'>) => data)
+  .handler(({ data }) =>
+    fnDaOrganizacao('listings.trash', data, async ({ noBanco, orgId }, { listingId }) => {
+      await noBanco((tx) =>
+        tx.update(listing).set({ excluidoEm: new Date() }).where(eq(listing.id, listingId)),
+      );
+      // Aqui a transação já foi confirmada: publique na fila ou chame serviços externos.
+      return { ok: true };
+    }),
+  );
+```
+
+O executor faz, nesta ordem:
+
+1. `exigirSessao` (admin da plataforma sem 2FA não passa);
+2. vínculo ativo na organização **da sessão** e o papel que o contrato pede (`gestor` = `owner`
+   ou `admin`; `assistente` é V2 e não passa);
+3. valida a entrada pelo contrato (`validacao`, com os campos);
+4. roda o seu código;
+5. valida a saída pelo contrato; erro inesperado vira `erro_interno`, sem a mensagem do banco.
+
+## Regras
+
+- Banco só por `noBanco(tx => …)`, usando o `tx`. Cada chamada é uma transação com
+  `app.org_id`, e o vínculo é conferido de novo nela. O RLS isola; não confie em `WHERE org_id`
+  vindo de fora. Ao inserir, use o `orgId` do contexto.
+- Não chame rede (Asaas, R2, filas) dentro do `noBanco`.
+- Regras além do papel (responsável do imóvel, visibilidade do corretor: E12-02; estado da conta
+  e CRECI) são do seu domínio, com `papel`, `userId`, `statusConta` e `creciValidado`.
+- `plataforma` (E16): o executor confere o admin; o banco é o login `imobiliary_admin` com
+  `withAdmin`/`withSupport` (`docs/db.md`), que a E16 liga ao Worker.
+- A server function precisa ser referenciada por alguma tela para existir no build.
+- Rota que não é server function (exportação, upload): `comAmbiente` + `exigirMembro`
+  (`acesso.ts`).
+- Testes: `comoMembro`/`comoUsuario` (`acesso.ts`) rodam sem o Worker, com os logins `app` e
+  `auth` de um banco temporário (`test/org.test.ts`). No Worker: `test/org-server-fns.test.ts`.
+
+## Telas
+
+- Toda rota de `(painel)` já exige sessão e organização (`-org/guarda.ts`); a conta está em
+  `Route.useRouteContext().painel`. Tela pública ou sem organização entra nas listas da guarda.
+- `(admin)` só abre para o admin da plataforma com 2FA; para os outros é 404.
+- A guarda é conforto: quem protege os dados é o executor.
+
+## Organização selecionada
+
+- Fica em `session.activeOrganizationId`. Sessão nova nasce na organização mais antiga da pessoa;
+  `criarMinhaOrganizacao` e `trocarMinhaOrganizacao` (`funcoes.ts`) mudam a seleção.
+- Se o vínculo cair, as server functions recusam (`sem_permissao`); só a abertura de uma página
+  escolhe outra organização.
+- Depois de trocar, recarregue a página inteira (`window.location.assign`).
+- A seleção é da sessão, não da aba: uma aba antiga passa a falar com a nova organização.
+- As rotas `/api/auth/organization/*` do Better Auth respondem 404. Convites (E12-01) chamam
+  `auth.api.*` por server functions próprias.
