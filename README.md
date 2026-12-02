@@ -17,9 +17,12 @@ pnpm i
 pnpm verify
 ```
 
+Os testes de integração precisam de `DATABASE_URL` (PostgreSQL com PostGIS) no ambiente ou em `.dev.vars` na raiz; sem ela o `pnpm verify` falha. Detalhes em [docs/db.md](docs/db.md).
+
 | Comando | O que faz |
 |---|---|
 | `pnpm verify` | Lint, tipos, testes e build de tudo. Tem de estar verde antes de qualquer PR |
+| `pnpm db:migrate` / `pnpm db:rollback` | Aplica as migrações pendentes / desfaz a última |
 | `pnpm lint` | ESLint e checagem do Prettier |
 | `pnpm typecheck` | TypeScript em todos os workspaces |
 | `pnpm test` | Vitest |
