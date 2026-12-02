@@ -52,20 +52,22 @@ def lonlat_bounds(z: int, x: int, y: int) -> tuple[float, float, float, float]:
 
 def measure(path: Path) -> dict:
     """Tamanho do arquivo e dos tiles (como guardados, isto é, comprimidos) por zoom."""
-    zooms: dict[int, list[int]] = {}
+    # Só os acumulados (tiles, bytes, maior) por zoom: a base do Brasil tem milhões de tiles.
+    zooms: dict[int, tuple[int, int, int]] = {}
     with path.open("rb") as file:
         source = MmapSource(file)
         for (z, _, _), data in all_tiles(source):
-            zooms.setdefault(z, []).append(len(data))
+            count, total, largest = zooms.get(z, (0, 0, 0))
+            zooms[z] = (count + 1, total + len(data), max(largest, len(data)))
         source = None  # solta o mmap antes de fechar o arquivo
     return {
         "bytes": path.stat().st_size,
         "porZoom": {
             z: {
-                "tiles": len(sizes),
-                "mediaKB": round(sum(sizes) / len(sizes) / 1000, 1),
-                "maxKB": round(max(sizes) / 1000, 1),
+                "tiles": count,
+                "mediaKB": round(total / count / 1000, 1),
+                "maxKB": round(largest / 1000, 1),
             }
-            for z, sizes in sorted(zooms.items())
+            for z, (count, total, largest) in sorted(zooms.items())
         },
     }

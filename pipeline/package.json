@@ -5,7 +5,23 @@
   "type": "module",
   "scripts": {
     "lint": "eslint .",
-    "typecheck": "node python.mjs -m compileall -q ibge lib m0 osm predios relevo tests",
-    "test": "node python.mjs -m unittest discover -s tests -t . -q"
+    "typecheck": "node python.mjs -m compileall -q entorno ibge lib m0 osm predios relevo vetor tests && tsc -p tsconfig.json",
+    "test": "node python.mjs -m unittest discover -s tests -t . -q && vitest run",
+    "mapa": "tsx publicacao/cli.ts",
+    "rodar": "node rodar.mjs"
+  },
+  "dependencies": {
+    "@imobiliary/db": "workspace:*",
+    "@imobiliary/observability": "workspace:*",
+    "@imobiliary/shared": "workspace:*",
+    "drizzle-orm": "0.45.4",
+    "pg": "8.23.1",
+    "wrangler": "4.169.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "@types/pg": "8.23.1",
+    "tsx": "4.23.15",
+    "vitest": "5.1.2"
   }
 }

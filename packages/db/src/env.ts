@@ -25,6 +25,11 @@ const devVarsFiles = (root: string) =>
     .filter((dir) => dir !== undefined)
     .map((dir) => join(dir, '.dev.vars'));
 
+const whereDevVars = ({ root = workspaceRoot }: ResolveOptions) =>
+  devVarsFiles(root)
+    .map((file) => dirname(file))
+    .join(' ou ');
+
 /** Ambiente, depois `.dev.vars` da raiz e, numa worktree, o do repositório principal. */
 export function readLocalVar(
   name: string,
@@ -43,12 +48,20 @@ export function readLocalVar(
 export function resolveDatabaseUrl(options: ResolveOptions = {}): string {
   const url = readLocalVar('DATABASE_URL', options);
   if (url) return url;
-  const files = devVarsFiles(options.root ?? workspaceRoot);
+  const where = whereDevVars(options);
   throw new Error(
     'DATABASE_URL não encontrada. Os testes de integração e as migrações precisam de um ' +
       'PostgreSQL com PostGIS. Defina a variável de ambiente DATABASE_URL ou a linha ' +
-      `DATABASE_URL=... em um destes arquivos: ${files.map((f) => dirname(f)).join(' ou ')} (.dev.vars).`,
+      `DATABASE_URL=... em um destes arquivos: ${where} (.dev.vars).`,
   );
+}
+
+/** Login do papel de jobs (`pnpm db:logins`), para as cargas do pipeline. */
+export function resolveJobsUrl(options: ResolveOptions = {}): string {
+  const url = readLocalVar('DATABASE_JOBS_URL', options);
+  if (url) return url;
+  const where = whereDevVars(options);
+  throw new Error(`DATABASE_JOBS_URL não encontrada em ${where} (.dev.vars): rode pnpm db:logins.`);
 }
 
 /**

@@ -27,9 +27,12 @@
     "db:backup": "pnpm --filter @imobiliary/db backup",
     "db:restore": "pnpm --filter @imobiliary/db restore",
     "db:pg-tools": "pnpm --filter @imobiliary/db pg-tools",
+    "db:load-geo": "pnpm --filter @imobiliary/db load-geo",
+    "db:docs": "pnpm --filter @imobiliary/db gen:docs",
+    "mapa": "pnpm --filter @imobiliary/pipeline mapa",
+    "mapa:rodar": "pnpm --filter @imobiliary/pipeline rodar",
     "db:local": "pnpm --filter @imobiliary/db local",
-    "db:test:neon": "pnpm --filter @imobiliary/db test:neon",
-    "db:docs": "pnpm --filter @imobiliary/db gen:docs"
+    "db:test:neon": "pnpm --filter @imobiliary/db test:neon"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
