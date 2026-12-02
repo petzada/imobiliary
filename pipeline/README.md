@@ -77,6 +77,73 @@ extrato em cache: 162 a 208 s (118 a 150 s para a região, o resto para os 7 rec
 
 Os limites sem margem somam 828,5 km² (PRD §9.1: ~830 km²).
 
+## Prédios Overture (E04-02)
+
+```sh
+pipeline/predios/extract.sh 3547809        # um município
+pipeline/predios/extract.sh --abc          # os 7 do ABC
+```
+
+No PowerShell: `node pipeline/python.mjs -m predios.extract --abc`.
+
+- O DuckDB lê o Parquet público do Overture no S3 (anônimo) pelo bbox da área, com 2 GB e 4
+  threads. A extensão oficial `httpfs` é instalada em `<cache>/duckdb/` na primeira execução.
+- Release: a mais recente do catálogo oficial (`--release` fixa outra; o S3 só guarda as recentes).
+- Idempotente por release, área e versão das regras; `--force` refaz sobre o bruto já baixado;
+  `--offline` não usa rede.
+
+| Caminho no cache | Conteúdo |
+|---|---|
+| `overture/{release}/{ibge}.parquet` (+ `.json`) | Recorte bruto por bbox, como vem da fonte |
+| `predios/{ibge}.parquet` | **GeoParquet 1.0 por município (entrada do E04-04)** |
+| `predios/{ibge}.json` | Relatório de cobertura, `atribuicoes`, release, tamanho e tempo |
+
+### Colunas de `predios/{ibge}.parquet`
+
+| Coluna | Tipo | Conteúdo |
+|---|---|---|
+| `id` | texto | ID GERS do Overture: estável entre releases |
+| `class` | texto | `casa`, `predio`, `comercial`, `industrial` ou `outro` (contrato `BuildingClass`) |
+| `render_height` | número | Metros |
+| `altura_fonte` | texto | `altura` (`height` da fonte), `pavimentos` (× 3,1 m) ou `padrao` (por classe) |
+| `classe_fonte` | texto | `overture` ou `inferida` |
+| `overture_class`, `overture_subtype`, `num_floors` | | Valores originais |
+| `area_m2` | número | Área do contorno |
+| `fonte_contorno` | texto | OpenStreetMap, Google Open Buildings, Microsoft ML Buildings… |
+| `no_municipio` | booleano | Ponto interno dentro do limite oficial |
+| `geometry`, `bbox` | | WKB em CRS84; contorno inteiro, sem corte na borda |
+
+O arquivo cobre o limite + 2 km. **Ao juntar municípios vizinhos, filtre `no_municipio`** para não
+desenhar o mesmo prédio em dois pacotes; os da margem servem quando o vizinho não é publicado.
+
+### Regras (`predios/rules.py`)
+
+- Altura: `height` entre 2 e 500 m → `num_floors` (1 a 150) × 3,1 m → padrão: casa 6, `predio`
+  (apartamentos e `residential`) 18, comercial 8, industrial 10, garagem 3 e `outro` 6 m.
+- Atributo fornecido por conjunto de satélite (Google, Microsoft) é ignorado (D2); os contornos ficam.
+- Sem classe na fonte (a maioria no ABC): 12 m ou mais vira `predio`; senão, até 300 m² vira
+  `casa` e o resto `outro`. Fica marcado como `inferida`.
+- Prédios totalmente subterrâneos saem. Atribuições exigidas: campo `atribuicoes` do relatório.
+
+### Cobertura do ABC (2026-12-02, release 2026-11-18.0)
+
+Do zero (índice, recortes brutos e GeoParquet dos 7): 73 s, pico de 1,8 GB de memória. Saída:
+174 MB; bruto em cache: 334 MB. IDs únicos entre os municípios com `no_municipio`.
+
+| Município | Prédios no limite | Com a margem | `height` | Por pavimentos | Com dado real | MB |
+|---|---|---|---|---|---|---|
+| Santo André | 217.725 | 489.419 | 1,48% | 1,01% | 2,49% | 47,4 |
+| São Bernardo do Campo | 202.229 | 432.561 | 0,09% | 0,39% | 0,48% | 39,1 |
+| São Caetano do Sul | 43.484 | 192.002 | 0,64% | 2,95% | 3,59% | 19,6 |
+| Diadema | 84.333 | 242.768 | 0,01% | 0,06% | 0,07% | 22,0 |
+| Mauá | 129.016 | 307.854 | 0,12% | 2,91% | 3,03% | 29,5 |
+| Ribeirão Pires | 51.238 | 143.303 | 0,02% | 0,02% | 0,04% | 13,0 |
+| Rio Grande da Serra | 16.014 | 39.829 | 0,16% | 2,91% | 3,07% | 3,7 |
+| **ABC** | **744.039** | **1.847.736** | 0,52% | 1,15% | **1,67%** | 174,2 |
+
+Contornos no limite: 87% Google Open Buildings, 7% Microsoft, 6% OpenStreetMap. 95% dos prédios
+viram `casa` inferida. Há erros do próprio OSM sem correção (ex.: 3 casas com mais de 25 m).
+
 ## Santo André para a prova técnica (E04-00)
 
 Build manual e **descartável**: alimenta o E05-01 e sai quando o E04-07 publicar o ABC. Não
