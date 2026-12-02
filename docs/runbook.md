@@ -109,6 +109,15 @@ Carteira (`/api/v1/vitrine/listings.geojson`) e ficha (`/api/v1/listings/{id}`) 
 - **Local:** o purge grava um marcador na Cache API. Só alcança o app se os dois Workers dividirem o cache (mesmo processo, como em `apps/web/test/vitrine.test.ts`); em processos separados, vale o prazo de 60 s.
 - **Primeiro deploy:** `wrangler secret put CF_PURGE_ZONE_ID` e `CF_PURGE_TOKEN` (token só com *Cache Purge* na zona) em `apps/jobs`. Sem eles o purge não sai do data center dos jobs. O plano Free aceita 5 pedidos de purge por minuto (rajada de 25): uma importação grande esgota isso, as mensagens voltam e o prazo de 60 s cobre o atraso.
 
+## Painel instalável e Web Push (E09-05, RF-52)
+
+- **Chaves VAPID locais:** `pnpm --filter @imobiliary/web vapid` grava o par no `.dev.vars` da raiz, sem imprimir. `pnpm dev` leva as chaves ao Worker; `pnpm preview` usa um par descartável. Sem chaves, a tela não oferece os avisos.
+- **No deploy:** gerar um par próprio e gravar `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e, opcionalmente, `VAPID_SUBJECT` (`mailto:` do suporte) com `wrangler secret put` no Worker do app e no dos jobs (E11-04). Trocar o par invalida todas as inscrições.
+- **Ícones e manifesto:** `pnpm --filter @imobiliary/web pwa` regenera `apps/web/public/pwa/` a partir dos tokens.
+- **Service worker** (`apps/web/public/sw-painel.js`): só no domínio raiz; guarda apenas `/assets/` e `/pwa/`. Ao mudar o que ele guarda, troque o nome do cache. Tela nova na raiz do grupo `(painel)` entra na lista `TELAS` (o teste `pwa.test.ts` cobra).
+- **Provas locais:** `pnpm --filter @imobiliary/web test:e2e` (instalabilidade pelo Chromium, inscrição e entrega com serviço de push falso).
+- **Conferência em aparelho (pendente do primeiro deploy, exige HTTPS):** no Android, abrir `/painel` no Chrome, instalar, ativar os avisos e receber um envio real; no iPhone (iOS 16.4+), Safari › Compartilhar › Adicionar à Tela de Início, abrir pelo ícone, entrar e ativar os avisos.
+
 ## Segredo do `ip_hash` (E18-01)
 
 `IP_HASH_SALT` (32 caracteres ou mais, aleatório, um por ambiente) é o sal do `hashIp` (`@imobiliary/shared/consent`). Gere com `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"` e guarde como Wrangler secret (local: `.dev.vars`). Sem ele, a captura falha. Trocá-lo não apaga a prova, mas os hashes novos deixam de bater com os antigos (limite de taxa por IP).

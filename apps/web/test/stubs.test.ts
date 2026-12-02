@@ -31,13 +31,13 @@ const person = {
 };
 
 /**
- * `tile` e `coverageManifest` são do `apps/tiles`. A carteira e a ficha leem o banco (E07-09) e só
- * respondem com o stub nas vitrines de demonstração; os eventos de uso gravam no banco (E07-10,
- * `events.test.ts`). Ver abaixo.
+ * `tile` e `coverageManifest` são do `apps/tiles`; `vrsyncFeed` já é real (`feed.test.ts`). A
+ * carteira e a ficha leem o banco (E07-09) e só respondem com o stub nas vitrines de demonstração;
+ * os eventos de uso gravam no banco (E07-10, `events.test.ts`). Ver abaixo.
  */
 type WebName = Exclude<
   HttpName,
-  'tile' | 'coverageManifest' | 'vitrineListings' | 'listing' | 'event'
+  'tile' | 'coverageManifest' | 'vrsyncFeed' | 'vitrineListings' | 'listing' | 'event'
 >;
 const requests: Record<WebName, { path?: Record<string, string>; body?: unknown }> = {
   listingNearby: { path: { id: 'a3' } },
@@ -51,7 +51,6 @@ const requests: Record<WebName, { path?: Record<string, string>; body?: unknown 
   privacyVerify: { body: { contato: 'ana@exemplo.com.br', codigo: '000000' } },
   visitConfirm: { path: { token: 'token-de-demonstracao' } },
   listingAvailable: { path: { tokenAssinado: 'token-de-demonstracao' } },
-  vrsyncFeed: { path: { token: 'token-de-demonstracao' } },
   ogImage: { path: { listingId: 'a3' } },
   sitemap: {},
   robots: {},
