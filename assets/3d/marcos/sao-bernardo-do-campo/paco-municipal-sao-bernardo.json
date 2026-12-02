@@ -1,0 +1,47 @@
+{
+  "id": "paco-municipal-sao-bernardo",
+  "nome": "Paço Municipal de São Bernardo do Campo",
+  "municipio": { "ibge": "3548708", "nome": "São Bernardo do Campo" },
+  "lat": -23.695281,
+  "lon": -46.55201,
+  "rotacao": 6.64,
+  "escala": 1,
+  "arquivo": "paco-municipal-sao-bernardo.glb",
+  "status": "revisado",
+  "fontes": [
+    "Plantas e altura da torre: © OpenStreetMap contributors (ODbL), Overpass em 2026-12-02",
+    "Pele de vidro, cilindro e coroamento conferidos em fotos do Wikimedia Commons (busca “Paço Municipal São Bernardo do Campo”), usadas só como referência"
+  ],
+  "ocultar": [
+    [
+      [-46.55165, -23.695677],
+      [-46.551794, -23.695662],
+      [-46.55177, -23.695472],
+      [-46.551564, -23.695493],
+      [-46.551589, -23.695683]
+    ],
+    [
+      [-46.551681, -23.695703],
+      [-46.551681, -23.695773],
+      [-46.551605, -23.695773],
+      [-46.551605, -23.695703]
+    ],
+    [
+      [-46.552558, -23.695325],
+      [-46.551988, -23.695394],
+      [-46.552038, -23.695747],
+      [-46.552609, -23.69568]
+    ],
+    [
+      [-46.552506, -23.695226],
+      [-46.552303, -23.69498],
+      [-46.552208, -23.695034],
+      [-46.55219, -23.694924],
+      [-46.551954, -23.694947],
+      [-46.55194, -23.694824],
+      [-46.552318, -23.694791],
+      [-46.552328, -23.694898],
+      [-46.55245, -23.694885]
+    ]
+  ]
+}

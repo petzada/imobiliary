@@ -1,0 +1,32 @@
+{
+  "id": "terminal-diadema",
+  "nome": "Terminal Metropolitano Diadema",
+  "municipio": {
+    "ibge": "3513801",
+    "nome": "Diadema"
+  },
+  "lat": -23.684462,
+  "lon": -46.626458,
+  "rotacao": 352.41,
+  "escala": 1,
+  "arquivo": "terminal-diadema.glb",
+  "status": "revisado",
+  "fontes": [
+    "Área e plataformas: © OpenStreetMap contributors (ODbL), Overpass em 2026-12-02",
+    "Coberturas, testeiras e sheds conferidos em foto aérea do Wikimedia Commons (“Diadema(cidade) terminal”), usada só como referência; alturas estimadas"
+  ],
+  "ocultar": [
+    [
+      [-46.626846, -23.68407],
+      [-46.626799, -23.684064],
+      [-46.626061, -23.683975],
+      [-46.625937, -23.684836],
+      [-46.626675, -23.684926],
+      [-46.626721, -23.684931],
+      [-46.626762, -23.684646],
+      [-46.626883, -23.684661],
+      [-46.62692, -23.684408],
+      [-46.626799, -23.684393]
+    ]
+  ]
+}

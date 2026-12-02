@@ -1,0 +1,49 @@
+{
+  "id": "igreja-matriz-rio-grande-da-serra",
+  "nome": "Igreja Matriz de Rio Grande da Serra",
+  "municipio": {
+    "ibge": "3544103",
+    "nome": "Rio Grande da Serra"
+  },
+  "lat": -23.744629,
+  "lon": -46.392087,
+  "rotacao": 213,
+  "escala": 1,
+  "arquivo": "igreja-matriz-rio-grande-da-serra.glb",
+  "status": "revisado",
+  "fontes": [
+    "Plantas da igreja e da capela: © OpenStreetMap contributors (ODbL), Overpass em 2026-12-02",
+    "Fachada de tijolo, torrinhas, capela branca e campanário conferidos em fotos públicas, vistas só como referência; orientação da fachada e alturas estimadas"
+  ],
+  "ocultar": [
+    [
+      [-46.392047, -23.744517],
+      [-46.392015, -23.744558],
+      [-46.391973, -23.744539],
+      [-46.391919, -23.74461],
+      [-46.391971, -23.744634],
+      [-46.391925, -23.744721],
+      [-46.391943, -23.744771],
+      [-46.391974, -23.744799],
+      [-46.39199, -23.744805],
+      [-46.392014, -23.744813],
+      [-46.392049, -23.744828],
+      [-46.392083, -23.744829],
+      [-46.392111, -23.744828],
+      [-46.392132, -23.744808],
+      [-46.392184, -23.74474],
+      [-46.392191, -23.744732],
+      [-46.39221, -23.744685],
+      [-46.39221, -23.744661],
+      [-46.392152, -23.744627],
+      [-46.392185, -23.744579]
+    ],
+    [
+      [-46.392256, -23.744547],
+      [-46.392186, -23.744608],
+      [-46.39225, -23.744668],
+      [-46.392317, -23.74461],
+      [-46.392287, -23.744579]
+    ]
+  ]
+}

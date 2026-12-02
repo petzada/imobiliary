@@ -1,0 +1,53 @@
+{
+  "id": "estacao-ribeirao-pires",
+  "nome": "Estação Ribeirão Pires",
+  "municipio": {
+    "ibge": "3543303",
+    "nome": "Ribeirão Pires"
+  },
+  "lat": -23.713775,
+  "lon": -46.41466,
+  "rotacao": 137.5,
+  "escala": 1,
+  "arquivo": "estacao-ribeirao-pires.glb",
+  "status": "revisado",
+  "fontes": [
+    "Plataformas, Passarela Inglesa, cabine, armazém e caixa-d'água: © OpenStreetMap contributors (ODbL), Overpass em 2026-12-02",
+    "Passarela em treliça, toldo de ferro e prédio de tijolo conferidos em fotos do Wikimedia Commons, usadas só como referência; posição do prédio principal e alturas estimadas"
+  ],
+  "ocultar": [
+    [
+      [-46.414632, -23.713282],
+      [-46.414725, -23.713361],
+      [-46.414921, -23.713168],
+      [-46.414883, -23.713135],
+      [-46.414829, -23.713089]
+    ],
+    [
+      [-46.415206, -23.713114],
+      [-46.415116, -23.713039],
+      [-46.415237, -23.712915],
+      [-46.415273, -23.712943],
+      [-46.415284, -23.712932],
+      [-46.41534, -23.712977]
+    ],
+    [
+      [-46.414928, -23.713266],
+      [-46.414888, -23.713303],
+      [-46.414931, -23.71334],
+      [-46.414971, -23.713302]
+    ],
+    [
+      [-46.415156, -23.713406],
+      [-46.415109, -23.713455],
+      [-46.415079, -23.71343],
+      [-46.415126, -23.713382]
+    ],
+    [
+      [-46.414908, -23.713111],
+      [-46.414883, -23.713135],
+      [-46.414829, -23.713089],
+      [-46.414854, -23.713064]
+    ]
+  ]
+}
