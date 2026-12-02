@@ -1,14 +1,13 @@
 // Início provisório: mostra a organização selecionada. Layout e números são da E09-06.
 import { createFileRoute, Link } from '@tanstack/react-router';
 
-import { orgGet } from '../../server/org/functions';
 import { cabecalho } from './-auth/cabecalho';
 import { useHidratado } from './-auth/Tela';
 import { SeletorDeOrganizacao } from './-org/SeletorDeOrganizacao';
 import { textosOrg } from './-org/textos';
 
 export const Route = createFileRoute('/(painel)/painel')({
-  loader: () => orgGet({ data: {} }),
+  loader: async () => (await import('../../server/org/functions')).orgGet({ data: {} }),
   head: cabecalho(textosOrg.inicio),
   component: Inicio,
 });
