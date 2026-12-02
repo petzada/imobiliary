@@ -13,3 +13,15 @@ Cada item registra a escolha conservadora feita e como reverter.
 - Opções: texto preto sobre o azul do guia; escurecer o azul e manter texto branco; aceitar branco com contraste baixo.
 - Escolha: texto preto (cumpre o RNF-41 sem mudar a cor do guia). Entraram também as cores de erro `#c22d00` e contorno de campo `#8a8a8a`.
 - Como reverter: trocar os tokens em `packages/ui/src/styles/tokens.css` (um azul mais escuro permite voltar ao texto branco).
+
+
+## 3. 2026-12-02 — E02 (revisão) — Painel não muda o estado da conta
+- Contexto: a aplicação conseguia validar o próprio CRECI e reativar conta suspensa.
+- Opções: manter permissivo; bloquear no banco (só jobs/funções auditadas mudam esses campos).
+- Escolha: bloqueado (migração 0004). Cancelamento (E15) e aprovação (E16) passam por job ou função auditada.
+- Como reverter: `pnpm db:rollback --steps=1` e nova migração com a permissão desejada.
+
+## 4. 2026-12-02 — E02-02 — Estados de conta que mostram a vitrine
+- Contexto: o PRD não diz qual estado representa a pausa em D+10 (RF-83).
+- Escolha: vitrine pública só com CRECI validado e conta `teste`, `ativa` ou `inadimplente`; a E15 pausa mudando o estado para um que não publica.
+- Como reverter: ajustar a view pública em nova migração.
