@@ -83,6 +83,25 @@ describe('rastreador de erros', () => {
   });
 });
 
+describe('prazo do envio', () => {
+  it.each([
+    ['sem a variável, 2 s', undefined, 2000],
+    ['com a variável, o valor dela', '60000', 60_000],
+    ['com valor inválido, 2 s', 'muito', 2000],
+    ['com zero, 2 s', '0', 2000],
+  ])('%s, no rastreador e na análise de uso', async (_, TELEMETRY_TIMEOUT_MS, expected) => {
+    const timeout = vi.spyOn(AbortSignal, 'timeout');
+    const env = {
+      SENTRY_DSN: 'https://k@s.test/1',
+      POSTHOG_KEY: 'phc_teste',
+      TELEMETRY_TIMEOUT_MS,
+    };
+    await createErrorTracker(env, { fetch: fake() }).captureException('x');
+    await createAnalytics(env, { fetch: fake() }).capture({ event: 'e', distinctId: 'anon-1' });
+    expect(timeout.mock.calls).toEqual([[expected], [expected]]);
+  });
+});
+
 describe('análise de uso', () => {
   const event = {
     event: '$pageview',
