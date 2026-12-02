@@ -6,9 +6,16 @@ import {
   LISTING_TYPE_LABELS,
   PURPOSE_LABELS,
 } from '@imobiliary/shared/format';
+import { Foto } from './Foto';
 import { textos } from './textos';
 
-export function Cartao({ imovel }: { imovel: ListingCard }) {
+export interface CartaoProps {
+  imovel: ListingCard;
+  /** O primeiro card da lista: a foto dele costuma ser o maior elemento da tela (LCP). */
+  prioridade?: boolean;
+}
+
+export function Cartao({ imovel, prioridade }: CartaoProps) {
   const { capa, status, preco, finalidade, quartos, vagas } = imovel;
   const area = imovel.areaUtil ?? imovel.areaTotal;
   const dados = [
@@ -19,19 +26,7 @@ export function Cartao({ imovel }: { imovel: ListingCard }) {
   return (
     <article className="vt-card" data-legal="anuncio" data-status={status}>
       <span className="vt-card-foto">
-        {textos.semFoto}
-        {capa && (
-          <img
-            src={capa.urls.w320}
-            srcSet={`${capa.urls.w320} 320w, ${capa.urls.w800} 800w`}
-            sizes="120px"
-            alt=""
-            width={120}
-            height={90}
-            loading="lazy"
-            decoding="async"
-          />
-        )}
+        <Foto foto={capa} sizes="120px" width={120} height={90} prioridade={prioridade} />
       </span>
       <div className="vt-card-texto">
         <p className="vt-card-preco">

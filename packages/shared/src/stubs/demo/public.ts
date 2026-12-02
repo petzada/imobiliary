@@ -50,13 +50,14 @@ export const demoBrokerProfile: BrokerProfilePublic = {
 
 const photos = (id: string, files: number[]): ListingPublic['fotos'] =>
   files.map((file, index) => {
-    const url = `${DEMO_PHOTO_BASE}/f${String(file).padStart(2, '0')}.jpg`;
+    // Variantes como as do produto (320 e 800 em WebP); a maior é o original, de 1100 px.
+    const url = `${DEMO_PHOTO_BASE}/f${String(file).padStart(2, '0')}`;
     return {
       id: `${id}-foto-${index + 1}`,
       largura: 1100,
       altura: 760,
       comodo: null,
-      urls: { w320: url, w800: url, w1600: url },
+      urls: { w320: `${url}-320.webp`, w800: `${url}-800.webp`, w1600: `${url}.jpg` },
     };
   });
 

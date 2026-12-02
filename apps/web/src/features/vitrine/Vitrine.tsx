@@ -68,9 +68,9 @@ export function Vitrine({ cabecalho, imoveis, children }: VitrineProps) {
           {imoveis.length ? (
             // Com a gaveta recolhida a lista rola de lado: o foco permite rolar pelo teclado.
             <ul className="vt-lista" tabIndex={0}>
-              {imoveis.map((imovel) => (
+              {imoveis.map((imovel, i) => (
                 <li key={imovel.id}>
-                  <Cartao imovel={imovel} />
+                  <Cartao imovel={imovel} prioridade={i === 0} />
                 </li>
               ))}
             </ul>
