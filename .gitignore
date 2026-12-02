@@ -2,3 +2,9 @@
 Thumbs.db
 .DS_Store
 test.html
+.venv/
+pipeline/.venv/
+node_modules/
+.wrangler/
+.dev.vars
+.env*
