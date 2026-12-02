@@ -15,6 +15,7 @@ import {
   SegmentedControl,
   Select,
   Spinner,
+  userIcon,
 } from '@imobiliary/ui';
 import { createFileRoute, useNavigate, useRouter } from '@tanstack/react-router';
 import { useState, type ReactNode } from 'react';
@@ -100,7 +101,7 @@ function Equipe() {
         <EmptyState
           size="page"
           headingLevel={1}
-          icon="user"
+          icon={userIcon}
           title={t.soImobiliaria}
           action={criar}
         />
