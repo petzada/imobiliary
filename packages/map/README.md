@@ -44,15 +44,19 @@ extensão da imersão (E06). Chamadas antes de o mapa ficar pronto esperam na fi
 
 | Imersão | |
 |---|---|
-| `registerImmersion(layer)` | `layer.onAdd({ map, gl, buildings })` e `layer.render(frame)` (o `CustomRenderMethodInput` do MapLibre), no mesmo contexto WebGL, abaixo dos rótulos. Devolve o cancelamento |
-| `setFocusBuildings(ids, oculto)` | Esconde a extrusão por `feature-state` + `fill-extrusion-opacity` (ADR 0001). O id é o numérico do tile (E04-04) |
+| `registerImmersion(layer)` | `layer.onAdd({ map, gl, buildings, trees })` e `layer.render(frame)` (o `CustomRenderMethodInput` do MapLibre), no mesmo contexto WebGL, abaixo dos rótulos. Devolve o cancelamento |
+| `setFocusBuildings(ids, oculto)` | Esconde a extrusão por `feature-state` + `fill-extrusion-opacity` (ADR 0001). Número = id da feição no tile; texto = ID GERS (`buildingRef`) |
 | `getSunDirection()` | Fixo até o E05-09 |
 | `onQualityChange(fn)` | Devolve o cancelamento |
 
+`buildingFeatureId(gers)` faz a conta do E04-04: os 13 últimos dígitos hexadecimais do ID GERS.
+
 ## Pacotes por município
 
-O `coverage.json` decide as fontes: na vitrine, os municípios presentes na carteira; no painel e no
-admin, todos. O relevo é uma fonte só, atendida tile a tile por qualquer pacote publicado.
+O `coverage.json` (ADR 0003) decide as fontes: na vitrine, os municípios presentes na carteira; no
+painel e no admin, todos. O relevo é uma fonte só, atendida tile a tile por qualquer pacote
+publicado. Camadas dos tiles: `pipeline/README.md`. As árvores não entram no estilo; a imersão as
+recebe em `trees()`.
 
 ## Estilo
 

@@ -18,9 +18,11 @@ export const vectorUrl = (tilesUrl: string, transport: Transport, file: string) 
     ? `pmtiles://${tilesUrl}/${file}`
     : `${tilesUrl}/${archiveName(file)}.json`;
 
+/** Camada das árvores em `{ibge}-arvores` (E04-05), lida só pela imersão: o estilo não a baixa. */
+export const TREES_LAYER = 'trees';
+
 export const townPackage = (town: Municipality): PackageRef => ({
   id: town.codigoIbge,
-  versao: town.versao,
   baseSource: `base-${town.codigoIbge}`,
   buildingSource: `predios-${town.codigoIbge}`,
 });
@@ -28,7 +30,6 @@ export const townPackage = (town: Municipality): PackageRef => ({
 /** A base 2D do Brasil (E04-08), quando publicada, segue as camadas do pacote municipal. */
 export const countryPackage = (): PackageRef => ({
   id: 'br',
-  versao: '',
   baseSource: 'base-br',
   buildingSource: null,
 });

@@ -7,13 +7,13 @@ const town = (codigoIbge: string, nome: string, bbox: [number, number, number, n
   codigoIbge,
   nome,
   uf: 'SP',
-  versao: '2026-12',
+  versao: '2026-12-v0',
   bbox,
   arquivos: {
-    base: `${codigoIbge}-base.2026-12.pmtiles`,
-    predios: `${codigoIbge}-predios.2026-12.pmtiles`,
-    dem: `${codigoIbge}-dem.2026-12.pmtiles`,
-    arvores: null,
+    base: `${codigoIbge}-base.2026-12-v0.pmtiles`,
+    predios: `${codigoIbge}-predios.2026-12-v0.pmtiles`,
+    dem: `${codigoIbge}-dem.2026-12-v0.pmtiles`,
+    arvores: `${codigoIbge}-arvores.2026-12-v0.pmtiles`,
   },
 });
 

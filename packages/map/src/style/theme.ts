@@ -14,7 +14,6 @@ export type Slot = (typeof SLOTS)[number];
 export interface PackageRef {
   /** Código IBGE, ou `br` para a base do Brasil. */
   id: string;
-  versao: string;
   baseSource: string;
   /** `null` na base do Brasil, que não tem prédios. */
   buildingSource: string | null;
@@ -31,7 +30,7 @@ export interface MapTheme {
   /** Ids no formato `{faixa}.{nome}.{pacote}`. */
   packageLayers(pkg: PackageRef, buildingMinZoom: number): LayerSpecification[];
   /** Camada de prédios dentro do tile (para `feature-state` e para a imersão). */
-  buildingSourceLayer(versao: string): string;
+  buildingSourceLayer: string;
 }
 
 export const slotOf = (layerId: string): number => {

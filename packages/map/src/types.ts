@@ -17,6 +17,8 @@ export interface ImmersionContext {
   gl: WebGLRenderingContext | WebGL2RenderingContext;
   /** Fontes de prédios incluídas até aqui, para `querySourceFeatures`. */
   buildings: () => { source: string; sourceLayer: string }[];
+  /** TileJSON das árvores dos pacotes incluídos (camada em z15). O estilo não as carrega. */
+  trees: () => { url: string; sourceLayer: string }[];
 }
 export type ImmersionFrame = CustomRenderMethodInput;
 export type MapImmersion = ImmersionLayer<ImmersionContext, ImmersionFrame>;

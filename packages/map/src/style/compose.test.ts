@@ -30,10 +30,10 @@ describe('estilo por pacote', () => {
       'predios-3548807',
     ]);
     expect(style.sources['base-3547809']).toMatchObject({
-      url: 'http://127.0.0.1:8788/3547809-base.2026-12.json',
+      url: 'http://127.0.0.1:8788/3547809-base.2026-12-v0.json',
     });
     expect(composeStyle(input({ transport: 'pmtiles' })).sources['base-3547809']).toMatchObject({
-      url: 'pmtiles://http://127.0.0.1:8788/3547809-base.2026-12.pmtiles',
+      url: 'pmtiles://http://127.0.0.1:8788/3547809-base.2026-12-v0.pmtiles',
     });
   });
 
@@ -53,17 +53,27 @@ describe('estilo por pacote', () => {
     }
   });
 
-  it('lê as camadas do build m0 enquanto ele estiver publicado', () => {
-    const [town] = manifestFixture().municipios;
-    const m0 = composeStyle(input({ towns: [{ ...town!, versao: '2026-12-m0' }] }));
-    const layers = new Set(m0.layers.map((l) => ('source-layer' in l ? l['source-layer'] : '')));
-    expect(layers).toContain('transportation');
-    expect(layers).not.toContain('roads');
+  it('usa as camadas dos pacotes do E04 e não baixa as árvores', () => {
+    const style = composeStyle(input());
+    const layers = new Set(
+      style.layers.map((layer) => ('source-layer' in layer ? layer['source-layer'] : '')),
+    );
+    expect([...layers].filter(Boolean).sort()).toEqual([
+      'buildings',
+      'green',
+      'landuse',
+      'place_labels',
+      'poi_labels',
+      'rail',
+      'roads',
+      'water',
+    ]);
+    expect(Object.keys(style.sources).some((id) => id.includes('arvores'))).toBe(false);
   });
 
   it('inclui a base do Brasil sem prédios e respeita o perfil 2d', () => {
     const style = composeStyle(
-      input({ base: 'br-base.2026-12.pmtiles', towns: [], settings: qualitySettings('2d') }),
+      input({ base: 'br-base.2026-12-v0.pmtiles', towns: [], settings: qualitySettings('2d') }),
     );
     expect(Object.keys(style.sources)).toEqual(['relevo', 'base-br']);
     expect(style.terrain).toBeUndefined();

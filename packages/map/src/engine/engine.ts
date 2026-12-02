@@ -15,7 +15,14 @@ import {
 import { listingCoverage, loadCoverage, type Municipality, selectPackages } from '../coverage';
 import { defaultQuality, qualitySettings } from '../quality';
 import { baseTheme as theme } from '../style/base';
-import { composeStyle, packageSources, terrainOf, townPackage } from '../style/compose';
+import {
+  composeStyle,
+  packageSources,
+  terrainOf,
+  townPackage,
+  TREES_LAYER,
+  vectorUrl,
+} from '../style/compose';
 import { insertionPoint, SLOTS, slotOf } from '../style/theme';
 import type { MapViewComponentProps, MapViewRef } from '../types';
 import { immersionApi } from './immersion-api';
@@ -61,8 +68,12 @@ export async function createEngine({
   const buildings = () =>
     [...included.values()].map((town) => ({
       source: townPackage(town).buildingSource!,
-      sourceLayer: theme.buildingSourceLayer(town.versao),
+      sourceLayer: theme.buildingSourceLayer,
     }));
+  const trees = () =>
+    [...included.values()].flatMap(({ arquivos: { arvores } }) =>
+      arvores ? [{ url: vectorUrl(tilesUrl, transport, arvores), sourceLayer: TREES_LAYER }] : [],
+    );
 
   const terrain = registerTerrain(tilesUrl, manifest.municipios);
   const bounds = portfolioBounds(initial.listings, towns);
@@ -126,7 +137,7 @@ export async function createEngine({
     return null;
   }
 
-  const immersion = immersionApi(map, buildings);
+  const immersion = immersionApi(map, { buildings, trees });
   const qualityListeners = new Set<(profile: QualityProfile) => void>();
 
   function addTown(town: Municipality) {
