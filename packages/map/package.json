@@ -10,5 +10,11 @@
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run --passWithNoTests"
+  },
+  "devDependencies": {
+    "@types/three": "0.187.0",
+    "maplibre-gl": "6.20.0",
+    "pmtiles": "4.5.0",
+    "three": "0.187.0"
   }
 }
