@@ -40,9 +40,15 @@ function ambienteLento() {
   return { auth, caixa, tarefas, liberar };
 }
 
-/** Responde antes do e-mail sair? `null` se ficou esperando o provedor. */
-const semEsperar = <T>(pedido: Promise<T>) =>
-  Promise.race([pedido, new Promise<null>((ok) => setTimeout(() => ok(null), 3_000))]);
+/**
+ * Responde antes do e-mail sair? `null` se ficou esperando o provedor, que só responde quando
+ * liberado: o prazo é folgado (banco remoto, máquina carregada) e só é gasto quando há defeito.
+ */
+const semEsperar = <T>(pedido: Promise<T>) => {
+  let prazo: NodeJS.Timeout | undefined;
+  const estouro = new Promise<null>((ok) => (prazo = setTimeout(() => ok(null), 60_000)));
+  return Promise.race([pedido, estouro]).finally(() => clearTimeout(prazo));
+};
 
 describe('enumeração de contas pelo tempo de resposta', () => {
   it('link de entrada, nova senha e confirmação respondem sem esperar o envio', async () => {
