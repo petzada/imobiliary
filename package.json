@@ -7,7 +7,10 @@
     "node": ">=24"
   },
   "scripts": {
-    "verify": "turbo run lint lint:root typecheck test test:root build --output-logs=errors-only",
+    "verify": "node scripts/verify.mjs",
+    "verify:full": "node scripts/verify.mjs --full",
+    "e2e": "turbo run build --filter=@imobiliary/web --output-logs=errors-only && pnpm --filter @imobiliary/tests e2e",
+    "prepare": "node scripts/install-hooks.mjs",
     "build": "turbo run build",
     "lint": "turbo run lint lint:root",
     "typecheck": "turbo run typecheck",

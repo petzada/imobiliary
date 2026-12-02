@@ -1,0 +1,4 @@
+#!/bin/sh
+# Instalado pelo `pnpm i` (scripts/install-hooks.mjs): `pnpm verify` antes de enviar.
+# O git roda os hooks na raiz da worktree.
+exec node scripts/pre-push.mjs "$@"
