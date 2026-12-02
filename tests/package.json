@@ -5,11 +5,22 @@
   "type": "module",
   "scripts": {
     "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
+    "e2e": "node --import tsx full/run.mjs e2e",
+    "lighthouse": "node --import tsx full/run.mjs lighthouse",
+    "mapa": "node --import tsx full/run.mjs mapa",
     "lab:medir": "node lab/medir.mjs",
     "lab:autoteste": "node lab/autoteste.mjs"
   },
   "dependencies": {
     "playwright": "1.65.1"
+  },
+  "devDependencies": {
+    "@imobiliary/db": "workspace:*",
+    "@lhci/cli": "0.16.1",
+    "@playwright/test": "1.65.1",
+    "@types/node": "26.6.11",
+    "tsx": "4.23.15"
   }
 }

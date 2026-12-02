@@ -17,11 +17,14 @@ pnpm i
 pnpm verify
 ```
 
-Os testes de integração precisam de `DATABASE_URL` (PostgreSQL com PostGIS) no ambiente ou em `.dev.vars` na raiz; sem ela o `pnpm verify` falha. Detalhes em [docs/db.md](docs/db.md).
+Os testes de integração precisam de `DATABASE_URL` (PostgreSQL com PostGIS) no ambiente ou em `.dev.vars` (raiz da worktree; senão, a do repositório principal); sem ela o `pnpm verify` falha antes de começar. Detalhes em [docs/db.md](docs/db.md).
 
 | Comando | O que faz |
 |---|---|
-| `pnpm verify` | Lint, tipos, testes e build de tudo. Tem de estar verde antes de qualquer PR |
+| `pnpm verify` | Lint, tipos, testes unitários e de integração e build de tudo. Tem de estar verde antes de qualquer PR |
+| `pnpm verify:full` | `verify` + Playwright + Lighthouse CI + performance do mapa, contra o app servido localmente |
+| `pnpm e2e` | Só o build do app e o Playwright (`pnpm e2e -- --project=celular e2e/e01` filtra) |
+| `pnpm --filter @imobiliary/tests lighthouse` / `mapa` | Só o Lighthouse ou o mapa, depois de um build |
 | `pnpm db:migrate` / `pnpm db:rollback` | Aplica as migrações pendentes / desfaz a última |
 | `pnpm lint` | ESLint e checagem do Prettier |
 | `pnpm typecheck` | TypeScript em todos os workspaces |
@@ -29,6 +32,41 @@ Os testes de integração precisam de `DATABASE_URL` (PostgreSQL com PostGIS) no
 | `pnpm build` | Build dos apps |
 | `pnpm format` | Formata com o Prettier (Markdown, `docs/` e `prototype/` ficam de fora) |
 | `pnpm turbo test --filter=@imobiliary/db` | Uma tarefa em um só workspace |
+
+## Verificação local
+
+Não há CI/CD ([ADR 0002](docs/adr/0002-execucao-local.md)): o que vale é o que roda aqui.
+
+**Hook `pre-push`.** O `pnpm i` grava o hook em `.git/hooks/pre-push` do repositório, usado por todas as worktrees, e todo push com commits passa pelo `pnpm verify` da worktree que envia (branch sem `scripts/pre-push.mjs` envia com um aviso). Hooks de outra origem não são trocados, e com `core.hooksPath` apontando para outro lugar o git ignora essa pasta: o install avisa; remova o valor no repositório principal (`git config --unset core.hooksPath`) e rode `pnpm run prepare`. Use `pnpm run prepare` também se o `pnpm i` responder `Already up to date` e o hook faltar. Quem automatiza o push precisa dar tempo ao comando (10 min).
+
+**Uma execução por vez na máquina.** `verify` e `verify:full` de qualquer worktree entram numa fila (a trava some se o processo morrer). Ajustes: `VERIFY_SLOTS` (padrão 1), `VERIFY_WAIT_MINUTES` (60; estourado, falha) e `VITEST_MAX_WORKERS` (4 por pacote). O Turborepo roda 2 tarefas por vez. Não há repetição de teste que falha.
+
+**Prazos dos testes.** `vitest.shared.ts` dá 30 s por teste e por hook. O Vitest não procura configuração nas pastas de cima: pacote novo cria `vitest.config.mjs` com `export { default } from '../../vitest.shared.ts';` (ou usa `mergeConfig` sobre essa base), e um teste da raiz cobra.
+
+**`verify:full`** cria um banco temporário migrado (apagado ao final), sobe o app construído com `wrangler dev` numa porta livre e roda:
+
+- Playwright em desktop e celular (CPU 4x mais lenta). Precisa do Chromium: `pnpm --filter @imobiliary/tests exec playwright install chromium`.
+- `lhci autorun`, desktop e celular, 3 execuções, com os orçamentos da §9.7 (`tests/lighthouse/orcamentos.mjs`): LCP, CLS, TBT (substituto do INP), JS inicial e dados transferidos.
+- Mapa: o laboratório (`tests/lab`) mede as rotas que expõem `window.__mapReady`. Enquanto nenhuma expõe, o resumo diz `não medido`, que não é aprovação.
+
+Relatórios em `tests/resultados/` (fora do git).
+
+Para um épico acrescentar verificações, basta criar arquivos:
+
+| Arquivo | Roda em |
+|---|---|
+| `tests/e2e/<exx>/*.spec.ts` (importe `test` e `expect` de `../fixtures`) | `verify:full`, desktop e celular |
+| `tests/visual/**/*.spec.ts` (teste visual do mapa, E20-02) | `verify:full`, WebGL por software |
+| `tests/legal/*.test.ts` (checagens legais, E18-05) | `verify` |
+| `tests/rotas/<exx>.json`: `[{ "caminho": "/x", "tipo": "site\|vitrine\|ficha\|painel", "mapa": true }]` | Lighthouse e mapa (`mapa: true` torna a marca obrigatória) |
+| `tests/seed/*.mjs` (`export default async (databaseUrl) => {}`) | prepara o banco temporário do `verify:full` |
+
+Tempos na máquina de referência (i7-13620H, 16 GB, Windows 11), sem cache do Turborepo e sem fila, com outros processos rodando:
+
+| Comando | Tempo |
+|---|---|
+| `pnpm verify` | 1 min 10 s a 1 min 40 s |
+| `pnpm verify:full` | cerca de 7 min (Lighthouse: 4 a 5 min; Playwright: 15 a 40 s) |
 
 ## Workers locais
 

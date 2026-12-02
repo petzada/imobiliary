@@ -1,9 +1,10 @@
 {
   "$schema": "https://turborepo.dev/schema.json",
   "ui": "stream",
-  "concurrency": "4",
+  "concurrency": "2",
   "cacheDir": ".turbo/cache",
-  "globalDependencies": ["tsconfig.base.json", "eslint.config.mjs"],
+  "globalDependencies": ["tsconfig.base.json", "eslint.config.mjs", "vitest.shared.ts"],
+  "globalPassThroughEnv": ["VITEST_MAX_WORKERS"],
   "tasks": {
     "transit": {
       "dependsOn": ["^transit"]
