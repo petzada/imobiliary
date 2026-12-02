@@ -16,3 +16,6 @@ allowBuilds:
   esbuild: true
   sharp: true
   workerd: true
+  # Dependências do Ladle (catálogo do packages/ui): os scripts de instalação não são necessários.
+  '@swc/core': false
+  msw: false
