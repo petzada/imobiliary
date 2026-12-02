@@ -73,6 +73,22 @@
 .catalogo-pad {
   padding-top: var(--space-42);
 }
-.catalogo .ui-card p {
+.catalogo .ui-card p,
+.catalogo .ui-panel p {
   margin: var(--space-8) 0 0;
+}
+.catalogo-map {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-16);
+  padding: var(--space-24);
+  border-radius: var(--radius-lg);
+  background: var(--color-fill-hover);
+}
+.catalogo-map .ui-panel {
+  max-width: 360px;
+}
+.catalogo-slide {
+  width: 260px;
 }

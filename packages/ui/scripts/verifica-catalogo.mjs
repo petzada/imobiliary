@@ -4,48 +4,22 @@
 // Uso: pnpm catalog:check [--capturas <pasta>] [--filtro <trecho do id>]
 /* global document, getComputedStyle */
 import { AxeBuilder } from '@axe-core/playwright';
-import { createReadStream, existsSync, mkdirSync, readFileSync } from 'node:fs';
-import { createServer } from 'node:http';
-import { extname, join, resolve } from 'node:path';
+import { mkdirSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
+import { buildDir, serveCatalog } from './serve-catalogo.mjs';
 
-const MIME = {
-  '.html': 'text/html',
-  '.js': 'text/javascript',
-  '.css': 'text/css',
-  '.json': 'application/json',
-  '.woff2': 'font/woff2',
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-};
 const arg = (name) => {
   const index = process.argv.indexOf(name);
   return index > 0 ? process.argv[index + 1] : undefined;
 };
-const buildDir = resolve(import.meta.dirname, '..', 'dist', 'catalogo');
 const shotsDir = arg('--capturas') && resolve(arg('--capturas'));
 const filter = arg('--filtro') ?? '';
 
-if (!existsSync(join(buildDir, 'meta.json'))) {
-  console.error('Catálogo não construído. Rode `pnpm catalog:build` antes.');
-  process.exit(1);
-}
+const { origin, close } = await serveCatalog();
 const ids = Object.keys(JSON.parse(readFileSync(join(buildDir, 'meta.json'), 'utf8')).stories)
   .filter((id) => id.includes(filter))
   .sort();
-
-const server = createServer((req, res) => {
-  const path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
-  const file = resolve(buildDir, `.${path === '/' ? '/index.html' : path}`);
-  if (!file.startsWith(buildDir) || !existsSync(file)) {
-    res.writeHead(404).end();
-    return;
-  }
-  res.writeHead(200, { 'content-type': MIME[extname(file)] ?? 'application/octet-stream' });
-  createReadStream(file).pipe(res);
-});
-await new Promise((done) => server.listen(0, '127.0.0.1', done));
-const origin = `http://127.0.0.1:${server.address().port}`;
 
 // Usa o Chromium do Playwright; se não estiver instalado, o Edge do sistema.
 const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'msedge' }));
@@ -104,7 +78,7 @@ try {
   }
 } finally {
   await browser.close();
-  server.close();
+  close();
 }
 
 if (problems.length > 0) {
