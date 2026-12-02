@@ -9,6 +9,7 @@ import {
   Tag,
   Truncate,
 } from '../index';
+import { calendarIcon } from '../icons';
 
 export default { title: 'Estados' };
 
@@ -30,7 +31,7 @@ export const Vazio: Story = () => (
         />
       </Card>
       <Card>
-        <EmptyState icon="calendar" title="Nenhuma visita" />
+        <EmptyState icon={calendarIcon} title="Nenhuma visita" />
       </Card>
       <Card>
         <EmptyState title={LONG_TITLE} action={{ label: 'Limpar filtros', onClick: noop }} />

@@ -3,11 +3,12 @@
 import { createFileRoute, lazyRouteComponent } from '@tanstack/react-router';
 
 import { cabecalho } from '../-auth/cabecalho';
+import { titulos } from '../-titulos';
 import { Onboarding } from './-passos/Onboarding';
 import onboardingCss from './-passos/onboarding.css?url';
-import { PASSOS, TITULO, type Passo } from './-rota';
+import { PASSOS, type Passo } from './-rota';
 
-const base = cabecalho(TITULO);
+const base = cabecalho(titulos.primeirosPassos);
 
 export const Route = createFileRoute('/(painel)/onboarding/')({
   validateSearch: (busca: Record<string, unknown>): { passo?: Passo } => {

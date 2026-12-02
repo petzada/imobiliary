@@ -10,6 +10,7 @@ import { DESTINOS, destinoSeguro } from '../../../server/auth/regras';
 import { NovaOrganizacao } from '../../../server/org/entradas';
 import { criarMinhaOrganizacao } from '../../../server/org/funcoes';
 import { cabecalho } from '../-auth/cabecalho';
+import { titulosOrg } from '../-titulos';
 import { Enviar, Erro, Tela } from '../-auth/Tela';
 import { textos } from '../-auth/textos';
 import { textosOrg } from '../-org/textos';
@@ -20,7 +21,7 @@ export const Route = createFileRoute('/(painel)/cadastro/organizacao')({
   validateSearch: (busca: Record<string, unknown>): { redirecionar?: string } => ({
     ...(typeof busca.redirecionar === 'string' && { redirecionar: busca.redirecionar }),
   }),
-  head: cabecalho(textosOrg.criarTitulo),
+  head: cabecalho(titulosOrg.criarTitulo),
   component: CriarOrganizacao,
 });
 

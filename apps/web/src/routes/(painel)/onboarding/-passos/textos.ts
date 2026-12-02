@@ -1,8 +1,8 @@
 // Textos do onboarding (T8; PRD §19.6, item 6). Os aceites vêm de `@imobiliary/shared/consent`.
-import { TITULO } from '../-rota';
+import { titulos } from '../../-titulos';
 
 export const textosOnboarding = {
-  titulo: TITULO,
+  titulo: titulos.primeirosPassos,
   passo: (atual: number, total: number) => `Passo ${atual} de ${total}`,
   dados: 'Seus dados',
   nome: 'Nome',

@@ -3,11 +3,11 @@
 import uiCss from '@imobiliary/ui/styles.css?url';
 
 import authCss from './auth.css?url';
-import { textos } from './textos';
+import { titulos } from '../-titulos';
 
 export const cabecalho = (titulo: string) => () => ({
   meta: [
-    { title: `${titulo} · ${textos.marca}` },
+    { title: `${titulo} · ${titulos.marca}` },
     // Os links de e-mail levam tokens na URL.
     { name: 'referrer', content: 'strict-origin' },
   ],

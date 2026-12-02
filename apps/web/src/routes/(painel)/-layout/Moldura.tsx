@@ -1,6 +1,6 @@
 // Moldura das telas do painel: no celular, barra inferior (zona do polegar) com "Mais"; no
 // desktop, coluna lateral. É carregada com o componente do layout, fora do pacote da vitrine.
-import { Icon, Modal, OfflineBanner, Truncate } from '@imobiliary/ui';
+import { Icon, menuIcon, Modal, OfflineBanner, Truncate } from '@imobiliary/ui';
 import uiCss from '@imobiliary/ui/styles.css?url';
 import { Link } from '@tanstack/react-router';
 import { useState, type ReactNode } from 'react';
@@ -77,7 +77,7 @@ export function Moldura({ painel, atual, children }: Props) {
             {PRINCIPAIS.map((item) => (
               <li key={item.to}>
                 <Link to={item.to} className="painel-item">
-                  <Icon name={item.icone} />
+                  <Icon icon={item.icone} />
                   {item.rotulo}
                 </Link>
               </li>
@@ -89,7 +89,7 @@ export function Moldura({ painel, atual, children }: Props) {
                 aria-haspopup="dialog"
                 onClick={() => setMais(true)}
               >
-                <Icon name="menu" />
+                <Icon icon={menuIcon} />
                 {t.mais}
               </button>
             </li>

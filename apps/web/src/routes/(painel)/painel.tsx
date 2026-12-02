@@ -3,10 +3,9 @@
 import { createFileRoute, lazyRouteComponent } from '@tanstack/react-router';
 
 import authCss from './-auth/auth.css?url';
-import { textos } from './-auth/textos';
 import { Inicio } from './-layout/Inicio';
-import { textosOrg } from './-org/textos';
 import pwaCss from './-pwa/pwa.css?url';
+import { titulos, titulosOrg } from './-titulos';
 
 export const Route = createFileRoute('/(painel)/painel')({
   loader: async () => {
@@ -16,7 +15,7 @@ export const Route = createFileRoute('/(painel)/painel')({
     return { ...conta, creci: await buscarSituacaoDoCreci() };
   },
   head: () => ({
-    meta: [{ title: `${textosOrg.inicio} · ${textos.marca}` }],
+    meta: [{ title: `${titulosOrg.inicio} · ${titulos.marca}` }],
     // A folha da moldura (com a do início) vem do layout.
     links: [
       { rel: 'stylesheet', href: authCss },

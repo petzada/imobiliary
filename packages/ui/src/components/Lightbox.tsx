@@ -1,5 +1,6 @@
 import { Dialog } from 'radix-ui';
 import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react';
+import { chevronLeftIcon, chevronRightIcon, minusIcon, plusIcon, xIcon } from '../icons';
 import { clamp, createVelocityTracker, resolveSwipe } from './gestures';
 import { IconButton, useFocusReturn } from './surfaces';
 
@@ -141,10 +142,10 @@ export function Lightbox({
                 Foto {index + 1} de {images.length}
               </span>
             </p>
-            <IconButton icon="minus" label="Afastar" onClick={() => zoom(0.5)} />
-            <IconButton icon="plus" label="Aproximar" onClick={() => zoom(2)} />
+            <IconButton icon={minusIcon} label="Afastar" onClick={() => zoom(0.5)} />
+            <IconButton icon={plusIcon} label="Aproximar" onClick={() => zoom(2)} />
             <Dialog.Close asChild>
-              <IconButton icon="x" label="Fechar" />
+              <IconButton icon={xIcon} label="Fechar" />
             </Dialog.Close>
           </div>
           <div
@@ -170,14 +171,14 @@ export function Lightbox({
           </div>
           <div className="ui-lightbox-bar">
             <IconButton
-              icon="chevron-left"
+              icon={chevronLeftIcon}
               label="Foto anterior"
               aria-disabled={index <= 0}
               onClick={() => go(index - 1)}
             />
             <p className="ui-lightbox-caption">{current?.caption}</p>
             <IconButton
-              icon="chevron-right"
+              icon={chevronRightIcon}
               label="Próxima foto"
               aria-disabled={index >= last}
               onClick={() => go(index + 1)}
