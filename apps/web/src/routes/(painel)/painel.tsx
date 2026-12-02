@@ -8,7 +8,12 @@ import pwaCss from './-pwa/pwa.css?url';
 import { titulos, titulosOrg } from './-titulos';
 
 export const Route = createFileRoute('/(painel)/painel')({
-  loader: async () => (await import('../../server/org/functions')).orgGet({ data: {} }),
+  loader: async () => {
+    const conta = await (await import('../../server/org/functions')).orgGet({ data: {} });
+    if (conta.organizacao.creciValidadoEm) return { ...conta, creci: null };
+    const { buscarSituacaoDoCreci } = await import('../../server/org/onboarding-funcoes');
+    return { ...conta, creci: await buscarSituacaoDoCreci() };
+  },
   head: () => ({
     meta: [{ title: `${titulosOrg.inicio} · ${titulos.marca}` }],
     // A folha da moldura (com a do início) vem do layout.

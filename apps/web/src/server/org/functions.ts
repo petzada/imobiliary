@@ -1,9 +1,10 @@
-// `org.*` (E09). `get` e `checkSlug` são reais; os demais seguem como stubs de demonstração
-// até as issues deles (editar a conta: E09-03/04; suporte: tela do perfil e E16-03).
+// `org.*` (E09). `get`, `update` (a logo é da E09-04) e `checkSlug` são reais; o suporte segue
+// como stub de demonstração até a tela do perfil e a E16-03.
 import type { FnInput } from '@imobiliary/shared/contracts';
 import { createServerFn } from '@tanstack/react-start';
 import { fnStub } from '../stubs/fn';
 import { detalharOrganizacao } from './detalhe';
+import { atualizarOrganizacao } from './editar';
 import { fnDaOrganizacao, fnDoUsuario } from './servidor';
 import { verificarSlug } from './slug';
 
@@ -13,7 +14,7 @@ export const orgGet = createServerFn({ method: 'POST' })
 
 export const orgUpdate = createServerFn({ method: 'POST' })
   .validator((data: FnInput<'org.update'>) => data)
-  .handler(({ data }) => fnStub('org.update', data));
+  .handler(({ data }) => fnDaOrganizacao('org.update', data, atualizarOrganizacao));
 
 export const orgCheckSlug = createServerFn({ method: 'POST' })
   .validator((data: FnInput<'org.checkSlug'>) => data)

@@ -22,4 +22,6 @@ export const textosPainel = {
   semNumeros: 'Sem números por enquanto',
   carregando: 'Carregando',
   cadastrar: 'Cadastrar imóvel',
+  creciEmValidacao: 'CRECI em validação',
+  creciRecusado: 'CRECI recusado',
 } as const;
