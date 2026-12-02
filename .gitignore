@@ -1,6 +1,7 @@
 # Dependências e saídas
 node_modules/
 .turbo/
+.tanstack/
 dist/
 apps/*/build/
 packages/*/build/
@@ -19,6 +20,9 @@ __pycache__/
 
 # Relatórios de teste
 coverage/
+# Em `src`, `coverage` é domínio de código (cobertura do mapa), não relatório.
+!apps/*/src/**/coverage/
+!packages/*/src/**/coverage/
 playwright-report/
 test-results/
 blob-report/

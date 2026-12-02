@@ -13,6 +13,8 @@ export default defineConfig(
     '**/.turbo/**',
     '**/.wrangler/**',
     '**/coverage/**',
+    // Em `src`, `coverage` é domínio de código (cobertura do mapa), não relatório.
+    '!**/src/**/coverage/**',
     '**/playwright-report/**',
     '**/test-results/**',
     '**/*.gen.ts',

@@ -2,7 +2,9 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "lib": ["ES2024", "DOM", "DOM.Iterable"],
-    "jsx": "react-jsx"
+    "jsx": "react-jsx",
+    "allowJs": true,
+    "types": ["node", "vite/client"]
   },
-  "include": ["src", "*.ts"]
+  "include": ["src", "test", "*.ts"]
 }

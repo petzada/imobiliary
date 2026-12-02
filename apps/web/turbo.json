@@ -1,0 +1,15 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "types": { "outputs": ["worker-configuration.d.ts"] },
+    "build": {
+      "dependsOn": ["^build", "transit"],
+      "env": ["CLOUDFLARE_ENV"],
+      "outputs": ["dist/**", "src/routeTree.gen.ts", ".wrangler/deploy/**"]
+    },
+    "lint": { "dependsOn": ["transit", "types", "build"] },
+    "typecheck": { "dependsOn": ["transit", "types", "build"] },
+    "test": { "dependsOn": ["transit", "build"] }
+  }
+}
