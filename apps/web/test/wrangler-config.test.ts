@@ -13,7 +13,11 @@ describe.each(['dev', 'preview', 'prod'])('ambiente %s', (env) => {
     expect(read.r2_buckets.every((b) => b.bucket_name?.startsWith(prefix))).toBe(true);
     expect(read.hyperdrive.map((h) => h.binding)).toEqual(['HYPERDRIVE']);
     expect(read.hyperdrive[0]?.id).toBe(`PLACEHOLDER_HYPERDRIVE_ID_${env.toUpperCase()}`);
-    expect(read.queues.producers).toHaveLength(11);
+    expect(read.queues.producers).toHaveLength(12);
+  });
+
+  it('liga os stubs de demonstração só fora de produção', () => {
+    expect(read.vars.STUBS).toBe(env === 'prod' ? undefined : 'demo');
   });
 
   it('nomeia cada fila pelo binding e pelo ambiente', () => {

@@ -39,6 +39,7 @@
           { "binding": "QUEUE_COVERAGE_PUBLISHED", "queue": "imobiliary-dev-coverage-published" },
           { "binding": "QUEUE_POI_UPDATED", "queue": "imobiliary-dev-poi-updated" },
           { "binding": "QUEUE_IMPORT_RUN", "queue": "imobiliary-dev-import-run" },
+          { "binding": "QUEUE_EXPORT_RUN", "queue": "imobiliary-dev-export-run" },
           { "binding": "QUEUE_RETENTION_RUN", "queue": "imobiliary-dev-retention-run" },
           { "binding": "QUEUE_LISTING_LIFECYCLE", "queue": "imobiliary-dev-listing-lifecycle" },
         ],
@@ -60,6 +61,7 @@
           },
           { "queue": "imobiliary-dev-poi-updated", "dead_letter_queue": "imobiliary-dev-dlq" },
           { "queue": "imobiliary-dev-import-run", "dead_letter_queue": "imobiliary-dev-dlq" },
+          { "queue": "imobiliary-dev-export-run", "dead_letter_queue": "imobiliary-dev-dlq" },
           { "queue": "imobiliary-dev-retention-run", "dead_letter_queue": "imobiliary-dev-dlq" },
           {
             "queue": "imobiliary-dev-listing-lifecycle",
@@ -91,6 +93,7 @@
           },
           { "binding": "QUEUE_POI_UPDATED", "queue": "imobiliary-preview-poi-updated" },
           { "binding": "QUEUE_IMPORT_RUN", "queue": "imobiliary-preview-import-run" },
+          { "binding": "QUEUE_EXPORT_RUN", "queue": "imobiliary-preview-export-run" },
           { "binding": "QUEUE_RETENTION_RUN", "queue": "imobiliary-preview-retention-run" },
           { "binding": "QUEUE_LISTING_LIFECYCLE", "queue": "imobiliary-preview-listing-lifecycle" },
         ],
@@ -137,6 +140,10 @@
             "dead_letter_queue": "imobiliary-preview-dlq",
           },
           {
+            "queue": "imobiliary-preview-export-run",
+            "dead_letter_queue": "imobiliary-preview-dlq",
+          },
+          {
             "queue": "imobiliary-preview-retention-run",
             "dead_letter_queue": "imobiliary-preview-dlq",
           },
@@ -167,6 +174,7 @@
           { "binding": "QUEUE_COVERAGE_PUBLISHED", "queue": "imobiliary-prod-coverage-published" },
           { "binding": "QUEUE_POI_UPDATED", "queue": "imobiliary-prod-poi-updated" },
           { "binding": "QUEUE_IMPORT_RUN", "queue": "imobiliary-prod-import-run" },
+          { "binding": "QUEUE_EXPORT_RUN", "queue": "imobiliary-prod-export-run" },
           { "binding": "QUEUE_RETENTION_RUN", "queue": "imobiliary-prod-retention-run" },
           { "binding": "QUEUE_LISTING_LIFECYCLE", "queue": "imobiliary-prod-listing-lifecycle" },
         ],
@@ -194,6 +202,7 @@
           },
           { "queue": "imobiliary-prod-poi-updated", "dead_letter_queue": "imobiliary-prod-dlq" },
           { "queue": "imobiliary-prod-import-run", "dead_letter_queue": "imobiliary-prod-dlq" },
+          { "queue": "imobiliary-prod-export-run", "dead_letter_queue": "imobiliary-prod-dlq" },
           { "queue": "imobiliary-prod-retention-run", "dead_letter_queue": "imobiliary-prod-dlq" },
           {
             "queue": "imobiliary-prod-listing-lifecycle",
