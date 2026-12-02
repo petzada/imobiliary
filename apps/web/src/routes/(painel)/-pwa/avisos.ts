@@ -75,15 +75,17 @@ export async function desativarAvisos(): Promise<EstadoDosAvisos> {
   return inscricao ? cancelar(inscricao) : 'inativo';
 }
 
-/** Antes de sair da conta. Nunca impede a saída. */
+async function desligarSeHouver() {
+  if (!suportado()) return;
+  const registro = await navigator.serviceWorker.getRegistration();
+  const inscricao = await registro?.pushManager.getSubscription();
+  if (inscricao) await cancelar(inscricao);
+}
+
+/** Antes de sair da conta. Nunca impede a saída: com falha ou demora, ela segue. */
 export async function desligarAvisosAoSair() {
-  try {
-    if (!suportado()) return;
-    const registro = await navigator.serviceWorker.getRegistration();
-    const inscricao = await registro?.pushManager.getSubscription();
-    if (!inscricao) return;
-    await Promise.race([cancelar(inscricao), new Promise((ok) => setTimeout(ok, 3000))]);
-  } catch {
-    // Sem rede ou sem sessão: a inscrição do navegador já foi descartada.
-  }
+  await Promise.race([
+    desligarSeHouver().catch(() => undefined),
+    new Promise((ok) => setTimeout(ok, 3000)),
+  ]);
 }

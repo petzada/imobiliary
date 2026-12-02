@@ -8,7 +8,7 @@ import { createTestHarness } from 'wrangler';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { gerar, lerTokens } from '../scripts/gera-pwa.mjs';
-import { COR_DO_TEMA } from '../src/routes/(painel)/-pwa/cabecalho';
+import { COR_DO_TEMA } from '../src/routes/(painel)/-pwa/CabecalhoPwa';
 
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 120_000 });
 
@@ -64,7 +64,7 @@ describe('manifesto e ícones', () => {
     expect(medidas(publico('pwa/apple-touch-icon.png'))).toBe('180x180');
   });
 
-  it('usa as cores dos tokens também no `head` e na tela sem conexão', () => {
+  it('usa as cores dos tokens também nos metadados e na tela sem conexão', () => {
     const { fundo, tinta, acao } = lerTokens();
     expect([manifesto.theme_color, manifesto.background_color, COR_DO_TEMA]).toEqual([
       fundo,
@@ -302,9 +302,11 @@ describe('app construído', () => {
       return r.text();
     };
     const painel = await html('/entrar');
-    expect(painel).toContain('rel="manifest" href="/pwa/painel.webmanifest"');
-    expect(painel).toContain('rel="apple-touch-icon"');
-    expect(painel).toContain(`name="theme-color" content="${COR_DO_TEMA}"`);
+    // No `<head>` já no HTML do servidor: o Safari lê dali ao adicionar à tela inicial.
+    const cabeca = painel.slice(0, painel.indexOf('</head>'));
+    expect(cabeca).toContain('rel="manifest" href="/pwa/painel.webmanifest"');
+    expect(cabeca).toContain('rel="apple-touch-icon"');
+    expect(cabeca).toContain(`name="theme-color" content="${COR_DO_TEMA}"`);
     for (const alvo of [
       '/',
       '/vitrine',
