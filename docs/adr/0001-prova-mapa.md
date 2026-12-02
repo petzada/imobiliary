@@ -12,7 +12,7 @@ Data: 2026-12-02 · Estado: aceito (gate técnico; o E20-05 do M0 e o aparelho f
 | fps navegando, celular (emulação, sem three.js, D8) | ≥ 30 | 49,5 a 55,3 em 3 séries | passou, **com ressalva**: a GPU não é reduzida |
 | camada three.js sem tremor no relevo | sem tremor | erro p95 ≤ 0,2 px, máximo 0,26 px (zoom 15–19) | passou |
 
-Metas da §9.7 medidas junto que **não passaram** (a meta não foi mudada):
+As demais metas da §9.7 medidas junto **não passaram por inteiro** (nenhuma meta foi mudada):
 
 | Meta | Resultado |
 |---|---|
@@ -21,7 +21,7 @@ Metas da §9.7 medidas junto que **não passaram** (a meta não foi mudada):
 | Imersão visível ≤ 1,5 s | **Não demonstrada**: 3,3 e 2,1 s nas duas séries válidas, ambas com a máquina carregada |
 | Memória da aba, celular ≤ 300 MB | **Falhou**: 314 a 343 MB |
 | Memória da aba, notebook ≤ 600 MB | 453 a 570 MB; uma série com 637 MB |
-| Dados antes da interação (≤ 1,5 / ≤ 1 MB) | **Falhou**: 4,2 / 2,6 MB (`pmtiles://`); 2,5 / 1,6 MB (`z/x/y`) |
+| Dados antes da interação, notebook / celular ≤ 1,5 / ≤ 1 MB | **Falhou**: 4,2 / 2,6 MB (`pmtiles://`); 2,5 / 1,6 MB (`z/x/y`) |
 
 O plano B não corrige nenhuma das falhas do celular, que já roda "só MapLibre com `fill-extrusion`"; a imersão lenta é carga de dados e geometria, não sincronização. As causas e saídas estão em [Achados](#achados).
 
@@ -66,7 +66,7 @@ Código de prova (não é produção) em [`packages/map/prova/`](../../packages/
 | E | `pmtiles://` | 82%, 0,1 GB livre | 2,8 s | 53,9 (29,9) | 50,0 | 3,3 s | 4,2 / 44 MB | 570 MB |
 | F | `z/x/y` | 65%, 0,5 GB livre | 7,0 s | 57,6 (59,2) | 56,1 | 2,1 s | 2,5 / 5 MB | 637 MB |
 
-Em A–D o foco e a imersão não valem (célula "—"): o botão disparava o voo com um gesto ainda em curso, que o cancelava. Corrigido (`map.stop()` antes do `flyTo`) antes de E e F. A navegação, que decide o gate, não muda.
+Em A–D o foco e a imersão não valem (célula "—"): o botão disparava o voo com um gesto ainda em curso, que o cancelava; corrigido (`map.stop()` antes do `flyTo`) antes de E e F. A e B ainda desenhavam o cubo pelo avesso (corrigido antes de C). Nenhum dos dois erros muda o que a navegação mede de forma relevante, e E e F, já corrigidas, passam sozinhas no fps. O celular não carrega a camada three.js.
 
 ### Celular (emulação)
 
