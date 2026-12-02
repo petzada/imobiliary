@@ -1,7 +1,16 @@
 // Fila de validação do CRECI (T19, RF-90): o que foi informado, a busca pública da UF e as duas
 // decisões. A mais antiga vem primeiro.
 import { formatCreci, formatDateTime } from '@imobiliary/shared/format';
-import { Button, Card, EmptyState, Icon, OfflineBanner } from '@imobiliary/ui';
+import {
+  alertIcon,
+  Button,
+  Card,
+  checkIcon,
+  EmptyState,
+  externalLinkIcon,
+  Icon,
+  OfflineBanner,
+} from '@imobiliary/ui';
 import { getRouteApi, useRouter } from '@tanstack/react-router';
 import { useRef, useState } from 'react';
 
@@ -50,13 +59,13 @@ export function Fila() {
       {total > 0 && <p className="admin-contagem ui-text-secondary ui-num">{t.naFila(total)}</p>}
       {itens.some((item) => item.atrasado) && (
         <p className="admin-alerta" role="alert">
-          <Icon name="alert" />
+          <Icon icon={alertIcon} />
           {t.prazoEstourado}
         </p>
       )}
       {itens.length === 0 ? (
         <EmptyState
-          icon="check"
+          icon={checkIcon}
           title={total === 0 ? t.vazia : t.semNada}
           action={
             total === 0
@@ -95,7 +104,7 @@ export function Fila() {
                   rel="noopener noreferrer"
                 >
                   {t.buscar(item.creci.uf)}
-                  <Icon name="external-link" size="sm" />
+                  <Icon icon={externalLinkIcon} size="sm" />
                   <span className="ui-visually-hidden">{t.novaAba}</span>
                 </a>
                 <div className="admin-acoes">

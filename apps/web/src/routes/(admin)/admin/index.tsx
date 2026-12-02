@@ -2,6 +2,7 @@
 import uiCss from '@imobiliary/ui/styles.css?url';
 import { createFileRoute, lazyRouteComponent } from '@tanstack/react-router';
 
+import { titulos } from '../../(painel)/-titulos';
 import creciCss from '../-creci/creci.css?url';
 import { Fila } from '../-creci/Fila';
 
@@ -15,7 +16,7 @@ export const Route = createFileRoute('/(admin)/admin/')({
   loader: async ({ deps }) =>
     (await import('../../../server/admin/functions')).adminCreciQueue({ data: deps }),
   head: () => ({
-    meta: [{ title: 'Fila do CRECI · Imobiliary' }],
+    meta: [{ title: `${titulos.filaDoCreci} · ${titulos.marca}` }],
     links: [
       { rel: 'stylesheet', href: uiCss },
       { rel: 'stylesheet', href: creciCss },

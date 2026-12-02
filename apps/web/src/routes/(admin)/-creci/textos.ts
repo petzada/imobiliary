@@ -1,10 +1,12 @@
 // Textos da fila do CRECI, juntos para revisão (PRD §19.6, item 6).
 import type { OrgType } from '@imobiliary/shared/contracts';
 
+import { titulos } from '../../(painel)/-titulos';
+
 export const textosDaFila = {
   marca: 'Imobiliary Admin',
   sair: 'Sair',
-  titulo: 'Fila do CRECI',
+  titulo: titulos.filaDoCreci,
   carregando: 'Carregando',
   naFila: (total: number) => `${total} na fila`,
   prazoEstourado: 'Há CRECI esperando há mais de 1 dia útil',
