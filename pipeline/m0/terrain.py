@@ -1,9 +1,8 @@
 """Relevo Terrarium da AWS Terrain Tiles (o mesmo dado aberto do protótipo) em PMTiles, z8–z14.
 
-Os PNGs entram como vêm da fonte. O relevo definitivo (ANADEM em WebP) é o E04-03.
+Os PNGs entram como vêm da fonte. O relevo definitivo (WebP, E04-03) é gerado por `relevo/`.
 """
 
-import math
 import struct
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -15,36 +14,12 @@ from pmtiles.writer import Writer
 
 from lib import http
 from lib.cache import atomic_path, cache_dir
+from lib.tiles import TILE_PIXELS, ZOOMS, mercator, tile_of, tiles_for  # noqa: F401
 
 URL = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
-ZOOMS = range(8, 15)
-TILE_PIXELS = 256
 ATTRIBUTION = (
     "Relevo: Terrain Tiles (AWS Open Data); SRTM cortesia do U.S. Geological Survey"
 )
-
-
-def mercator(lon: float, lat: float, z: int) -> tuple[float, float]:
-    """Posição na grade Web Mercator (XYZ): a parte inteira é o tile, o resto é o ponto nele."""
-    n = 2**z
-    y = (1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n
-    return (lon + 180) / 360 * n, y
-
-
-def tile_of(lon: float, lat: float, z: int) -> tuple[int, int]:
-    x, y = mercator(lon, lat, z)
-    return int(x), int(y)
-
-
-def tiles_for(bbox, zooms=ZOOMS) -> list[tuple[int, int, int]]:
-    """Todos os tiles que tocam o bbox [O, S, L, N], na ordem do PMTiles."""
-    west, south, east, north = bbox
-    found = []
-    for z in zooms:
-        min_x, min_y = tile_of(west, north, z)
-        max_x, max_y = tile_of(east, south, z)
-        found += [(z, x, y) for x in range(min_x, max_x + 1) for y in range(min_y, max_y + 1)]
-    return sorted(found, key=lambda tile: zxy_to_tileid(*tile))
 
 
 def is_tile_png(data: bytes) -> bool:
