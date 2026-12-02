@@ -1,0 +1,11 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "typecheck": {
+      "passThroughEnv": ["PIPELINE_PYTHON"]
+    },
+    "test": {
+      "passThroughEnv": ["PIPELINE_PYTHON", "PIPELINE_CACHE"]
+    }
+  }
+}
