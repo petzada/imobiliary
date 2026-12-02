@@ -8,6 +8,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "e2e": "node --import tsx full/run.mjs e2e",
+    "legal": "node --import tsx full/run.mjs legal",
     "lighthouse": "node --import tsx full/run.mjs lighthouse",
     "mapa": "node --import tsx full/run.mjs mapa",
     "lab:medir": "node lab/medir.mjs",
@@ -18,6 +19,7 @@
   },
   "devDependencies": {
     "@imobiliary/db": "workspace:*",
+    "@imobiliary/shared": "workspace:*",
     "@lhci/cli": "0.16.1",
     "@playwright/test": "1.65.1",
     "@types/node": "26.6.11",

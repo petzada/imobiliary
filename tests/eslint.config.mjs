@@ -7,5 +7,8 @@ export default [
   ...base,
   // Relatórios do Playwright e do Lighthouse trazem JavaScript pronto.
   globalIgnores(['resultados/**', '.lighthouseci/**']),
-  { files: ['lab/**/*.{js,mjs}', 'mapa/**/*.mjs'], languageOptions: { globals: globals.browser } },
+  {
+    files: ['lab/**/*.{js,mjs}', 'mapa/**/*.mjs', 'legal/coletor.js'],
+    languageOptions: { globals: globals.browser },
+  },
 ];
