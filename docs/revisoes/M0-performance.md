@@ -131,3 +131,10 @@ Estas melhorias não foram abertas como issues no GitHub nesta revisão.
 - [ ] C1: `verify:full` verde na `main`, valor do JS anotado aqui.
 - [ ] C2: ADR 0001 e planilha na `main`.
 - [ ] Adendo neste arquivo com data, commit e a decisão final.
+
+## Adendo de 2026-12-02 (pausa da execução)
+- **C1 resolvido:** JS inicial de `/vitrine` na `main` em 119,6 KB gzip (teto 120,0 KB), medido pelo `pnpm verify`. A folga é de 0,4 KB.
+- **C2 resolvido:** `docs/adr/0001-prova-mapa.md` e a planilha estão na `main` (PR #84).
+- **Decisão:** sem os dois bloqueios, o gate do M0 passa, mantidos os planos e prazos acima para o que bloqueia M1 e M5. Aparelhos físicos continuam sem medição.
+- `pnpm verify:full` na mesma `main`: LCP de `/vitrine` no celular em 2.544 ms (teto 2.500 ms), item do M1.
+

@@ -44,3 +44,25 @@ Cada item registra a escolha conservadora feita e como reverter.
 ## 8. 2026-12-02 — E09 — Autenticação
 - Bloqueio de conta por 15 min após 5 erros (terceiros conseguem provocá-lo; o link mágico continua funcionando).
 - O primeiro login de admin da plataforma sem 2FA é aceito; o ideal é criar o admin já com 2FA antes do primeiro deploy.
+
+**Atualização do item 6:** a pessoa responsável autorizou o download; o PostGIS 3.7.0 foi baixado de download.osgeo.org (MD5 conferido) e os testes passaram a usar banco local (ADR 0004).
+
+## 9. 2026-12-02 — Pausa — Quatro frentes prontas fora da main
+- Contexto: pedido de pausa. A lista de imóveis estoura o orçamento de JS (120,5 KB > 120 KB); cobrança, convites e CRECI têm conflito ou verificação pendente.
+- Escolha: não afrouxar o orçamento nem disparar correções novas; deixar nos épicos e PRs e registrar no handoff.
+- Como retomar: tarefas 1 e 2 do `HANDOFF.md`.
+
+## 10. 2026-12-02 — Contratos — ADRs que faltam
+- `cpfCnpj` opcional em `billing.subscribe` (o Asaas exige); CRECI conferido em `admin.creciDecide`; `team.cancelInvite`; `POST` do link de disponibilidade.
+- Escolha: funções seguem em stub ou fechadas até o ADR.
+
+## 11. 2026-12-02 — Ambiente — Downloads e ajustes feitos pela execução
+- Binários portáteis do PostgreSQL 17.12 (EDB) baixados para `pipeline/.cache` pela E02-07, antes de haver autorização explícita de download.
+- O compute gratuito do Neon foi ampliado para no máximo 1 CU durante os testes e devolvido a 0,25 CU na pausa.
+- Polígonos de mar do mapa vêm de osmdata.openstreetmap.de (padrão do Planetiler), fora da lista de fontes do briefing: confirmar.
+
+## 12. 2026-12-02 — Produto — Confirmar
+- O dono da imobiliária ocupa assento (E12-01); quem valida o CRECI-F do convidado (D24).
+- Área de 100 m no nível "rua" e câmera a 1,2 km no "aproximado" (E05-05).
+- Deslocamento da localização aproximada vale por organização (E02, correções).
+
