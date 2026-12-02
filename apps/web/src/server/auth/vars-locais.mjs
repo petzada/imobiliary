@@ -38,6 +38,10 @@ const NOMES = [
   'EMAIL_REMETENTE',
   'TURNSTILE_SITE_KEY',
   'TURNSTILE_SECRET_KEY',
+  // Web Push (`pnpm --filter @imobiliary/web vapid`).
+  'VAPID_PUBLIC_KEY',
+  'VAPID_PRIVATE_KEY',
+  'VAPID_SUBJECT',
   // Link de um clique ao corretor (E10-06); o mesmo segredo de quem assina os avisos.
   'LINK_SECRET',
 ];

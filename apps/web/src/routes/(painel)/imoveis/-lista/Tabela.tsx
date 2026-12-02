@@ -8,7 +8,17 @@ import {
   LISTING_STATUS_LABELS,
 } from '@imobiliary/shared/format';
 import { diasNaLixeira, precisaConfirmar } from '@imobiliary/shared/lifecycle';
-import { Checkbox, Icon, IconButton, Tag, Truncate } from '@imobiliary/ui';
+import {
+  alertIcon,
+  Checkbox,
+  ellipsisIcon,
+  Icon,
+  IconButton,
+  imageIcon,
+  mapPinIcon,
+  Tag,
+  Truncate,
+} from '@imobiliary/ui';
 import { memo } from 'react';
 
 import { rotaDoImovel, textos } from './textos';
@@ -77,7 +87,7 @@ const Linha = memo(function Linha({
           <img src={item.capaUrl} alt="" loading="lazy" decoding="async" width={64} height={48} />
         ) : (
           <span className="imoveis-sem-capa">
-            <Icon name="image" />
+            <Icon icon={imageIcon} />
           </span>
         )}
       </div>
@@ -96,7 +106,7 @@ const Linha = memo(function Linha({
           <Truncate>{local}</Truncate>
           {item.precisaLocalizacao && (
             <span className="imoveis-alerta">
-              <Icon name="map-pin" size="sm" />
+              <Icon icon={mapPinIcon} size="sm" />
               {textos.fila}
             </span>
           )}
@@ -119,7 +129,7 @@ const Linha = memo(function Linha({
           : formatDate(item.atualizadoEm)}
         {parado && (
           <span className="imoveis-alerta">
-            <Icon name="alert" size="sm" />
+            <Icon icon={alertIcon} size="sm" />
             {textos.confirmarCurto}
             <Oculto>{` ${textos.disponibilidade}`}</Oculto>
           </span>
@@ -131,7 +141,11 @@ const Linha = memo(function Linha({
       </div>
       <div role="cell" className="imoveis-c-acoes">
         {editavel && (
-          <IconButton icon="ellipsis" label={textos.acoesDe(nome)} onClick={() => onAbrir(item)} />
+          <IconButton
+            icon={ellipsisIcon}
+            label={textos.acoesDe(nome)}
+            onClick={() => onAbrir(item)}
+          />
         )}
       </div>
     </div>

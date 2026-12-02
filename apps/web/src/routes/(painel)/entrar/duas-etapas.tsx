@@ -14,6 +14,7 @@ import { authClient, useEnvio, type Resposta } from '../-auth/cliente';
 import { cabecalho } from '../-auth/cabecalho';
 import { Enviar, Erro, Tela } from '../-auth/Tela';
 import { textos, validacao } from '../-auth/textos';
+import { sair } from '../-pwa/sair';
 
 export const Route = createFileRoute('/(painel)/entrar/duas-etapas')({
   beforeLoad: async () => {
@@ -85,10 +86,7 @@ function DuasEtapas() {
           )}
         </>
       )}
-      <Button
-        variant="ghost"
-        onClick={() => void authClient.signOut().then(() => window.location.assign('/entrar'))}
-      >
+      <Button variant="ghost" onClick={() => void sair()}>
         {textos.sair}
       </Button>
     </Tela>

@@ -30,8 +30,8 @@ const person = {
   turnstileToken: 'token-de-teste',
 };
 
-/** `tile` e `coverageManifest` são do `apps/tiles`; `listingAvailable` já é real (E10-06). */
-type WebName = Exclude<HttpName, 'tile' | 'coverageManifest' | 'listingAvailable'>;
+/** `tile` e `coverageManifest` são do `apps/tiles`; o feed e o link de disponibilidade são reais. */
+type WebName = Exclude<HttpName, 'tile' | 'coverageManifest' | 'vrsyncFeed' | 'listingAvailable'>;
 const requests: Record<WebName, { path?: Record<string, string>; body?: unknown }> = {
   vitrineListings: {},
   listing: { path: { id: 'a3' } },
@@ -46,7 +46,6 @@ const requests: Record<WebName, { path?: Record<string, string>; body?: unknown 
   privacyVerify: { body: { contato: 'ana@exemplo.com.br', codigo: '000000' } },
   visitConfirm: { path: { token: 'token-de-demonstracao' } },
   event: { body: { tipo: 'vitrine_view', host: 'marina-toledo.imobiliary.com.br' } },
-  vrsyncFeed: { path: { token: 'token-de-demonstracao' } },
   ogImage: { path: { listingId: 'a3' } },
   sitemap: {},
   robots: {},
