@@ -13,6 +13,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@imobiliary/shared": "workspace:*",
     "@tanstack/react-query": "5.108.4",
     "@tanstack/react-router": "1.170.46",
     "@tanstack/react-router-ssr-query": "1.167.3",
