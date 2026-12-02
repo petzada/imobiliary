@@ -7,17 +7,18 @@ import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 
 import { captchaFalso, captchaFechado, criarCaptcha, turnstile } from '../src/server/auth/captcha';
-import { configPublica, ehModoLocal, enderecos } from '../src/server/auth/config';
+import { configPublica, ehModoLocal, enderecos, origemDoPainel } from '../src/server/auth/config';
 import { criarMailer, modelos, resend } from '../src/server/auth/email';
-import { aplicarBancoDeAuth, varsLocais } from '../src/server/auth/vars-locais.mjs';
+import { aplicarLogins, varsLocais } from '../src/server/auth/vars-locais.mjs';
 
 const segredo = randomBytes(32).toString('base64url');
 const local = new URL('http://localhost:3000/api/auth/ok');
-const publico = new URL('https://app.imobiliary.test/api/auth/ok');
+const publico = new URL('https://imobiliary.test/api/auth/ok');
 
 describe('configuração', () => {
   it('só liga o modo local em endereço local', () => {
     expect(ehModoLocal({ AUTH_MODO: 'local' }, local)).toBe(true);
+    expect(ehModoLocal({ AUTH_MODO: 'local' }, new URL('http://alfa.localhost:3000/'))).toBe(true);
     expect(ehModoLocal({ AUTH_MODO: 'local' }, publico)).toBe(false);
     expect(ehModoLocal({}, local)).toBe(false);
   });
@@ -26,37 +27,61 @@ describe('configuração', () => {
     expect(() => enderecos({}, local)).toThrow('Serviço indisponível');
     expect(() => enderecos({ BETTER_AUTH_SECRET: 'curto', AUTH_MODO: 'local' }, local)).toThrow();
     expect(() => enderecos({ BETTER_AUTH_SECRET: segredo }, publico)).toThrow();
-    expect(
-      enderecos({ BETTER_AUTH_SECRET: segredo, BETTER_AUTH_URL: publico.origin }, local),
-    ).toMatchObject({ local: false, baseURL: publico.origin });
     expect(enderecos({ BETTER_AUTH_SECRET: segredo, AUTH_MODO: 'local' }, local)).toMatchObject({
       baseURL: local.origin,
     });
   });
 
-  it('só oferece Google e Turnstile com as duas chaves', () => {
-    expect(configPublica({ GOOGLE_CLIENT_ID: 'x', TURNSTILE_SITE_KEY: 'y' })).toEqual({
+  it('atende no domínio raiz e nos subdomínios, nunca em host alheio', () => {
+    const vars = { BETTER_AUTH_SECRET: segredo, BETTER_AUTH_URL: publico.origin };
+    for (const origem of [
+      'https://imobiliary.test',
+      'https://www.imobiliary.test',
+      'https://alfa-imoveis.imobiliary.test',
+    ]) {
+      expect(enderecos(vars, new URL(`${origem}/api/auth/ok`))).toMatchObject({ baseURL: origem });
+    }
+    for (const fora of [
+      'https://marinatoledo.com.br',
+      'https://imobiliary.test.golpe.example',
+      'https://golpeimobiliary.test',
+      'http://imobiliary.test',
+      'https://imobiliary.test:8443',
+    ]) {
+      expect(origemDoPainel(vars, new URL(fora)), fora).toBeNull();
+      expect(() => enderecos(vars, new URL(fora))).toThrow('Não encontrado');
+    }
+  });
+
+  it('só oferece Google e Turnstile com as duas chaves, e Google só no endereço principal', () => {
+    const vars = { BETTER_AUTH_URL: publico.origin, GOOGLE_CLIENT_ID: 'x' };
+    expect(configPublica({ ...vars, TURNSTILE_SITE_KEY: 'y' }, publico)).toEqual({
       google: false,
       turnstileSiteKey: null,
     });
-    expect(
-      configPublica({
-        GOOGLE_CLIENT_ID: 'x',
-        GOOGLE_CLIENT_SECRET: 'z',
-        TURNSTILE_SITE_KEY: 'y',
-        TURNSTILE_SECRET_KEY: 'w',
-      }),
-    ).toEqual({ google: true, turnstileSiteKey: 'y' });
+    const completas = {
+      ...vars,
+      GOOGLE_CLIENT_SECRET: 'z',
+      TURNSTILE_SITE_KEY: 'y',
+      TURNSTILE_SECRET_KEY: 'w',
+    };
+    expect(configPublica(completas, publico)).toEqual({ google: true, turnstileSiteKey: 'y' });
+    const subdominio = new URL('https://alfa.imobiliary.test/entrar');
+    expect(configPublica(completas, subdominio).google).toBe(false);
   });
 
-  it('no `vite dev`, leva ao Worker só as variáveis de autenticação', () => {
+  it('nos servidores locais, leva ao Worker os logins dos papéis e as variáveis', () => {
     const pasta = mkdtempSync(join(tmpdir(), 'auth-vars-'));
     try {
       const arquivo = join(pasta, '.dev.vars');
-      writeFileSync(arquivo, 'DATABASE_URL=dono\nDATABASE_AUTH_URL=auth\nGOOGLE_CLIENT_ID=id\n');
+      writeFileSync(
+        arquivo,
+        'DATABASE_URL=dono\nDATABASE_APP_URL=app\nDATABASE_AUTH_URL=auth\nGOOGLE_CLIENT_ID=id\n',
+      );
       const env: Record<string, string | undefined> = {};
-      aplicarBancoDeAuth(env, arquivo);
+      aplicarLogins(env, arquivo);
       expect(env).toEqual({
+        CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE: 'app',
         CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_AUTH: 'auth',
       });
       const vars = varsLocais(arquivo);

@@ -1,5 +1,6 @@
 // Fluxos de entrada no Chromium: cadastro → verificação → login → recuperar senha, bloqueio,
 // link por e-mail e 2FA do admin. Cada estado passa pelo axe e é capturado em 1280 e 375 px.
+// Roda com o middleware de organização: domínio raiz, subdomínio e domínio próprio.
 import { randomBytes } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
@@ -28,6 +29,9 @@ const email = 'marina@exemplo.test';
 
 let database: TestDatabase;
 let login: Awaited<ReturnType<typeof connectAs>>;
+let loginApp: Awaited<ReturnType<typeof connectAs>>;
+/** Vitrine de uma organização, no mesmo servidor. */
+let subdominio: string;
 let correio: Server;
 let browser: Browser;
 let page: Page;
@@ -46,7 +50,16 @@ beforeAll(async () => {
     });
   });
   await new Promise<void>((pronto) => correio.listen(0, '127.0.0.1', pronto));
-  login = await connectAs(database.url, 'auth');
+  await database.pool.query(`
+    INSERT INTO organization (id, nome, slug) VALUES ('org-alfa', 'Alfa', 'alfa-imoveis');
+    INSERT INTO domain (org_id, host, tipo, status_ssl)
+      VALUES ('org-alfa', 'alfaimoveis.com.br', 'proprio', 'ativo');
+  `);
+  [login, loginApp] = await Promise.all([
+    connectAs(database.url, 'auth'),
+    connectAs(database.url, 'app'),
+  ]);
+  process.env.CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE = loginApp.url;
   process.env.CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_AUTH = login.url;
   await server.update({
     root: raiz,
@@ -55,13 +68,17 @@ beforeAll(async () => {
         configPath: 'dist/server/wrangler.json',
         vars: {
           AUTH_MODO: 'local',
+          // Vale só para os hosts que não são locais.
+          BETTER_AUTH_URL: 'http://imobiliary.com.br',
           BETTER_AUTH_SECRET: randomBytes(32).toString('base64url'),
           EMAIL_CAPTURA_URL: `http://127.0.0.1:${(correio.address() as AddressInfo).port}/`,
         },
       },
     ],
   });
-  origem = (await server.listen()).url.origin;
+  const { url } = await server.listen();
+  origem = url.origin;
+  subdominio = `http://alfa-imoveis.localhost:${url.port}`;
   browser = await chromium.launch().catch(() => chromium.launch({ channel: 'msedge' }));
   const contexto = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   page = await contexto.newPage();
@@ -69,7 +86,9 @@ beforeAll(async () => {
   page.on('pageerror', (erro) => problemas.push(`erro de página: ${erro.message}`));
   page.on('request', (pedido) => {
     const url = pedido.url();
-    if (!url.startsWith(origem) && !url.startsWith('data:')) problemas.push(`externo: ${url}`);
+    if (![origem, subdominio, 'data:'].some((de) => url.startsWith(de))) {
+      problemas.push(`externo: ${url}`);
+    }
   });
 });
 
@@ -77,7 +96,7 @@ afterAll(async () => {
   await browser?.close();
   await server.close();
   correio?.close();
-  await login?.close();
+  await Promise.all([login?.close(), loginApp?.close()]);
   await database?.drop();
 });
 
@@ -215,6 +234,44 @@ describe('telas de entrada', () => {
     await page.goto(link);
     await page.getByRole('alert').getByText('Link inválido ou vencido').waitFor();
     await conferir('11-entrar-link-vencido', 'Entrar');
+  });
+
+  it('entra no subdomínio da vitrine, com link e cookie daquele endereço', async () => {
+    await page.context().clearCookies();
+    await abrir(`${subdominio}/entrar`);
+    await entrar(novaSenha);
+    await painel();
+    expect(new URL(page.url()).origin).toBe(subdominio);
+    const [sessao] = await page.context().cookies();
+    expect(sessao!.domain).toBe('alfa-imoveis.localhost');
+    // A sessão não vaza para o domínio raiz.
+    await page.goto(new URL('/entrar/duas-etapas', origem).toString());
+    await titulo('Entrar').waitFor();
+
+    await page.context().clearCookies();
+    caixa.length = 0;
+    await abrir(`${subdominio}/entrar`);
+    await campo('E-mail').fill(email);
+    await botao('Receber link por e-mail').click();
+    const link = await linkDoEmail('Entre na conta');
+    expect(new URL(link).origin).toBe(subdominio);
+    await page.goto(link);
+    await painel();
+  });
+
+  it('domínio próprio leva ao domínio raiz; host desconhecido não existe', async () => {
+    const pedir = (alvo: string) => server.fetch(alvo, { redirect: 'manual' });
+    const proprio = await pedir('http://alfaimoveis.com.br/entrar');
+    expect(proprio.status).toBe(307);
+    expect(proprio.headers.get('location')).toBe('http://imobiliary.com.br/entrar');
+    expect((await pedir('http://alfaimoveis.com.br/api/auth/ok')).status).toBe(404);
+    for (const raiz of ['http://imobiliary.com.br', 'http://alfa-imoveis.imobiliary.com.br']) {
+      expect((await pedir(`${raiz}/api/auth/ok`)).status, raiz).toBe(200);
+      expect((await pedir(`${raiz}/entrar`)).status, raiz).toBe(200);
+    }
+    for (const alvo of ['/entrar', '/api/auth/ok']) {
+      expect((await pedir(`http://nao-existe.imobiliary.com.br${alvo}`)).status).toBe(404);
+    }
   });
 
   it('avisa quando o celular fica sem rede', async () => {

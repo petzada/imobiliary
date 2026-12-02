@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
-    "preview": "pnpm build && node ../../scripts/with-local-env.mjs wrangler dev",
+    "preview": "pnpm build && node src/server/auth/preview-local.mjs",
     "types": "wrangler types --env dev",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json",

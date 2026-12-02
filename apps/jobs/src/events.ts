@@ -1,25 +1,22 @@
-// Filas do PRD §10.5.5. O formato das mensagens é contrato do E02-06: até lá, `unknown`
-// e cada consumidor valida o que recebe.
-export const EVENTS = [
-  'photo.process',
-  'photo.ready',
-  'listing.changed',
-  'listing.published',
-  'ai.text',
-  'ai.photos',
-  'notify.send',
-  'coverage.expand',
-  'coverage.published',
-  'poi.updated',
-  'import.run',
-  'retention.run',
-  'listing.lifecycle',
-] as const;
+// Filas do PRD §10.5.5. Nomes de evento e formato das mensagens são o contrato do E02-06.
+import {
+  QUEUE_PAYLOADS,
+  queueMessage,
+  type QueueEventName,
+  type QueueMessage,
+} from '@imobiliary/shared/contracts';
 
-export type EventName = (typeof EVENTS)[number];
+export type EventName = QueueEventName;
+
+/** Na ordem do contrato; o wrangler.jsonc declara as filas na mesma ordem. */
+export const EVENTS = Object.keys(QUEUE_PAYLOADS) as EventName[];
+
+/** Mensagem já validada de um evento: envelope `v1` com `dados`. */
+export type Message<E extends EventName = EventName> = Extract<QueueMessage, { tipo: E }>;
 
 export interface JobContext {
   env: Env;
+  /** Id do transporte. Para idempotência, use o `id` da mensagem. */
   messageId: string;
   /** Começa em 1 e cresce a cada reentrega. */
   attempts: number;
@@ -29,15 +26,32 @@ export interface JobContext {
  * Consumidor de um domínio. Precisa ser idempotente: se outro consumidor do mesmo
  * evento falhar, a mensagem volta e todos rodam de novo. Lançar erro pede reentrega.
  */
-export type JobHandler = (body: unknown, context: JobContext) => Promise<void>;
+export type JobHandler<E extends EventName = EventName> = (
+  message: Message<E>,
+  context: JobContext,
+) => Promise<void>;
 
 type BindingName<E extends string> = E extends `${infer Domain}.${infer Action}`
   ? `QUEUE_${Uppercase<Domain>}_${Uppercase<Action>}`
   : never;
 
-/** Fila para publicar um evento: `producer(env, 'notify.send').send(...)`. */
+/** Fila de um evento. Para publicar, use `publish`, que monta e valida o envelope. */
 export function producer(env: Env, event: EventName): Queue {
   return env[`QUEUE_${event.replace('.', '_').toUpperCase()}` as BindingName<EventName>];
+}
+
+/** Publica `dados` no envelope do contrato. Dados fora do contrato lançam erro. */
+export async function publish<E extends EventName>(
+  env: Env,
+  event: E,
+  dados: Parameters<typeof queueMessage<E>>[1],
+  meta: Partial<Parameters<typeof queueMessage<E>>[2]> = {},
+): Promise<void> {
+  const message = queueMessage<E>(event, dados, {
+    id: meta.id ?? crypto.randomUUID(),
+    ocorridoEm: meta.ocorridoEm ?? new Date().toISOString(),
+  });
+  await producer(env, event).send(message);
 }
 
 /** A fila de um evento se chama `imobiliary-<ambiente>-<evento com hífen>`. */

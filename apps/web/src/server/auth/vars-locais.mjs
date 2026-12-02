@@ -1,20 +1,32 @@
-// Só para o `vite dev` (nunca entra no build): leva ao Worker local as variáveis e o banco de
-// autenticação do `.dev.vars` da raiz. Sem segredo no arquivo, um é gerado a cada subida e as
-// sessões caem.
+// Só para os servidores locais (nunca entra no build): leva ao Worker os logins de banco e as
+// variáveis de autenticação do `.dev.vars` da raiz. Sem segredo no arquivo, um é gerado a cada
+// subida e as sessões caem.
 import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseEnv } from 'node:util';
 
+import { HYPERDRIVE_VAR } from '../../../../../scripts/local-env.mjs';
+
 const RAIZ = join(import.meta.dirname, '../../../../../.dev.vars');
-const BANCO = 'CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_AUTH';
+/** Variável do Hyperdrive simulado e o login do papel que vai nela (docs/db.md). */
+const LOGINS = {
+  [HYPERDRIVE_VAR]: 'DATABASE_APP_URL',
+  [`${HYPERDRIVE_VAR}_AUTH`]: 'DATABASE_AUTH_URL',
+};
 
 const ler = (arquivo) => (existsSync(arquivo) ? parseEnv(readFileSync(arquivo, 'utf8')) : {});
 
-/** Liga o `HYPERDRIVE_AUTH` simulado ao login do Better Auth. Nunca imprime o valor. */
-export function aplicarBancoDeAuth(env = process.env, arquivo = RAIZ) {
-  const url = env.DATABASE_AUTH_URL || ler(arquivo).DATABASE_AUTH_URL;
-  if (url) env[BANCO] ??= url;
+/**
+ * Liga os Hyperdrives simulados aos logins da aplicação e do Better Auth. Nunca imprime.
+ * @param {Record<string, string | undefined>} [env]
+ */
+export function aplicarLogins(env = process.env, arquivo = RAIZ) {
+  const lidas = ler(arquivo);
+  for (const [destino, nome] of Object.entries(LOGINS)) {
+    const url = env[nome] || lidas[nome];
+    if (url) env[destino] ??= url;
+  }
 }
 
 const NOMES = [

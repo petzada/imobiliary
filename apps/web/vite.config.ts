@@ -3,7 +3,7 @@ import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { applyLocalEnv } from '../../scripts/local-env.mjs';
-import { aplicarBancoDeAuth, varsLocais } from './src/server/auth/vars-locais.mjs';
+import { aplicarLogins, varsLocais } from './src/server/auth/vars-locais.mjs';
 
 // Ambiente do wrangler.jsonc usado por dev, preview e build.
 process.env.CLOUDFLARE_ENV ??= 'dev';
@@ -11,8 +11,9 @@ process.env.CLOUDFLARE_ENV ??= 'dev';
 export default defineConfig(({ command }) => {
   // Só nos servidores locais: a string do banco não pode ir parar no dist.
   if (command === 'serve') {
+    // Com o RLS (E02-02), o app conecta com os logins dos papéis, nunca como dono.
+    aplicarLogins();
     applyLocalEnv();
-    aplicarBancoDeAuth();
   }
   return {
     plugins: [

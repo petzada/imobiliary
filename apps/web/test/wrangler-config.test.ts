@@ -16,7 +16,11 @@ describe.each(['dev', 'preview', 'prod'])('ambiente %s', (env) => {
       `PLACEHOLDER_HYPERDRIVE_ID_${env.toUpperCase()}`,
       `PLACEHOLDER_HYPERDRIVE_AUTH_ID_${env.toUpperCase()}`,
     ]);
-    expect(read.queues.producers).toHaveLength(11);
+    expect(read.queues.producers).toHaveLength(12);
+  });
+
+  it('liga os stubs de demonstração só fora de produção', () => {
+    expect(read.vars.STUBS).toBe(env === 'prod' ? undefined : 'demo');
   });
 
   it('nomeia cada fila pelo binding e pelo ambiente', () => {
