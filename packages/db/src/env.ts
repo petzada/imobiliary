@@ -4,10 +4,10 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { parseEnv } from 'node:util';
 
-const workspaceRoot = resolve(import.meta.dirname, '../../..');
+export const workspaceRoot = resolve(import.meta.dirname, '../../..');
 
 /** Numa worktree do git, `.git` é um arquivo que aponta para o repositório principal. */
-function mainRepositoryRoot(root: string): string | undefined {
+export function mainRepositoryRoot(root: string): string | undefined {
   const dotGit = join(root, '.git');
   if (!existsSync(dotGit) || !statSync(dotGit).isFile()) return undefined;
   const gitDir = /^gitdir:\s*(.+)$/m.exec(readFileSync(dotGit, 'utf8'))?.[1]?.trim();
