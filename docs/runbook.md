@@ -100,6 +100,15 @@ Nada disto existe ainda; até lá não há backup de produção.
 5. **Restauração num projeto Neon sem os papéis** (o teste usou uma branch, que já os tem; os papéis são criados pelos mesmos blocos das migrações 0002 e 0003) e medição do RTO.
 6. Decidir se o dump também é cifrado antes do upload (o R2 já cifra em repouso).
 
+## Cache de edge da vitrine (E07-09, RNF-03)
+
+Carteira (`/api/v1/vitrine/listings.geojson`) e ficha (`/api/v1/listings/{id}`) ficam 60 s no edge, com chave por host e marcas `vitrine` e `org-<id>`. Pedido com cookie ou `Authorization` não usa o cache. `x-vitrine-cache` na resposta: `HIT`, `MISS`, `BYPASS` ou `DEMO`.
+
+`listing.changed` e `listing.published` invalidam a organização; `coverage.published` invalida todas. Estado da conta e perfil não têm evento: valem em até 60 s.
+
+- **Local:** o purge grava um marcador na Cache API. Só alcança o app se os dois Workers dividirem o cache (mesmo processo, como em `apps/web/test/vitrine.test.ts`); em processos separados, vale o prazo de 60 s.
+- **Primeiro deploy:** `wrangler secret put CF_PURGE_ZONE_ID` e `CF_PURGE_TOKEN` (token só com *Cache Purge* na zona) em `apps/jobs`. Sem eles o purge não sai do data center dos jobs. O plano Free aceita 5 pedidos de purge por minuto (rajada de 25): uma importação grande esgota isso, as mensagens voltam e o prazo de 60 s cobre o atraso.
+
 ## Painel instalável e Web Push (E09-05, RF-52)
 
 - **Chaves VAPID locais:** `pnpm --filter @imobiliary/web vapid` grava o par no `.dev.vars` da raiz, sem imprimir. `pnpm dev` leva as chaves ao Worker; `pnpm preview` usa um par descartável. Sem chaves, a tela não oferece os avisos.
