@@ -35,9 +35,37 @@ Neon PostgreSQL 17 + PostGIS (D6). Esquema em \`packages/db/src/schema\`, SQL em
 | \`pnpm db:migrate\` | Aplica as migrações pendentes no banco da \`DATABASE_URL\` |
 | \`pnpm db:rollback\` | Desfaz a última (\`--steps=N\` ou \`--all\`) |
 | \`pnpm db:generate --name <nome>\` | Gera a migração a partir do esquema Drizzle |
+| \`pnpm db:logins [--rotate]\` | Gera os logins dos papéis e grava as strings no \`.dev.vars\` |
 | \`pnpm db:docs\` | Regera este arquivo |
 
-A \`DATABASE_URL\` vem do ambiente ou do \`.dev.vars\` (raiz da worktree; senão, a do repositório principal).
+A \`DATABASE_URL\` (dono do banco: migrações, seed, backup) vem do ambiente ou do \`.dev.vars\` (raiz da worktree; senão, a do repositório principal).
+
+## Isolamento por organização (RLS)
+
+O dono do banco ignora o RLS (\`BYPASSRLS\` no Neon): **o produto nunca conecta com a \`DATABASE_URL\`**.
+
+| Papel | Login em | Alcance | Como usar |
+|---|---|---|---|
+| \`imobiliary_app\` | \`DATABASE_APP_URL\` | A organização do contexto | \`withOrg\`, \`withUser\`, \`resolveHost\` |
+| \`imobiliary_public\` | (o mesmo de \`app\`) | Só o que a vitrine mostra, somente leitura | \`withPublicHost\` |
+| \`imobiliary_auth\` | \`DATABASE_AUTH_URL\` | Contas, sessões, organizações e vínculos, de todas | só o adaptador do Better Auth |
+| \`imobiliary_jobs\` | \`DATABASE_JOBS_URL\` | Uma organização por vez, ou os dados sem organização | \`withJob\`, \`listJobOrganizations\` |
+| \`imobiliary_admin\` | \`DATABASE_ADMIN_URL\` | Nada sem registro em \`audit_log\` | \`withAdmin\`, \`withSupport\` |
+
+- Os papéis são do servidor, sem login nem senha; os logins são membros deles. Crie logins só por SQL (\`pnpm db:logins\`): papel criado pelo console do Neon entra no \`neon_superuser\`.
+- O contexto vale só dentro da transação (\`set_config(..., true)\`). Fora dos utilitários não há linha nenhuma.
+- \`orgId\` vem da sessão ou do host, nunca de um campo do cliente. Rotas públicas leem por \`withPublicHost\`; escrevem por \`resolveHost\` + \`withOrg\`.
+- Use um \`Pool\` (ou uma conexão por transação): os utilitários recusam duas transações simultâneas na mesma conexão.
+- Administração abre a plataforma, mas leads, visitas e outros dados pessoais só com \`support_grant\` vigente (\`withSupport\`, somente leitura).
+- \`admin_plataforma\` só o dono do banco concede.
+- Tabela nova com \`org_id\`: na mesma migração, ligue o RLS, crie as políticas e dê os \`GRANT\`; acrescente em \`test/fixtures.ts\`. Sem \`GRANT\`, ninguém acessa.
+- Consulta sem contexto (token de feed, webhook): crie uma função \`SECURITY DEFINER\` que devolva só o \`org_id\`, como \`app.org_por_host\`.
+
+### Hyperdrive (primeiro deploy)
+
+Uma configuração por login, apontando para a conexão **direta** do Neon e com o cache de consultas **desligado** (o cache usa o texto da consulta como chave e poderia entregar linhas de outra organização):
+\`wrangler hyperdrive create imobiliary-app --connection-string="…" --caching-disabled\`.
+Localmente, a prova é pelo pooler do Neon em modo transação (\`test/rls.test.ts\`); no primeiro deploy, confira \`caching.disabled\` em cada configuração e repita a consulta para duas organizações por uma rota publicada.
 
 ## Nova migração
 
@@ -61,7 +89,8 @@ export default defineConfig({
 \`\`\`
 
 \`@imobiliary/db/testing\` oferece \`connectTestDatabase()\` (banco temporário da execução, já migrado),
-\`withRollback(db, fn)\` (isola cada teste) e \`createTestDatabase()\` (banco próprio; chame \`drop()\`).
+\`withRollback(db, fn)\` (isola cada teste), \`createTestDatabase()\` (banco próprio; chame \`drop()\`) e
+\`connectAs(url, 'app')\` (login temporário de um papel; é assim que se testa com RLS; chame \`close()\`).
 Sem \`DATABASE_URL\` a execução falha. Uma execução interrompida à força pode deixar um banco
 \`imobiliary_test_*\` para trás.
 

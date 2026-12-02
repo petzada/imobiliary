@@ -15,6 +15,13 @@
       "when": 1796194004004,
       "tag": "0001_esquema",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796194964846,
+      "tag": "0002_rls",
+      "breakpoints": true
     }
   ]
 }
