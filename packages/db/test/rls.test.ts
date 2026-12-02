@@ -12,9 +12,8 @@ import {
   type Database,
   type Transaction,
 } from '../src';
-import { resolveDatabaseUrl } from '../src/env';
 import * as schema from '../src/schema';
-import { connectAs, createTestDatabase, type TestDatabase } from '../src/testing';
+import { connectAs, createTestDatabase, testDatabaseUrl, type TestDatabase } from '../src/testing';
 import { ORG_TABLES, seedOrg, type SeededOrg } from './fixtures';
 
 type Login = Awaited<ReturnType<typeof connectAs>>;
@@ -99,6 +98,14 @@ describe('catálogo', () => {
     expect(rows).toEqual([]);
     const me = await app.pool.query<{ u: string }>('SELECT current_user AS u');
     expect(me.rows[0]!.u).toBe(app.role);
+  });
+
+  // Vale no Neon e no local: um dono superusuário esconderia falta de privilégio e de posse.
+  it('o dono do banco de teste não é superusuário', async () => {
+    const { rows } = await owner.pool.query<{ su: boolean }>(
+      'SELECT rolsuper AS su FROM pg_roles WHERE rolname = current_user',
+    );
+    expect(rows).toEqual([{ su: false }]);
   });
 
   it('o dono ignora o RLS e por isso é recusado como conexão da aplicação', async () => {
@@ -236,8 +243,10 @@ describe('pool em modo transação (o que o Hyperdrive faz)', () => {
   it('a mesma consulta, para duas organizações seguidas, na mesma conexão do servidor', async () => {
     const pooled = await connectAs(owner.url, 'app', { pooled: true, max: 1 });
     try {
-      // No Neon, a `DATABASE_URL` é o pooler (PgBouncer em modo transação).
-      if (resolveDatabaseUrl().includes('.neon.tech')) expect(pooled.url).toContain('-pooler.');
+      // No Neon, a `DATABASE_URL` é o pooler (PgBouncer em modo transação). O banco local não
+      // tem pooler: a prova com ele é a do `pnpm db:test:neon` (ADR 0004).
+      if ((await testDatabaseUrl()).includes('.neon.tech'))
+        expect(pooled.url).toContain('-pooler.');
       const backends = { [a.orgId]: new Set<number>(), [b.orgId]: new Set<number>() };
       for (let i = 0; i < 10; i++) {
         for (const org of [a, b]) {

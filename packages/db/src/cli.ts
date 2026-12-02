@@ -1,6 +1,7 @@
 /// <reference types="node" />
 // `pnpm db:migrate`, `pnpm db:rollback [--steps=N | --all]`, `pnpm db:logins [--rotate]` e
-// `pnpm db:seed [--imoveis=N] [--persist-to=<pasta>]`. Backup e restauração em `./backup/commands`.
+// `pnpm db:seed [--imoveis=N] [--persist-to=<pasta>]`. Backup e restauração em `./backup/commands`;
+// `pnpm db:local` e `pnpm db:test:neon` em `./testing/commands`.
 import { parseArgs } from 'node:util';
 import { log } from '@imobiliary/observability';
 import { resolveDatabaseUrl } from './env';
@@ -48,10 +49,17 @@ async function main() {
       check: { type: 'boolean' },
       backup: { type: 'string' },
       database: { type: 'string' },
+      force: { type: 'boolean' },
     },
     allowPositionals: true,
   });
   const command = positionals[0];
+  if (command === 'local' || command === 'test-neon') {
+    const { localCommand, testNeon } = await import('./testing/commands');
+    if (command === 'test-neon') process.exitCode = await testNeon(positionals.slice(1));
+    else await localCommand(positionals[1], { force: values.force });
+    return;
+  }
   if (command === 'logins') {
     const keys = await provisionLogins(resolveDatabaseUrl(), { rotate: values.rotate });
     console.log(`.dev.vars: ${keys.length} string(s) gravada(s). ${keys.join(', ')}`);
@@ -69,7 +77,8 @@ async function main() {
   if (command !== 'migrate' && command !== 'rollback') {
     throw new Error(
       'Use: cli.ts migrate | rollback [--steps=N | --all] | logins [--rotate] | seed | ' +
-        'backup [--daily] [--hour=N] [--list | --check] | restore [--backup=ID] [--database=NOME] | pg-tools',
+        'backup [--daily] [--hour=N] [--list | --check] | restore [--backup=ID] [--database=NOME] | ' +
+        'pg-tools | local start|stop|status [--force] | test-neon [arquivos]',
     );
   }
   const steps = values.all ? 'all' : Number(values.steps ?? 1);
