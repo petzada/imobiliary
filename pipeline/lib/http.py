@@ -19,11 +19,15 @@ def get(url: str) -> requests.Response:
     return response
 
 
-def resolve_url(url: str) -> str:
-    """URL final depois dos redirecionamentos (a Geofabrik aponta `-latest` para o arquivo datado)."""
+def head(url: str) -> requests.Response:
     response = requests.head(url, headers=HEADERS, timeout=TIMEOUT, allow_redirects=True)
     response.raise_for_status()
-    return response.url
+    return response
+
+
+def resolve_url(url: str) -> str:
+    """URL final depois dos redirecionamentos (a Geofabrik aponta `-latest` para o arquivo datado)."""
+    return head(url).url
 
 
 def file_md5(path: Path) -> str:
