@@ -1,0 +1,73 @@
+# `@imobiliary/map`
+
+Mapa da vitrine, do painel e do admin (PRD §9, §10.5.4). O pacote recebe dados prontos: não chama
+a API do app nem decide regra de negócio.
+
+## `<MapView>`
+
+```tsx
+import { MapView, type MapViewRef } from '@imobiliary/map';
+
+<MapView
+  mode="vitrine"
+  listings={cards}                 // ListingCard[] (só a visão pública)
+  tilesUrl="http://127.0.0.1:8788" // Worker de tiles, sem barra no fim
+  ref={ref}                        // MapViewRef
+  onReady={...} onCamera={...} onCoverage={...} onUnsupported={...}
+/>;
+```
+
+Propriedades do contrato (`MapViewProps`) mais:
+
+| Propriedade | Para quê |
+|---|---|
+| `tilesUrl` | Origem do Worker de tiles (obrigatória) |
+| `transport` | `xyz` (padrão, cada tile numa URL que o navegador guarda) ou `pmtiles` (HTTP range) |
+| `onCoverage` | `{ cobertos, semCobertura, base2d }`: municípios da carteira com e sem pacote 3D |
+| `className`, `style` | Caixa do mapa; o tamanho vem da tela (padrão: altura 100%) |
+
+- **Carga tardia.** Importar o pacote traz só a casca (poucos KB). MapLibre, estilo e CSS vêm por
+  `import()` quando o componente monta; `src/bundle.test.ts` cobra isso no build.
+- **Só no navegador.** Nada acontece no SSR.
+- **Sem WebGL 2:** `onUnsupported('sem_webgl2')`, sem baixar o mapa (RF-07). Falha na partida:
+  `onUnsupported('falha_inicial')`.
+- **Sem cobertura:** se nenhum município da carteira tem pacote e não há base do Brasil, o mapa não
+  é montado; a tela mostra a lista e o aviso a partir de `onCoverage`.
+- **`onReady`:** primeiro repouso do mapa (tudo o que está na vista desenhado).
+- O app precisa servir o Worker do MapLibre como arquivo (o Vite resolve `?url`) e liberar
+  `worker-src` na CSP.
+
+### `ref` (`MapViewRef`)
+
+`flyToListing(id)`, `fitPortfolio()`, `orbit()`, `setSunTime(date)`, `setQuality(perfil)` e a
+extensão da imersão (E06). Chamadas antes de o mapa ficar pronto esperam na fila.
+
+| Imersão | |
+|---|---|
+| `registerImmersion(layer)` | `layer.onAdd({ map, gl, buildings, trees })` e `layer.render(frame)` (o `CustomRenderMethodInput` do MapLibre), no mesmo contexto WebGL, abaixo dos rótulos. Devolve o cancelamento |
+| `setFocusBuildings(ids, oculto)` | Esconde a extrusão por `feature-state` + `fill-extrusion-opacity` (ADR 0001). Número = id da feição no tile; texto = ID GERS (`buildingRef`) |
+| `getSunDirection()` | Fixo até o E05-09 |
+| `onQualityChange(fn)` | Devolve o cancelamento |
+
+`buildingFeatureId(gers)` faz a conta do E04-04: os 13 últimos dígitos hexadecimais do ID GERS.
+
+## Pacotes por município
+
+O `coverage.json` (ADR 0003) decide as fontes: na vitrine, os municípios presentes na carteira; no
+painel e no admin, todos. O relevo é uma fonte só, atendida tile a tile por qualquer pacote
+publicado. Camadas dos tiles: `pipeline/README.md`. As árvores não entram no estilo; a imersão as
+recebe em `trees()`.
+
+## Estilo
+
+`src/style/base.ts` implementa `MapTheme` (`src/style/theme.ts`) e é o único lugar com cores e
+camadas: o E05-03 troca o tema sem mexer no motor.
+
+## Laboratório
+
+```sh
+pnpm --filter @imobiliary/tiles dev                 # Worker de tiles
+node packages/map/lab/serve.mjs                     # página de laboratório, porta 8797
+node tests/lab/medir.mjs http://127.0.0.1:8797/     # fps, tempo até interativo (§9.7)
+node packages/map/lab/memory.mjs                    # 20× montar/desmontar
+```
