@@ -2,13 +2,14 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 
 import { cabecalho } from './-auth/cabecalho';
+import { titulosOrg } from './-titulos';
 import { useHidratado } from './-auth/Tela';
 import { SeletorDeOrganizacao } from './-org/SeletorDeOrganizacao';
 import { textosOrg } from './-org/textos';
 
 export const Route = createFileRoute('/(painel)/painel')({
   loader: async () => (await import('../../server/org/functions')).orgGet({ data: {} }),
-  head: cabecalho(textosOrg.inicio),
+  head: cabecalho(titulosOrg.inicio),
   component: Inicio,
 });
 
