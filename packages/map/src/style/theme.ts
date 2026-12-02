@@ -2,13 +2,16 @@
 import type { SunDirection } from '@imobiliary/shared/contracts';
 import type {
   BackgroundLayerSpecification,
+  HillshadeLayerSpecification,
   LayerSpecification,
   LightSpecification,
   SkySpecification,
 } from 'maplibre-gl';
 
+import type { QualitySettings } from '../quality';
+
 /** Ordem de desenho. Cada faixa recebe as camadas de todos os pacotes antes da seguinte. */
-export const SLOTS = ['area', 'agua', 'rua-borda', 'rua', 'predio', 'rotulo'] as const;
+export const SLOTS = ['area', 'relevo', 'agua', 'rua-borda', 'rua', 'predio', 'rotulo'] as const;
 export type Slot = (typeof SLOTS)[number];
 
 export interface PackageRef {
@@ -27,8 +30,13 @@ export interface MapTheme {
   background: BackgroundLayerSpecification;
   light: LightSpecification;
   sky: SkySpecification;
-  /** Ids no formato `{faixa}.{nome}.{pacote}`. */
-  packageLayers(pkg: PackageRef, buildingMinZoom: number): LayerSpecification[];
+  /** Sombreado do relevo, entre as áreas e a água. */
+  relief: NonNullable<HillshadeLayerSpecification['paint']>;
+  /**
+   * Ids no formato `{faixa}.{nome}.{pacote}`. Entre perfis só mudam `minzoom`, `maxzoom` e
+   * `filter`: é o que o motor reaplica ao trocar de qualidade.
+   */
+  packageLayers(pkg: PackageRef, settings: QualitySettings): LayerSpecification[];
   /** Camada de prédios dentro do tile (para `feature-state` e para a imersão). */
   buildingSourceLayer: string;
 }

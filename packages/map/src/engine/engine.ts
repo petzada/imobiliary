@@ -10,16 +10,19 @@ import { cameraState } from '../camera/view';
 import { listingCoverage, loadCoverage, type Municipality, selectPackages } from '../coverage';
 import { defaultQuality, qualitySettings } from '../quality';
 import { createListingsLayer } from '../listings/layer';
-import { baseTheme as theme } from '../style/base';
+import { maqueteTheme as theme } from '../style/maquete';
 import {
   composeStyle,
+  countryPackage,
   packageSources,
+  RELIEF_LAYER,
+  reliefVisibility,
   terrainOf,
   townPackage,
   TREES_LAYER,
   vectorUrl,
 } from '../style/compose';
-import { insertionPoint, SLOTS, slotOf } from '../style/theme';
+import { insertionPoint } from '../style/theme';
 import type { MapViewComponentProps, MapViewRef } from '../types';
 import { immersionApi } from './immersion-api';
 import { registerPmtiles } from './pmtiles';
@@ -141,7 +144,7 @@ export async function createEngine({
     for (const [id, source] of Object.entries(packageSources(tilesUrl, transport, town))) {
       map.addSource(id, source);
     }
-    const layers = theme.packageLayers(townPackage(town), settings.buildingMinZoom);
+    const layers = theme.packageLayers(townPackage(town), settings);
     for (const layer of layers) {
       map.addLayer(layer, insertionPoint(map.getLayersOrder(), layer.id));
     }
@@ -155,10 +158,13 @@ export async function createEngine({
     map.setMaxPitch(settings.maxPitch);
     map.setPixelRatio(settings.pixelRatio);
     map.setTerrain(terrainOf(settings));
-    for (const id of map.getLayersOrder()) {
-      if (slotOf(id) === SLOTS.indexOf('predio')) {
-        map.setLayerZoomRange(id, settings.buildingMinZoom, 24);
-      }
+    map.setLayoutProperty(RELIEF_LAYER, 'visibility', reliefVisibility(settings));
+    // O tema só muda zoom e filtro entre perfis (prédios mais tarde, menos rótulos no celular).
+    const packages = [...included.values()].map(townPackage);
+    if (manifest.base) packages.push(countryPackage());
+    for (const layer of packages.flatMap((pkg) => theme.packageLayers(pkg, settings))) {
+      map.setLayerZoomRange(layer.id, layer.minzoom ?? 0, layer.maxzoom ?? 24);
+      if ('filter' in layer) map.setFilter(layer.id, layer.filter);
     }
     for (const listener of qualityListeners) listener(profile);
   }

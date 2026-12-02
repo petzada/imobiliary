@@ -191,6 +191,18 @@ export function probes(lab: Lab, cards: readonly ListingCard[]) {
       }
       return Math.round(lowest);
     },
+    /** Rótulos na tela por camada do estilo (`via`, `poi`, `lugar`), sem repetir o nome. */
+    labels() {
+      const count: Record<string, number> = {};
+      for (const id of map.getLayersOrder().filter((layer) => layer.startsWith('rotulo.'))) {
+        const names = map
+          .queryRenderedFeatures({ layers: [id] })
+          .map((f) => String(f.properties.name));
+        const kind = id.split('.')[1]!;
+        count[kind] = (count[kind] ?? 0) + new Set(names).size;
+      }
+      return count;
+    },
     renderedArea: () => map.queryRenderedFeatures({ layers: ['imoveis.area'] }).length > 0,
   };
   return api;
