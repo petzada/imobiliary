@@ -25,9 +25,9 @@ Status: pendente · em andamento · PR aberto · no épico · na main · bloquea
 | Issue | Status | PR | Agente/modelo | Observações |
 |---|---|---|---|---|
 | E02-01 Esquema e migrações | na main | [#10](https://github.com/petzada/imobiliary/pull/10), [#13](https://github.com/petzada/imobiliary/pull/13) | sonnet/high | neondb migrado |
-| E02-02 Isolamento por organização (RLS) | no épico | [#20](https://github.com/petzada/imobiliary/pull/20) | sonnet/high | revisão opus antes da main |
+| E02-02 Isolamento por organização (RLS) | na main | [#20](https://github.com/petzada/imobiliary/pull/20), [#27](https://github.com/petzada/imobiliary/pull/27), [#22](https://github.com/petzada/imobiliary/pull/22) | sonnet/high; revisão opus/medium | correções pendentes: semente do deslocamento por local, rua sem vírgula, domínio e assinatura só por jobs |
 | E02-03 Contratos de entidades (Zod) | na main | [#3](https://github.com/petzada/imobiliary/pull/3), [#13](https://github.com/petzada/imobiliary/pull/13) | sonnet/high |  |
-| E02-04 Localização pública por nível | no épico | [#21](https://github.com/petzada/imobiliary/pull/21) | sonnet/high | Hyperdrive real só no 1º deploy |
+| E02-04 Localização pública por nível | na main | [#21](https://github.com/petzada/imobiliary/pull/21), [#22](https://github.com/petzada/imobiliary/pull/22) | sonnet/high | Hyperdrive real só no 1º deploy |
 | E02-05 Seed de demonstração e fixtures | em andamento |  | sonnet/high |  |
 | E02-06 Contratos de API, server functions e eventos | na main | [#14](https://github.com/petzada/imobiliary/pull/14) | sonnet/high | contratos congelados (ADR 0003) |
 | E02-07 Backup diário e restauração | pendente | | | |
@@ -83,7 +83,7 @@ Status: pendente · em andamento · PR aberto · no épico · na main · bloquea
 | E06-04 Fachadas procedurais | pendente | | | |
 | E06-05 Árvores | pendente | | | |
 | E06-06 Pipeline de marcos (Blender → GLB) | no épico | [#18](https://github.com/petzada/imobiliary/pull/18) | sonnet/high | KTX2 não exercitado (sem texturas) |
-| E06-07 Modelagem dos 14 marcos | pendente | | | |
+| E06-07 Modelagem dos 14 marcos | em andamento |  | sonnet/high |  |
 | E06-10 Carregador de marcos no mapa | pendente | | | |
 | E06-08 Qualidade adaptativa e renderização sob demanda | pendente | | | |
 | E06-09 Transições | pendente | | | |
