@@ -1,0 +1,107 @@
+/*
+ * Tokens do Imobiliary (DESIGN.md + STYLE-REFERENCE.md, guia Samara adaptado).
+ * Único arquivo em que cor literal é permitida (ver scripts/lint-cores.mjs).
+ * Tema único claro (PRD D34).
+ */
+:root {
+  /* Cores */
+  --color-bg: #fefefe; /* fundo da página e painéis */
+  --color-surface: #ffffff; /* cards */
+  --color-ink: #000000; /* texto, ponto de venda */
+  --color-text-secondary: #666666;
+  --color-action: #0096f7; /* única cor de ação e seleção */
+  --color-on-action: #000000; /* texto sobre o azul: branco daria 3,1:1 (RNF-41) */
+  --color-action-soft: rgba(0, 150, 247, 0.12); /* fundo de item selecionado */
+  --color-evergreen: #375033; /* locação e áreas verdes */
+  --color-danger: #c22d00; /* erro: Signal Orange escurecido para 4,5:1 */
+  --color-border: rgba(0, 0, 0, 0.1); /* divisórias e contorno de cards */
+  --color-border-control: #8a8a8a; /* contorno de campos: 3:1 sobre branco */
+  --color-fill-subtle: rgba(0, 0, 0, 0.04); /* botão fantasma, fundo de campo */
+  --color-fill-hover: rgba(0, 0, 0, 0.08);
+  --color-disabled: #d3d3d3;
+  --color-stone: #999999; /* só decorativo, nunca texto */
+
+  /* Tipografia */
+  --font-sans:
+    'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-weight-light: 300;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  --text-caption-sm: 12px;
+  --leading-caption-sm: 1.5;
+  --tracking-caption-sm: -0.12px;
+  --text-caption: 14px;
+  --leading-caption: 1.5;
+  --tracking-caption: -0.14px;
+  --text-body-sm: 16px;
+  --leading-body-sm: 1.49;
+  --tracking-body-sm: -0.22px;
+  --text-body: 18px;
+  --leading-body: 1.33;
+  --tracking-body: -0.18px;
+  --text-body-lg: 23px;
+  --leading-body-lg: 1.25;
+  --tracking-body-lg: -0.46px;
+  --text-subheading: 30px;
+  --leading-subheading: 1.14;
+  --tracking-subheading: -0.9px;
+  --text-heading-sm: 36px;
+  --leading-heading-sm: 1.1;
+  --tracking-heading-sm: -0.5px;
+  --text-heading: 48px;
+  --leading-heading: 1;
+  --tracking-heading: -1.3px;
+  --text-heading-lg: 60px;
+  --leading-heading-lg: 0.96;
+  --tracking-heading-lg: -2.46px;
+  --text-display: 96px;
+  --leading-display: 0.9;
+  --tracking-display: -4.51px;
+
+  /* Espaçamentos do guia */
+  --space-5: 5px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-9: 9px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-14: 14px;
+  --space-15: 15px;
+  --space-16: 16px;
+  --space-18: 18px;
+  --space-24: 24px;
+  --space-30: 30px;
+  --space-32: 32px;
+  --space-36: 36px;
+  --space-42: 42px;
+  --space-54: 54px;
+  --page-max-width: 1280px;
+
+  /* Raios */
+  --radius-md: 12px; /* botões, cards, campos */
+  --radius-lg: 18px; /* painéis grandes */
+  --radius-pill: 24px;
+
+  /* Sombras curtas */
+  --shadow-subtle: 0 0.5px 2px 0 rgba(0, 0, 0, 0.12);
+  --shadow-sm: 0 2px 4px 0 rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 2px 10px 0 rgba(0, 0, 0, 0.08); /* hover */
+  --shadow-panel: 0 0.5px 2px 0 rgba(0, 0, 0, 0.12), 0 2px 10px 0 rgba(0, 0, 0, 0.08);
+
+  /* Foco e movimento */
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+  --focus-ring-color: var(--color-ink);
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
+}

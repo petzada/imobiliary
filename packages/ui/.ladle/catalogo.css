@@ -1,0 +1,62 @@
+/* Layout das páginas do catálogo. Não faz parte do pacote publicado para os apps. */
+.catalogo {
+  display: grid;
+  gap: var(--space-36);
+  max-width: var(--page-max-width);
+  padding: var(--space-8);
+}
+.catalogo section {
+  display: grid;
+  gap: var(--space-16);
+}
+.catalogo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-16);
+}
+.catalogo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-16);
+}
+.catalogo-stack {
+  display: grid;
+  gap: var(--space-16);
+  max-width: 420px;
+}
+.catalogo-swatch {
+  height: 72px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+.catalogo-bar {
+  height: var(--space-12);
+  border-radius: 2px;
+  background: var(--color-ink);
+}
+.catalogo-box {
+  display: grid;
+  place-items: center;
+  height: 96px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+.catalogo-type {
+  display: grid;
+  gap: var(--space-5);
+  padding-bottom: var(--space-16);
+  border-bottom: 1px solid var(--color-border);
+}
+.catalogo-meta {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption-sm);
+  line-height: var(--leading-caption-sm);
+  overflow-wrap: anywhere;
+}
+.catalogo-meta strong {
+  display: block;
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
+}
