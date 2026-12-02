@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { zstdCompressSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
-import { errosDoManifesto, rotacaoY } from '../src/manifesto.ts';
+import { errosDoManifesto, MUNICIPIOS, rotacaoY } from '../src/manifesto.ts';
 import {
   errosDoGlb,
   montarGlb,
@@ -56,6 +56,14 @@ describe('marcos versionados', () => {
     const resultados = await validarMarcos(MARCOS);
     expect(resultados.map((r) => r.marco)).toContain('santo-andre/estacao-prefeito-celso-daniel');
     expect(resultados.filter((r) => r.erros.length)).toEqual([]);
+  });
+
+  it('são 14, 2 por município do Grande ABC (D30)', async () => {
+    const pastas = (await validarMarcos(MARCOS)).map((r) => r.marco.split('/')[0]);
+    expect(pastas).toHaveLength(14);
+    for (const municipio of Object.keys(MUNICIPIOS)) {
+      expect(pastas.filter((p) => p === municipio)).toHaveLength(2);
+    }
   });
 });
 
