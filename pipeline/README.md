@@ -41,7 +41,8 @@ No PowerShell: `node pipeline/python.mjs -m osm.extract --abc`.
 - `--offline` usa o que está no cache, mesmo de um mês anterior; `--source arquivo.osm.pbf` troca a origem.
 - Vários códigos numa chamada leem o extrato Brasil uma vez só: prefira em lote.
 - O osmium-tool não tem binário oficial para Windows; `osm/cut.py` faz com pyosmium o equivalente a
-  `osmium extract --strategy smart`. A leitura dos nós do Brasil é a parte lenta (Python).
+  `osmium extract --strategy smart`. Os nós são indexados em C++ num temporário em `tmp/`
+  (~5 GB para o Brasil, apagado ao final; se o processo for morto, apague à mão).
 - O cabeçalho do recorte leva o bbox da área (o Planetiler usa como limite) e a data dos dados.
 
 ### Nos passos seguintes

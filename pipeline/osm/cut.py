@@ -8,6 +8,9 @@ O osmium-tool não tem binário oficial para Windows; isto equivale a
 - relações multipolígono completas (água e áreas verdes não ficam abertas na borda).
 """
 
+import subprocess
+import sys
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -15,45 +18,44 @@ import osmium
 import shapely
 from shapely.geometry.base import BaseGeometry
 
-from lib.cache import atomic_path
+from lib.cache import PIPELINE_DIR, atomic_path, cache_dir
+from osm.node_index import RECORD, SCALE
 
-BATCH = 500_000
+BATCH = 4_000_000
 RELATION_DEPTH = 10
 
 
-def _nodes_inside(source: str, area: BaseGeometry):
-    """IDs dos nós dentro da área, em lotes."""
-    min_x, min_y, max_x, max_y = area.bounds
+def _nodes_inside(source: str, area: BaseGeometry) -> list[int]:
+    """IDs dos nós dentro da área."""
+    min_x, min_y, max_x, max_y = (value * SCALE for value in area.bounds)
     shapely.prepare(area)
-    ids, xs, ys = [], [], []
-
-    def inside():
-        mask = shapely.contains_xy(area, np.array(xs), np.array(ys))
-        return np.array(ids, dtype=np.int64)[mask].tolist()
-
-    for node in osmium.FileProcessor(source, osmium.osm.NODE):
-        location = node.location
-        x = location.lon
-        # A caixa descarta quase o Brasil inteiro antes do teste exato.
-        if min_x <= x <= max_x:
-            y = location.lat
-            if min_y <= y <= max_y:
-                ids.append(node.id)
-                xs.append(x)
-                ys.append(y)
-                if len(ids) == BATCH:
-                    yield inside()
-                    ids, xs, ys = [], [], []
-    if ids:
-        yield inside()
+    found = []
+    tmp = cache_dir() / "tmp"
+    tmp.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=tmp) as folder:
+        index = Path(folder) / "nos.idx"  # ~5 GB para o Brasil
+        subprocess.run(
+            [sys.executable, "-m", "osm.node_index", str(Path(source).resolve()), str(index)],
+            cwd=PIPELINE_DIR,
+            check=True,
+        )
+        records = np.memmap(index, RECORD, mode="r")
+        for start in range(0, len(records), BATCH):
+            batch = records[start : start + BATCH]
+            x, y = batch["x"], batch["y"]
+            # A caixa descarta quase o Brasil inteiro antes do teste exato.
+            boxed = batch[(x >= min_x) & (x <= max_x) & (y >= min_y) & (y <= max_y)]
+            inside = shapely.contains_xy(area, boxed["x"] / SCALE, boxed["y"] / SCALE)
+            found.extend(boxed["id"][inside].tolist())
+        del records, batch, x, y  # solta o arquivo antes de apagar a pasta
+    return found
 
 
 def _select(source: str, area: BaseGeometry) -> osmium.IdTracker:
     """IDs de tudo o que precisa ser escrito no recorte."""
     tracker = osmium.IdTracker()
-    for batch in _nodes_inside(source, area):
-        for node_id in batch:
-            tracker.add_node(node_id)
+    for node_id in _nodes_inside(source, area):
+        tracker.add_node(node_id)
     # Acrescenta as vias e relações que citam os nós de dentro (ainda sem os nós de fora).
     tracker.complete_forward_references(source, relation_depth=RELATION_DEPTH)
 
