@@ -17,6 +17,8 @@ export default defineConfig(
     '!**/src/**/coverage/**',
     '**/playwright-report/**',
     '**/test-results/**',
+    'tests/resultados/**',
+    '**/.lighthouseci/**',
     '**/*.gen.ts',
     '**/worker-configuration.d.ts',
     'pipeline/.venv/**',
