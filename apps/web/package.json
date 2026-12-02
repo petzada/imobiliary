@@ -10,10 +10,12 @@
     "types": "wrangler types --env dev",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "vitest run --config vitest.e2e.config.ts"
   },
   "dependencies": {
     "@imobiliary/db": "workspace:*",
+    "@imobiliary/observability": "workspace:*",
     "@imobiliary/shared": "workspace:*",
     "@tanstack/react-query": "5.108.4",
     "@tanstack/react-router": "1.170.46",
@@ -29,6 +31,7 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.0",
+    "playwright": "1.65.1",
     "wrangler": "4.169.1"
   }
 }

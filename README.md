@@ -80,6 +80,18 @@ R2, filas e Hyperdrive são simulados pelo Miniflare: nada é criado na Cloudfla
 
 No `apps/web`, cada grupo de rotas (`(site)`, `(vitrine)`, `(painel)`, `(admin)`) tem seu layout em `route.tsx`; rota nova é só um arquivo na pasta do épico. `routeTree.gen.ts` e `worker-configuration.d.ts` são gerados pelo `pnpm turbo` (lint, tipos, teste e build) e não vão para o git. Em `apps/jobs`, o épico dono preenche o consumidor em `src/<domínio>`.
 
+## Observabilidade
+
+Erros vão ao Sentry e eventos de página ao PostHog, sempre a partir dos Workers: o navegador só fala com o próprio site, sem cookie nas vitrines (D28). Sem chave, tudo fica no console estruturado (Workers Logs). Em dev, as variáveis vão em `apps/web/.dev.vars` e `apps/jobs/.dev.vars`; em produção, `wrangler secret put`.
+
+| Variável | Para quê |
+|---|---|
+| `SENTRY_DSN` | Liga o envio ao Sentry (app e jobs). Opcionais: `SENTRY_ENVIRONMENT`, `SENTRY_RELEASE` |
+| `POSTHOG_KEY` | Liga o envio ao PostHog. `POSTHOG_HOST` muda a região (padrão: `https://us.i.posthog.com`) |
+| `ERRO_FORCADO=on` | Faz `/api/erro-forcado` lançar um erro, para conferir o Sentry. Deixe desligada |
+
+No servidor, escreva logs com `log` de `@imobiliary/observability`, que remove e-mail, telefone, coordenada e string de conexão. Não detecta nome de pessoa: não ponha dado pessoal em mensagem de erro. Teste no navegador: `pnpm turbo build && pnpm --filter @imobiliary/web test:e2e`.
+
 ## Estrutura
 
 | Caminho | Conteúdo | Épico |
@@ -90,6 +102,7 @@ No `apps/web`, cada grupo de rotas (`(site)`, `(vitrine)`, `(painel)`, `(admin)`
 | `packages/db` | Esquema Drizzle, migrações e políticas RLS | E02 |
 | `packages/shared` | Schemas Zod, tipos e formatação pt-BR; contratos em `src/contracts` | E02 |
 | `packages/map` | Estilo MapLibre, camada three.js e utilitários geo | E05, E06 |
+| `packages/observability` | Log sem dados pessoais, Sentry e PostHog (só servidor) | E01 |
 | `packages/ui` | Componentes e tokens | E03 |
 | `pipeline/` | Scripts do mapa | E04 |
 | `assets/3d/` | Fontes `.blend` e GLB exportados | E06 |
