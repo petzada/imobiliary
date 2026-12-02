@@ -5,11 +5,12 @@ import { DESTINOS } from '../../../server/auth/regras';
 import { authClient } from '../-auth/cliente';
 import { PedirPorEmail } from '../-auth/PedirPorEmail';
 import { cabecalho } from '../-auth/cabecalho';
+import { titulos } from '../-titulos';
 import { textos } from '../-auth/textos';
 
 export const Route = createFileRoute('/(painel)/recuperar-senha/')({
   loader: () => buscarConfigDeEntrada(),
-  head: cabecalho(textos.recuperarSenha),
+  head: cabecalho(titulos.recuperarSenha),
   component: RecuperarSenha,
 });
 
