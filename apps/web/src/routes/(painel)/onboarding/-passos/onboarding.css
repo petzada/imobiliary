@@ -1,0 +1,50 @@
+/* Onboarding (T8). Complementa as telas de entrada. Só tokens do @imobiliary/ui. */
+.onboarding-progresso {
+  width: 100%;
+  height: 4px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-fill-subtle);
+  overflow: hidden;
+  appearance: none;
+}
+.onboarding-progresso::-webkit-progress-bar {
+  background: var(--color-fill-subtle);
+}
+.onboarding-progresso::-webkit-progress-value {
+  background: var(--color-action);
+}
+.onboarding-progresso::-moz-progress-bar {
+  background: var(--color-action);
+}
+.onboarding-acoes,
+.onboarding-carregando {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.onboarding-endereco {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+.onboarding-endereco .ui-input {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+.onboarding-recusa {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.onboarding-vitrine {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-16);
+  overflow-wrap: anywhere;
+}
+.onboarding-vitrine a {
+  color: var(--color-ink);
+  text-underline-offset: 3px;
+}

@@ -89,6 +89,7 @@ describe('configuração', () => {
         'AUTH_MODO',
         'BETTER_AUTH_SECRET',
         'GOOGLE_CLIENT_ID',
+        'IP_HASH_SALT',
       ]);
     } finally {
       rmSync(pasta, { recursive: true });

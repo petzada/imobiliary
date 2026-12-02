@@ -6,6 +6,7 @@ import type {} from './global-setup'; // tipa o `inject('testDatabaseUrl')`
 
 export { connectAs, createTestDatabase, openTestDatabase } from './database';
 export type { TestDatabase, TestDatabaseHandle } from './database';
+export { testDatabaseUrl } from './url';
 
 /** Abre o banco criado pelo `globalSetup`. Chame `close()` no `afterAll`. */
 export function connectTestDatabase(): TestDatabaseHandle {

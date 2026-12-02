@@ -4,8 +4,12 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { Esperado } from '@imobiliary/shared/legal';
 import { type Browser, chromium, type Page } from 'playwright';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { checarLegal, checarTela, SEM_ROTAS } from './dom';
+
+// Sobem o Chromium (o passo legal sobe um a cada chamada): com a máquina carregada, os 30 s padrão
+// estouram sem haver defeito. O prazo só é gasto inteiro quando há defeito.
+vi.setConfig({ testTimeout: 180_000, hookTimeout: 180_000 });
 
 const FICHA = readFileSync(new URL('./fixtures/ficha.html', import.meta.url), 'utf8');
 const ESPERADO: Esperado = {

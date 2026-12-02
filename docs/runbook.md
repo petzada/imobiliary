@@ -118,6 +118,26 @@ Carteira (`/api/v1/vitrine/listings.geojson`) e ficha (`/api/v1/listings/{id}`) 
 - **Provas locais:** `pnpm --filter @imobiliary/web test:e2e` (instalabilidade pelo Chromium, inscrição e entrega com serviço de push falso).
 - **Conferência em aparelho (pendente do primeiro deploy, exige HTTPS):** no Android, abrir `/painel` no Chrome, instalar, ativar os avisos e receber um envio real; no iPhone (iOS 16.4+), Safari › Compartilhar › Adicionar à Tela de Início, abrir pelo ícone, entrar e ativar os avisos.
 
+## Avisos: fila `notify.send` (E11-04, RF-52, RF-57)
+
+- **Canais:** WhatsApp (só quem deu opt-in), e-mail (Resend) e Web Push, todos ao mesmo tempo. WhatsApp que não entrega faz sair e-mail e notificação, mesmo desligados nas preferências.
+- **Segredos do Worker de jobs** (`wrangler secret put`; local: `apps/jobs/.dev.vars`): `RESEND_API_KEY`, `EMAIL_REMETENTE`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e `VAPID_SUBJECT` (o mesmo par do app). Variável `PAINEL_URL` se o domínio não for `https://imobiliary.com.br`. Em dev e preview, `AVISOS_SEM_CHAVE=falso` finge o envio de canal sem chave; em prod, sem chave, o e-mail tenta de novo e termina em falha.
+- **Antes do primeiro envio real:** verificar o domínio do remetente no Resend e publicar SPF, DKIM e DMARC (começar com `p=quarantine` e relatórios em `rua`).
+- **Registro:** uma linha em `notification` por evento, destinatário e canal (`status`, `tentativas`, `erro` com código curto, `enviado_em`). Quem produz usa um `id` de mensagem estável (ex.: `lead-<leadId>`) para que republicar não duplique.
+- **Retentativas:** falha temporária volta à fila com 15 s, 30 s, 1 min… até 8 tentativas (cerca de 30 min). Falha definitiva vai ao Sentry (`AvisoNaoEntregue`). Falha de banco usa as reentregas da fila e a `-dlq`.
+- **Prazo (RF-52):** o log `outcome: 'aviso'` traz `latenciaMs` desde o evento; o p95 abaixo de 60 s só se mede num ambiente publicado.
+
+## WhatsApp pelo número da plataforma (E11-04, D22)
+
+- **Antes de ligar (tarefa P5):** contratar o WhatsMiau, criar a instância com um número dedicado (nunca o de um corretor, nem o de suporte) e ler o QR Code.
+- **Jobs:** `wrangler secret put WHATSMIAU_API_KEY` e a variável `WHATSMIAU_INSTANCE` (`WHATSMIAU_URL` só se não for `https://api.whatsmiau.dev/v2`).
+- **App (webhook):** segredo `WHATSMIAU_WEBHOOK_SECRET` (gere com `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"`) e a mesma `WHATSMIAU_INSTANCE`. Sem o segredo o webhook responde 503.
+- **No WhatsMiau:** `POST /webhook/set/<instância>` com `url` = `https://<domínio>/api/webhooks/whatsmiau`, `headers` = `{ "x-webhook-secret": "<segredo>" }` e `events` = `connection.update` e `messages.update`.
+- **Conferir na primeira conexão:** o formato da resposta do envio (id da mensagem) e dos dois eventos, que a documentação não mostra por completo; enviar um aviso de teste a um corretor com opt-in e medir o p95.
+- **Limites:** 20 mensagens por minuto no número e 30 por hora por pessoa (`apps/jobs/src/notify/whatsapp.ts`). O excedente espera; e-mail e notificação saem na hora.
+- **Sessão caída:** o webhook avisa os administradores por e-mail (no máximo um por hora); por 2 min a fila nem tenta o WhatsApp. Estado em `webhook_event` (`whatsmiau.conexao`), lido por `lerSessaoDoWhatsapp` (admin, E16-05). Confirmações de entrega ficam em `whatsmiau.entrega`. As linhas de `webhook_event` (inclusive `whatsapp.taxa`) ainda não têm expurgo (E18-04).
+- **Plano B (desligado):** `CloudApiChannel` em `packages/shared/src/notify`. Ativar exige conta na Meta, número, modelo `utility` aprovado em pt_BR com três variáveis (título, frase, link) e trocar o canal em `apps/jobs/src/notify/ambiente.ts`.
+
 ## Segredo do `ip_hash` (E18-01)
 
 `IP_HASH_SALT` (32 caracteres ou mais, aleatório, um por ambiente) é o sal do `hashIp` (`@imobiliary/shared/consent`). Gere com `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"` e guarde como Wrangler secret (local: `.dev.vars`). Sem ele, a captura falha. Trocá-lo não apaga a prova, mas os hashes novos deixam de bater com os antigos (limite de taxa por IP).

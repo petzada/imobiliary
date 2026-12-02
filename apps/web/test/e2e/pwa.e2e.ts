@@ -12,13 +12,13 @@ import { join, resolve } from 'node:path';
 import { AxeBuilder } from '@axe-core/playwright';
 import { pushSubscription, rateLimit } from '@imobiliary/db';
 import { connectAs, createTestDatabase, type TestDatabase } from '@imobiliary/db/testing';
+import { type ChavesVapid, vapidDe, webPush } from '@imobiliary/shared/notify';
 import { chromium, devices, type BrowserContext, type Page } from 'playwright';
 import { createTestHarness } from 'wrangler';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { gerarVapid } from '../../scripts/gera-vapid.mjs';
 import { criarOrganizacao } from '../../src/server/org/contas';
-import { vapidDe, webPush, type ChavesVapid } from '../../src/server/notifications/web-push';
 import { contaLogada, montarAuth } from '../auth-apoio';
 import { conferirVapid, criarAparelho } from '../push-apoio';
 

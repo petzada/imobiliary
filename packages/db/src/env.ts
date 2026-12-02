@@ -20,19 +20,30 @@ export interface ResolveOptions {
   root?: string;
 }
 
+const devVarsFiles = (root: string) =>
+  [root, mainRepositoryRoot(root)]
+    .filter((dir) => dir !== undefined)
+    .map((dir) => join(dir, '.dev.vars'));
+
 /** Ambiente, depois `.dev.vars` da raiz e, numa worktree, o do repositório principal. */
-export function resolveDatabaseUrl({
-  env = process.env,
-  root = workspaceRoot,
-}: ResolveOptions = {}): string {
-  if (env.DATABASE_URL) return env.DATABASE_URL;
-  const roots = [root, mainRepositoryRoot(root)].filter((dir) => dir !== undefined);
-  const files = roots.map((dir) => join(dir, '.dev.vars'));
-  for (const file of files) {
+export function readLocalVar(
+  name: string,
+  { env = process.env, root = workspaceRoot }: ResolveOptions = {},
+): string | undefined {
+  if (env[name]) return env[name];
+  for (const file of devVarsFiles(root)) {
     if (!existsSync(file)) continue;
-    const url = parseEnv(readFileSync(file, 'utf8')).DATABASE_URL;
-    if (url) return url;
+    const value = parseEnv(readFileSync(file, 'utf8'))[name];
+    if (value) return value;
   }
+  return undefined;
+}
+
+/** O banco de desenvolvimento. Para testes, `resolveTestDatabase` (`testing/url.ts`). */
+export function resolveDatabaseUrl(options: ResolveOptions = {}): string {
+  const url = readLocalVar('DATABASE_URL', options);
+  if (url) return url;
+  const files = devVarsFiles(options.root ?? workspaceRoot);
   throw new Error(
     'DATABASE_URL não encontrada. Os testes de integração e as migrações precisam de um ' +
       'PostgreSQL com PostGIS. Defina a variável de ambiente DATABASE_URL ou a linha ' +
