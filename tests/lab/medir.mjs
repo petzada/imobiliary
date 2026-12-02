@@ -9,7 +9,18 @@ import { setTimeout as esperar } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
-import { PERFIS, REDES, avaliar, consolidar, gpuPorSoftware, linhaCsv, mb, resumir, urlLimpa, veredito } from './lib.mjs';
+import {
+  PERFIS,
+  REDES,
+  avaliar,
+  consolidar,
+  gpuPorSoftware,
+  linhaCsv,
+  mb,
+  resumir,
+  urlLimpa,
+  veredito,
+} from './lib.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 
@@ -74,10 +85,14 @@ async function lerGpu(pagina) {
 }
 
 async function cargaCpu() {
-  const ler = () => os.cpus().reduce(([o, t], c) => {
-    const total = Object.values(c.times).reduce((a, b) => a + b, 0);
-    return [o + c.times.idle, t + total];
-  }, [0, 0]);
+  const ler = () =>
+    os.cpus().reduce(
+      ([o, t], c) => {
+        const total = Object.values(c.times).reduce((a, b) => a + b, 0);
+        return [o + c.times.idle, t + total];
+      },
+      [0, 0],
+    );
   const [o1, t1] = ler();
   await esperar(1000);
   const [o2, t2] = ler();
@@ -94,7 +109,8 @@ async function memoriaDaAba(navegador) {
     const ids = processInfo.filter((p) => p.type === 'renderer').map((p) => p.id);
     if (!ids.length) return null;
     const saida = execFileSync('powershell.exe', [
-      '-NoProfile', '-Command',
+      '-NoProfile',
+      '-Command',
       `(Get-Process -Id ${ids.join(',')} -ErrorAction SilentlyContinue | Measure-Object PrivateMemorySize64 -Maximum).Maximum`,
     ]);
     return mb(Number(saida.toString().trim()) || null);
@@ -114,7 +130,10 @@ async function heapJs(pagina, cdp) {
 
 async function marca(pagina, nome, timeoutMs) {
   return pagina
-    .waitForFunction((n) => globalThis.__labColetor?.marcas[n], nome, { timeout: timeoutMs, polling: 100 })
+    .waitForFunction((n) => globalThis.__labColetor?.marcas[n], nome, {
+      timeout: timeoutMs,
+      polling: 100,
+    })
     .then((h) => h.jsonValue())
     .then(Math.round)
     .catch(() => null);
@@ -128,7 +147,12 @@ async function alvo(pagina) {
       .map((c) => c.getBoundingClientRect())
       .sort((a, b) => area(b) - area(a))[0];
     const r = maior ?? { x: 0, y: 0, width: innerWidth, height: innerHeight };
-    return { canvas: Boolean(maior), x: r.x + r.width / 2, y: r.y + r.height / 2, d: Math.min(r.width, r.height) * 0.3 };
+    return {
+      canvas: Boolean(maior),
+      x: r.x + r.width / 2,
+      y: r.y + r.height / 2,
+      d: Math.min(r.width, r.height) * 0.3,
+    };
   });
 }
 
@@ -144,14 +168,18 @@ async function durante(ms, passo) {
 async function arrastar(pagina, de, ate, ms, button = 'left') {
   await pagina.mouse.move(...de);
   await pagina.mouse.down({ button });
-  await durante(ms, (t) => pagina.mouse.move(de[0] + (ate[0] - de[0]) * t, de[1] + (ate[1] - de[1]) * t));
+  await durante(ms, (t) =>
+    pagina.mouse.move(de[0] + (ate[0] - de[0]) * t, de[1] + (ate[1] - de[1]) * t),
+  );
   await pagina.mouse.up({ button });
 }
 
 async function tocar(cdp, dedos, ms) {
   const pontos = (t) => dedos(t).map(([x, y], id) => ({ x, y, id }));
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pontos(0) });
-  await durante(ms, (t) => cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pontos(t) }));
+  await durante(ms, (t) =>
+    cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pontos(t) }),
+  );
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 }
 
@@ -202,35 +230,51 @@ async function navegar(pagina, cdp, segundos, toque) {
 
 async function executar(navegador, url, perfil, op) {
   const timeoutMs = Number(op.timeout) * 1000;
-  const contexto = op.cdp ? navegador.contexts()[0] : await navegador.newContext({ ...perfil.contexto, locale: 'pt-BR' });
+  const contexto = op.cdp
+    ? navegador.contexts()[0]
+    : await navegador.newContext({ ...perfil.contexto, locale: 'pt-BR' });
   const pagina = await contexto.newPage();
   const erros = [];
   pagina.on('pageerror', (e) => erros.push(e.message.slice(0, 200)));
   const pedidos = [];
-  const anotar = (req) => pedidos.push(
-    req.sizes().then((s) => ({ tipo: req.resourceType(), bytes: Math.max(0, s.responseBodySize) + Math.max(0, s.responseHeadersSize) })).catch(() => null),
-  );
+  const anotar = (req) =>
+    pedidos.push(
+      req
+        .sizes()
+        .then((s) => ({
+          tipo: req.resourceType(),
+          bytes: Math.max(0, s.responseBodySize) + Math.max(0, s.responseHeadersSize),
+        }))
+        .catch(() => null),
+    );
   pagina.on('requestfinished', anotar); // por página: outras abas do aparelho não contam
   const transferidos = async () => (await Promise.all(pedidos)).filter(Boolean);
   const somar = (lista) => mb(lista.reduce((a, p) => a + p.bytes, 0));
   try {
     await pagina.addInitScript({ path: path.join(AQUI, 'coletor.js') });
     if (perfil.memoriaGb) {
-      await pagina.addInitScript((gb) => Object.defineProperty(navigator, 'deviceMemory', { get: () => gb }), perfil.memoriaGb);
+      await pagina.addInitScript(
+        (gb) => Object.defineProperty(navigator, 'deviceMemory', { get: () => gb }),
+        perfil.memoriaGb,
+      );
     }
     const cdp = await contexto.newCDPSession(pagina);
     await cdp.send('Network.enable');
     if (op.cdp) await cdp.send('Network.setCacheDisabled', { cacheDisabled: true }); // carga fria sem apagar o cache do aparelho
-    if (perfil.rede) await cdp.send('Network.emulateNetworkConditions', { offline: false, ...REDES[perfil.rede] });
+    if (perfil.rede)
+      await cdp.send('Network.emulateNetworkConditions', { offline: false, ...REDES[perfil.rede] });
     if (perfil.cpu > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: perfil.cpu });
 
     // 1. Abrir a vitrine
     const resposta = await pagina.goto(url, { waitUntil: 'load', timeout: timeoutMs * 3 });
-    if (resposta && !resposta.ok()) throw new Error(`HTTP ${resposta.status()} ao abrir ${urlLimpa(url)}`);
+    if (resposta && !resposta.ok())
+      throw new Error(`HTTP ${resposta.status()} ao abrir ${urlLimpa(url)}`);
     const interativoMs = await marca(pagina, '__mapReady', timeoutMs);
     const atePronto = await transferidos();
     if (op.cdp) await cdp.send('Network.setCacheDisabled', { cacheDisabled: false });
-    const cargaMs = await pagina.evaluate(() => Math.round(performance.getEntriesByType('navigation')[0].loadEventEnd));
+    const cargaMs = await pagina.evaluate(() =>
+      Math.round(performance.getEntriesByType('navigation')[0].loadEventEnd),
+    );
     const vitrine = {
       marcaMapReady: interativoMs != null,
       interativoMs,
@@ -249,7 +293,10 @@ async function executar(navegador, url, perfil, op) {
       await pagina.goto(new URL(op.ficha, url).href, { waitUntil: 'load', timeout: timeoutMs * 3 });
       const pronto = await marca(pagina, '__mapReady', timeoutMs);
       await esperar(1000); // deixa o LCP assentar
-      ficha = { interativoMs: pronto, ...(await pagina.evaluate(() => globalThis.__labColetor.vitais)) };
+      ficha = {
+        interativoMs: pronto,
+        ...(await pagina.evaluate(() => globalThis.__labColetor.vitais)),
+      };
     }
 
     // 4. Foco com imersão
@@ -264,7 +311,11 @@ async function executar(navegador, url, perfil, op) {
       } else {
         await botao.click();
       }
-      const pronto = await marca(pagina, '__immersionReady', perfil.metas.imersaoMs == null ? 3000 : timeoutMs);
+      const pronto = await marca(
+        pagina,
+        '__immersionReady',
+        perfil.metas.imersaoMs == null ? 3000 : timeoutMs,
+      );
       foco = {
         imersaoMs: pronto == null ? null : Math.round(pronto - antes),
         fps: await navegar(pagina, cdp, Number(op['duracao-foco']), perfil.toque),
@@ -293,15 +344,23 @@ async function executar(navegador, url, perfil, op) {
 }
 
 export async function medir(url, opcoes = {}) {
-  const op = { ...Object.fromEntries(Object.entries(OPCOES).map(([k, v]) => [k, v.default])), ...opcoes };
+  const op = {
+    ...Object.fromEntries(Object.entries(OPCOES).map(([k, v]) => [k, v.default])),
+    ...opcoes,
+  };
   const nomes = op.cdp ? ['android'] : op.perfil === 'ambos' ? Object.keys(PERFIS) : [op.perfil];
   if (nomes.some((n) => !PERFIS[n])) throw new Error(`Perfil desconhecido: ${op.perfil}`);
-  if (op.rede && op.rede !== 'nenhuma' && !REDES[op.rede]) throw new Error(`Rede desconhecida: ${op.rede}`);
+  if (op.rede && op.rede !== 'nenhuma' && !REDES[op.rede])
+    throw new Error(`Rede desconhecida: ${op.rede}`);
   const relatorio = {
     data: new Date().toISOString(),
     url: urlLimpa(url),
     tipo: op.cdp || op.fisico ? 'fisico' : 'substituto',
-    roteiro: { execucoes: Number(op.execucoes), navegacaoS: Number(op.duracao), focoS: Number(op['duracao-foco']) },
+    roteiro: {
+      execucoes: Number(op.execucoes),
+      navegacaoS: Number(op.duracao),
+      focoS: Number(op['duracao-foco']),
+    },
     maquina: {
       so: `${os.type()} ${os.release()}`,
       cpu: os.cpus()[0].model.trim(),
@@ -312,11 +371,16 @@ export async function medir(url, opcoes = {}) {
   };
   const navegador = await abrirNavegador(op);
   try {
-    relatorio.navegador = { canal: op.cdp ? 'cdp' : navegador.canal, versao: navegador.version(), headless: op.cdp ? false : op.headless };
+    relatorio.navegador = {
+      canal: op.cdp ? 'cdp' : navegador.canal,
+      versao: navegador.version(),
+      headless: op.cdp ? false : op.headless,
+    };
     const sonda = await (op.cdp ? navegador.contexts()[0] : navegador).newPage();
     relatorio.gpu = await lerGpu(sonda);
     // Só vale como aparelho físico se o navegador conectado for um Android.
-    if (op.cdp && !/Android/.test(await sonda.evaluate(() => navigator.userAgent))) relatorio.tipo = 'substituto';
+    if (op.cdp && !/Android/.test(await sonda.evaluate(() => navigator.userAgent)))
+      relatorio.tipo = 'substituto';
     await sonda.close();
     relatorio.gpu.acelerada = !gpuPorSoftware(relatorio.gpu.renderer);
     const valido = relatorio.gpu.acelerada || op['permitir-software'];
@@ -351,13 +415,30 @@ export async function medir(url, opcoes = {}) {
   if (op.planilha) {
     for (const p of Object.values(relatorio.perfis)) {
       const r = p.resumo;
-      appendFileSync(op.planilha, `${linhaCsv({
-        data: relatorio.data.slice(0, 10), marco: op.marco, aparelho: p.aparelho, tipo: relatorio.tipo,
-        url: relatorio.url, execucoes: relatorio.roteiro.execucoes, interativo_p75_ms: r.interativoMs,
-        fps_medio: r.fpsMedio, fps_p5: r.fpsP5, ficha_lcp_p75_ms: r.fichaLcpMs, imersao_p75_ms: r.imersaoMs,
-        fps_foco: r.fpsFoco, dados_ate_interativo_mb: r.dadosMb, total_mb: r.totalMb, heap_js_mb: r.heapJsMb,
-        memoria_aba_mb: r.memoriaAbaMb, gpu: relatorio.gpu.renderer, resultado: p.resultado, observacoes: op.observacoes,
-      })}\n`);
+      appendFileSync(
+        op.planilha,
+        `${linhaCsv({
+          data: relatorio.data.slice(0, 10),
+          marco: op.marco,
+          aparelho: p.aparelho,
+          tipo: relatorio.tipo,
+          url: relatorio.url,
+          execucoes: relatorio.roteiro.execucoes,
+          interativo_p75_ms: r.interativoMs,
+          fps_medio: r.fpsMedio,
+          fps_p5: r.fpsP5,
+          ficha_lcp_p75_ms: r.fichaLcpMs,
+          imersao_p75_ms: r.imersaoMs,
+          fps_foco: r.fpsFoco,
+          dados_ate_interativo_mb: r.dadosMb,
+          total_mb: r.totalMb,
+          heap_js_mb: r.heapJsMb,
+          memoria_aba_mb: r.memoriaAbaMb,
+          gpu: relatorio.gpu.renderer,
+          resultado: p.resultado,
+          observacoes: op.observacoes,
+        })}\n`,
+      );
     }
   }
   return { relatorio, arquivo };
@@ -366,16 +447,22 @@ export async function medir(url, opcoes = {}) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const { values, positionals } = parseArgs({ options: OPCOES, allowPositionals: true });
   if (positionals.length !== 1) {
-    console.error('Uso: node medir.mjs <url> [--perfil notebook|android|ambos] [--ficha <url>] [--headless] ...');
+    console.error(
+      'Uso: node medir.mjs <url> [--perfil notebook|android|ambos] [--ficha <url>] [--headless] ...',
+    );
     process.exit(1);
   }
   const { relatorio, arquivo } = await medir(positionals[0], values);
-  console.log(`GPU: ${relatorio.gpu.renderer} (acelerada: ${relatorio.gpu.acelerada ? 'sim' : 'NÃO'})`);
+  console.log(
+    `GPU: ${relatorio.gpu.renderer} (acelerada: ${relatorio.gpu.acelerada ? 'sim' : 'NÃO'})`,
+  );
   for (const [nome, p] of Object.entries(relatorio.perfis)) {
     console.log(`\n${nome}: ${p.resultado}`);
     console.table(p.avaliacao);
   }
   console.log(`JSON: ${arquivo}`);
   // 0 = mediu (o veredito está no JSON); 2 = sem GPU real, resultado não vale.
-  process.exitCode = Object.values(relatorio.perfis).some((p) => p.resultado === 'invalido') ? 2 : 0;
+  process.exitCode = Object.values(relatorio.perfis).some((p) => p.resultado === 'invalido')
+    ? 2
+    : 0;
 }

@@ -37,13 +37,14 @@ Limites do substituto:
 
 ## Como rodar
 
+Na raiz do repositório (o pacote é o `@imobiliary/tests`):
+
 ```sh
-cd tests/lab
-pnpm install --ignore-workspace      # dentro do monorepo, basta o install da raiz
-pnpm exec playwright install chromium # só se o navegador faltar
-node autoteste.mjs                    # prova o laboratório numa página WebGL local (--headless opcional)
-node medir.mjs <url> --ficha <url-da-ficha> --marco M0 \
-  --planilha ../../docs/revisoes/laboratorio/resultados.csv
+pnpm install
+pnpm --filter @imobiliary/tests exec playwright install chromium # só se o navegador faltar
+node tests/lab/autoteste.mjs   # prova o laboratório numa página WebGL local (--headless opcional)
+node tests/lab/medir.mjs <url> --ficha <url-da-ficha> --marco M0 \
+  --planilha docs/revisoes/laboratorio/resultados.csv
 ```
 
 Padrões: os dois perfis, 3 execuções, 60 s de navegação, 20 s no foco, com janela. Outras opções: `--perfil`, `--execucoes`, `--duracao`, `--duracao-foco`, `--headless`, `--canal`, `--rede`, `--aparelho`, `--observacoes`, `--timeout`. O JSON completo vai para `tests/lab/resultados/` (ignorado pelo git); anexar ao relatório do marco o que for citado. Saída 0 = mediu (o veredito está no JSON); 2 = WebGL por software, medição inválida.
@@ -92,14 +93,14 @@ O JSON traz ainda CLS (soma simples), FCP, tarefas longas (> 50 ms, regra 1 da �
 
 ## Aparelho físico (tarefa humana)
 
-**A1:** no próprio notebook, `node medir.mjs <url> --perfil notebook --fisico --aparelho "A1 <modelo>" ...`.
+**A1:** no próprio notebook, `node tests/lab/medir.mjs <url> --perfil notebook --fisico --aparelho "A1 <modelo>" ...`.
 
 **A2:** mesmo roteiro no Chrome do aparelho. Ligar a depuração USB e, com o `adb`:
 
 ```sh
 adb forward tcp:9222 localabstract:chrome_devtools_remote
 adb reverse tcp:8787 tcp:8787   # só se a URL for local (porta do servidor)
-node medir.mjs <url> --cdp http://127.0.0.1:9222 --aparelho "A2 Moto G32" --marco M0 ...
+node tests/lab/medir.mjs <url> --cdp http://127.0.0.1:9222 --aparelho "A2 Moto G32" --marco M0 ...
 ```
 
 Com URL local o tráfego passa pelo cabo: usar `--rede 4g` e anotar em `--observacoes`. Memória: `adb shell dumpsys meminfo com.android.chrome`, anotada à mão. O modo `--cdp` foi testado só contra Chromium de desktop; **validar na primeira vez no aparelho**.

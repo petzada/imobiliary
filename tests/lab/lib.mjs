@@ -2,7 +2,12 @@
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const contexto = vm.createContext({ performance, PerformanceObserver: class { observe() {} } });
+const contexto = vm.createContext({
+  performance,
+  PerformanceObserver: class {
+    observe() {}
+  },
+});
 vm.runInContext(readFileSync(new URL('./coletor.js', import.meta.url), 'utf8'), contexto);
 export const { resumir, percentil } = contexto.__labColetor;
 
@@ -13,7 +18,14 @@ export const PERFIS = {
     cpu: 1,
     rede: null,
     toque: false,
-    metas: { interativoMs: 3000, fps: 50, dadosMb: 1.5, memoriaMb: 600, fichaLcpMs: 2000, imersaoMs: 1500 },
+    metas: {
+      interativoMs: 3000,
+      fps: 50,
+      dadosMb: 1.5,
+      memoriaMb: 600,
+      fichaLcpMs: 2000,
+      imersaoMs: 1500,
+    },
   },
   android: {
     aparelho: 'Substituto: Android intermediário emulado (CPU 4x, 4G)',
@@ -29,7 +41,14 @@ export const PERFIS = {
     rede: '4g',
     toque: true,
     memoriaGb: 4,
-    metas: { interativoMs: 4500, fps: 30, dadosMb: 1, memoriaMb: 300, fichaLcpMs: 2500, imersaoMs: null },
+    metas: {
+      interativoMs: 4500,
+      fps: 30,
+      dadosMb: 1,
+      memoriaMb: 300,
+      fichaLcpMs: 2500,
+      imersaoMs: null,
+    },
   },
 };
 
@@ -83,7 +102,12 @@ export function avaliar(resumo, metas) {
     .map(([metrica, meta, op]) => {
       const valor = resumo[metrica];
       const passou = op === '<=' ? valor <= meta : valor >= meta;
-      return { metrica, valor, meta: `${op} ${meta}`, situacao: valor == null ? 'sem dado' : passou ? 'ok' : 'falhou' };
+      return {
+        metrica,
+        valor,
+        meta: `${op} ${meta}`,
+        situacao: valor == null ? 'sem dado' : passou ? 'ok' : 'falhou',
+      };
     });
 }
 
@@ -94,9 +118,25 @@ export function veredito(avaliacao, valido) {
 }
 
 export const COLUNAS = [
-  'data', 'marco', 'aparelho', 'tipo', 'url', 'execucoes', 'interativo_p75_ms', 'fps_medio', 'fps_p5',
-  'ficha_lcp_p75_ms', 'imersao_p75_ms', 'fps_foco', 'dados_ate_interativo_mb', 'total_mb', 'heap_js_mb',
-  'memoria_aba_mb', 'gpu', 'resultado', 'observacoes',
+  'data',
+  'marco',
+  'aparelho',
+  'tipo',
+  'url',
+  'execucoes',
+  'interativo_p75_ms',
+  'fps_medio',
+  'fps_p5',
+  'ficha_lcp_p75_ms',
+  'imersao_p75_ms',
+  'fps_foco',
+  'dados_ate_interativo_mb',
+  'total_mb',
+  'heap_js_mb',
+  'memoria_aba_mb',
+  'gpu',
+  'resultado',
+  'observacoes',
 ];
 
 const celula = (v) => {

@@ -25,15 +25,24 @@
 
   const observar = (type, tratar) => {
     try {
-      new PerformanceObserver((l) => l.getEntries().forEach(tratar)).observe({ type, buffered: true });
+      new PerformanceObserver((l) => l.getEntries().forEach(tratar)).observe({
+        type,
+        buffered: true,
+      });
     } catch {
       // Tipo não suportado neste navegador (ex.: Safari): a métrica fica nula.
     }
   };
   observar('largest-contentful-paint', (e) => (vitais.lcpMs = e.startTime));
-  observar('layout-shift', (e) => { if (!e.hadRecentInput) vitais.cls += e.value; });
-  observar('paint', (e) => { if (e.name === 'first-contentful-paint') vitais.fcpMs = e.startTime; });
-  observar('longtask', (e) => { if (ativo) tarefasLongas.push(e.duration); });
+  observar('layout-shift', (e) => {
+    if (!e.hadRecentInput) vitais.cls += e.value;
+  });
+  observar('paint', (e) => {
+    if (e.name === 'first-contentful-paint') vitais.fcpMs = e.startTime;
+  });
+  observar('longtask', (e) => {
+    if (ativo) tarefasLongas.push(e.duration);
+  });
 
   const percentil = (lista, p) => {
     const ordenada = [...lista].sort((a, b) => a - b);

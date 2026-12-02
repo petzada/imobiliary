@@ -1,40 +1,64 @@
 <!doctype html>
 <html lang="pt-BR">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="data:,">
-<title>Autoteste do laboratório</title>
-<style>
-  body { margin: 0; overflow: hidden; }
-  canvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
-  button { position: fixed; top: 8px; left: 8px; padding: 12px; }
-</style>
-<canvas></canvas>
-<button data-lab="foco">Foco</button>
-<script>
-  // Mapa falso: grade WebGL2 que reage a arrasto, roda e toque; dados baixados por um Web Worker,
-  // como o MapLibre faz com os tiles.
-  const canvas = document.querySelector('canvas');
-  const gl = canvas.getContext('webgl2');
-  const eventos = (window.eventos = { mouse: 0, toques: 0, roda: 0 });
-  let x = 0, y = 0, zoom = 1;
-  canvas.addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'touch') eventos.toques++;
-    else if (e.buttons) eventos.mouse++;
-    else return;
-    x += e.movementX / innerWidth;
-    y -= e.movementY / innerHeight;
-  });
-  canvas.addEventListener('wheel', (e) => { eventos.roda++; zoom *= e.deltaY > 0 ? 0.98 : 1.02; }, { passive: true });
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>Autoteste do laboratório</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      touch-action: none;
+    }
+    button {
+      position: fixed;
+      top: 8px;
+      left: 8px;
+      padding: 12px;
+    }
+  </style>
+  <canvas></canvas>
+  <button data-lab="foco">Foco</button>
+  <script>
+    // Mapa falso: grade WebGL2 que reage a arrasto, roda e toque; dados baixados por um Web Worker,
+    // como o MapLibre faz com os tiles.
+    const canvas = document.querySelector('canvas');
+    const gl = canvas.getContext('webgl2');
+    const eventos = (window.eventos = { mouse: 0, toques: 0, roda: 0 });
+    let x = 0,
+      y = 0,
+      zoom = 1;
+    canvas.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') eventos.toques++;
+      else if (e.buttons) eventos.mouse++;
+      else return;
+      x += e.movementX / innerWidth;
+      y -= e.movementY / innerHeight;
+    });
+    canvas.addEventListener(
+      'wheel',
+      (e) => {
+        eventos.roda++;
+        zoom *= e.deltaY > 0 ? 0.98 : 1.02;
+      },
+      { passive: true },
+    );
 
-  const programa = gl.createProgram();
-  const compilar = (tipo, fonte) => {
-    const s = gl.createShader(tipo);
-    gl.shaderSource(s, fonte);
-    gl.compileShader(s);
-    gl.attachShader(programa, s);
-  };
-  compilar(gl.VERTEX_SHADER, `#version 300 es
+    const programa = gl.createProgram();
+    const compilar = (tipo, fonte) => {
+      const s = gl.createShader(tipo);
+      gl.shaderSource(s, fonte);
+      gl.compileShader(s);
+      gl.attachShader(programa, s);
+    };
+    compilar(
+      gl.VERTEX_SHADER,
+      `#version 300 es
     uniform vec3 camera;
     out vec3 cor;
     void main() {
@@ -42,33 +66,42 @@
       vec2 canto = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 0.007;
       gl_Position = vec4((celula + canto + camera.xy) * camera.z, 0, 1);
       cor = vec3(0.3, 0.5 + celula.x * 0.2, 0.4 + celula.y * 0.2);
-    }`);
-  compilar(gl.FRAGMENT_SHADER, `#version 300 es
+    }`,
+    );
+    compilar(
+      gl.FRAGMENT_SHADER,
+      `#version 300 es
     precision mediump float;
     in vec3 cor;
     out vec4 saida;
-    void main() { saida = vec4(cor, 1); }`);
-  gl.linkProgram(programa);
-  gl.useProgram(programa);
-  const camera = gl.getUniformLocation(programa, 'camera');
+    void main() { saida = vec4(cor, 1); }`,
+    );
+    gl.linkProgram(programa);
+    gl.useProgram(programa);
+    const camera = gl.getUniformLocation(programa, 'camera');
 
-  function desenhar() {
-    canvas.width = innerWidth;
-    canvas.height = innerHeight;
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.uniform3f(camera, x, y, zoom);
-    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 40000);
-    requestAnimationFrame(desenhar);
-  }
+    function desenhar() {
+      canvas.width = innerWidth;
+      canvas.height = innerHeight;
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform3f(camera, x, y, zoom);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 40000);
+      requestAnimationFrame(desenhar);
+    }
 
-  const fonte = `onmessage = async (e) => { postMessage((await (await fetch(e.data)).arrayBuffer()).byteLength); };`;
-  const worker = new Worker(URL.createObjectURL(new Blob([fonte], { type: 'text/javascript' })));
-  worker.onmessage = () => requestAnimationFrame(() => { desenhar(); window.__mapReady = true; });
-  worker.postMessage(new URL('dados.bin', location.href).href);
+    const fonte = `onmessage = async (e) => { postMessage((await (await fetch(e.data)).arrayBuffer()).byteLength); };`;
+    const worker = new Worker(URL.createObjectURL(new Blob([fonte], { type: 'text/javascript' })));
+    worker.onmessage = () =>
+      requestAnimationFrame(() => {
+        desenhar();
+        window.__mapReady = true;
+      });
+    worker.postMessage(new URL('dados.bin', location.href).href);
 
-  // O autoteste confere que os gestos do roteiro chegaram ao canvas.
-  addEventListener('pagehide', () => navigator.sendBeacon('/eventos', JSON.stringify(eventos)));
+    // O autoteste confere que os gestos do roteiro chegaram ao canvas.
+    addEventListener('pagehide', () => navigator.sendBeacon('/eventos', JSON.stringify(eventos)));
 
-  document.querySelector('button').onclick = () => setTimeout(() => (window.__immersionReady = true), 300);
-</script>
+    document.querySelector('button').onclick = () =>
+      setTimeout(() => (window.__immersionReady = true), 300);
+  </script>
 </html>

@@ -1,6 +1,17 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
-import { COLUNAS, PERFIS, avaliar, consolidar, gpuPorSoftware, linhaCsv, resumir, urlLimpa, veredito } from './lib.mjs';
+import { readFile } from 'node:fs/promises';
+import { test } from 'vitest';
+import {
+  COLUNAS,
+  PERFIS,
+  avaliar,
+  consolidar,
+  gpuPorSoftware,
+  linhaCsv,
+  resumir,
+  urlLimpa,
+  veredito,
+} from './lib.mjs';
 
 test('fps médio e p5', () => {
   // 90 quadros de 16 ms e 10 de 50 ms.
@@ -29,7 +40,12 @@ const execucao = (interativoMs, fpsMedio) => ({
 });
 
 test('consolida execuções e compara com a §9.7', () => {
-  const r = consolidar([execucao(1000, 60), execucao(4000, 55), execucao(2000, 40), execucao(2500, 58)]);
+  const r = consolidar([
+    execucao(1000, 60),
+    execucao(4000, 55),
+    execucao(2000, 40),
+    execucao(2500, 58),
+  ]);
   assert.equal(r.interativoMs, 2500);
   assert.equal(r.fpsMedio, 55);
   const a = avaliar(r, PERFIS.notebook.metas);
@@ -47,14 +63,20 @@ test('sem a marca em alguma execução não há p75', () => {
 test('planilha escapa vírgulas e a URL perde query', () => {
   assert.ok(linhaCsv({ gpu: 'ANGLE (Intel, UHD)' }).includes('"ANGLE (Intel, UHD)"'));
   assert.equal(linhaCsv({}).split(',').length, COLUNAS.length);
-  assert.equal(urlLimpa('http://u:s@localhost:3000/imovel?token=abc#x'), 'http://localhost:3000/imovel');
+  assert.equal(
+    urlLimpa('http://u:s@localhost:3000/imovel?token=abc#x'),
+    'http://localhost:3000/imovel',
+  );
 });
 
 test('cabeçalho da planilha versionada acompanha o script', async () => {
-  const { readFile } = await import('node:fs/promises');
-  const csv = await readFile(new URL('../../docs/revisoes/laboratorio/resultados.csv', import.meta.url), 'utf8');
+  const csv = await readFile(
+    new URL('../../docs/revisoes/laboratorio/resultados.csv', import.meta.url),
+    'utf8',
+  );
   const [cabecalho, ...linhas] = csv.trim().split(/\r?\n/);
   assert.equal(cabecalho, COLUNAS.join(','));
   // Linhas sem aspas (as pendentes, escritas à mão) têm uma célula por coluna.
-  for (const l of linhas.filter((x) => !x.includes('"'))) assert.equal(l.split(',').length, COLUNAS.length, l);
+  for (const l of linhas.filter((x) => !x.includes('"')))
+    assert.equal(l.split(',').length, COLUNAS.length, l);
 });
