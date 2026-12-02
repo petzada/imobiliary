@@ -23,6 +23,9 @@
     "db:rollback": "pnpm --filter @imobiliary/db rollback",
     "db:logins": "pnpm --filter @imobiliary/db logins",
     "db:seed": "pnpm --filter @imobiliary/db seed",
+    "db:backup": "pnpm --filter @imobiliary/db backup",
+    "db:restore": "pnpm --filter @imobiliary/db restore",
+    "db:pg-tools": "pnpm --filter @imobiliary/db pg-tools",
     "db:docs": "pnpm --filter @imobiliary/db gen:docs"
   },
   "devDependencies": {

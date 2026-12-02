@@ -106,7 +106,7 @@ describe('stubs HTTP', () => {
       if (item.localizacao.nivel === 'aproximada') {
         expect(distance, item.id).toBeGreaterThanOrEqual(150);
         expect(distance, item.id).toBeLessThanOrEqual(400);
-      } else expect(distance, item.id).toBeGreaterThan(20);
+      } else expect(distance, item.id).toBeGreaterThanOrEqual(60);
       expect(published).not.toContain(String(real.lat));
       expect(published).not.toContain(String(real.lon));
     }
