@@ -12,6 +12,7 @@ const TELAS = [
   'leads',
   'visitas',
   'equipe',
+  'convite',
   'importar',
   'plano',
   'dominio',

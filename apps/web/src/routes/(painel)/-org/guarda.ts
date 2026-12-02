@@ -8,7 +8,7 @@ import { DESTINOS } from '../../../server/auth/regras';
 import type { ContextoDoPainel } from '../../../server/org/contas';
 import { buscarPainel } from '../../../server/org/funcoes';
 
-/** Telas de entrada: sem sessão. Tudo sob `/entrar` confere a própria sessão. */
+/** Telas de entrada: sem sessão. */
 const PUBLICAS = new Set([
   '/entrar',
   '/cadastro',
@@ -16,7 +16,9 @@ const PUBLICAS = new Set([
   '/recuperar-senha',
   '/nova-senha',
 ]);
-/** Exigem sessão, mas não organização (o aceite de convite da E12-01 entra aqui). */
+/** Abrem com ou sem sessão e conferem a própria: o link de entrada e o do convite (E12-01). */
+const PREFIXOS_PUBLICOS = ['/entrar/', '/convite/'];
+/** Exigem sessão, mas não organização. */
 const SEM_ORGANIZACAO = new Set<string>([DESTINOS.novaOrganizacao]);
 
 export async function guardarPainel({
@@ -27,7 +29,9 @@ export async function guardarPainel({
   href: string;
 }): Promise<{ painel: ContextoDoPainel | undefined }> {
   const caminho = pathname.replace(/\/+$/, '');
-  if (PUBLICAS.has(caminho) || caminho.startsWith('/entrar/')) return { painel: undefined };
+  if (PUBLICAS.has(caminho) || PREFIXOS_PUBLICOS.some((p) => caminho.startsWith(p))) {
+    return { painel: undefined };
+  }
 
   const painel = await buscarPainel({ data: { caminho: href } });
   if (!painel) throw redirect({ to: '/entrar', search: { redirecionar: href } });
