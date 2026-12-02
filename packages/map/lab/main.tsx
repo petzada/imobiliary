@@ -1,5 +1,6 @@
 // Página de laboratório do `<MapView>`: medição (`tests/lab`) e conferência visual. Não é tela.
 // Parâmetros: quality=alto|leve|2d  transport=xyz|pmtiles  tiles=<url>  n=<imóveis de fixture>
+// imovel=<id> (link direto)  ficha=<px cobertos à direita>
 import type { Filters } from '@imobiliary/shared/contracts';
 import listings from 'virtual:listings';
 import { createRef, useState } from 'react';
@@ -44,7 +45,7 @@ Object.assign(window, { __lab: Object.assign(probes(lab, cards), lab) });
 
 function Lab() {
   const [mounted, setMounted] = useState(true);
-  const [state, patch] = useState<LabState>({});
+  const [state, patch] = useState<LabState>({ selectedId: query.get('imovel') });
   toggle = setMounted;
   setState = (next) => patch((current) => ({ ...current, ...next }));
   if (!mounted) return null;
@@ -55,6 +56,7 @@ function Lab() {
       mode="vitrine"
       listings={cards}
       {...state}
+      cameraPadding={{ right: Number(query.get('ficha') ?? 0) }}
       tilesUrl={query.get('tiles') ?? 'http://127.0.0.1:8788'}
       transport={(query.get('transport') ?? 'xyz') as MapViewComponentProps['transport']}
       quality={(query.get('quality') ?? undefined) as MapViewComponentProps['quality']}

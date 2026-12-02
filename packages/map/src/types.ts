@@ -25,11 +25,16 @@ export type MapImmersion = ImmersionLayer<ImmersionContext, ImmersionFrame>;
 
 export type MapViewRef = MapViewHandle & MapImmersionApi<ImmersionContext, ImmersionFrame>;
 
+/** Faixas da tela cobertas por painéis (lista, ficha, folha inferior), em px. */
+export type CameraPadding = Partial<Record<'top' | 'right' | 'bottom' | 'left', number>>;
+
 export type MapViewComponentProps = MapViewProps & {
   /** Origem do Worker de tiles, sem barra no fim. */
   tilesUrl: string;
   /** Padrão `xyz`; ver `Transport`. */
   transport?: Transport;
+  /** O voo e o enquadramento desviam daqui: o alvo não fica sob a ficha. */
+  cameraPadding?: CameraPadding;
   /** Imóvel sob o cursor na lista; o do mapa vem por `onHover`. */
   hoveredId?: string | null;
   /** URL base do sprite de pins (`@imobiliary/ui/pins`). Padrão `/sprites/pins`. */

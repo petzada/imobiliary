@@ -65,6 +65,19 @@ extensão da imersão (E06). Chamadas antes de o mapa ficar pronto esperam na fi
 
 `matchesFilters(card, filters)` é a mesma regra para a lista.
 
+## Câmera
+
+- **Abertura:** a carteira enquadrada (RF-02); com `selectedId`, já no imóvel, sem voo (RF-14).
+- **Seleção:** mudar `selectedId` voa até o imóvel (RF-22), inclinado 58°, a 320 m (casa, sobrado,
+  terreno) ou 400 m (apartamento, comercial); no aproximado, recua até a área caber (1,2 km).
+- **`cameraPadding`** (`{ top, right, bottom, left }` em px): o que os painéis cobrem. Voo e
+  enquadramento desviam, e o alvo não fica sob a ficha.
+- **`flyToListing(id)`, `fitPortfolio()`, `orbit()`:** o `orbit` liga e desliga o giro em volta do
+  selecionado; um gesto também o para (RF-34).
+- **Limites:** cobertura publicada e carteira, com 0,1° de folga. O MapLibre levanta a câmera
+  antes de ela entrar no relevo.
+- **`prefers-reduced-motion`:** voo vira corte e o giro, um salto de 90° por pedido (RNF-41).
+
 ## Pacotes por município
 
 O `coverage.json` (ADR 0003) decide as fontes: na vitrine, os municípios presentes na carteira; no
@@ -85,6 +98,7 @@ node packages/map/lab/serve.mjs                     # página de laboratório, p
 node tests/lab/medir.mjs http://127.0.0.1:8797/     # fps, tempo até interativo (§9.7)
 node packages/map/lab/memory.mjs                    # 20× montar/desmontar
 node packages/map/lab/listings.mjs                  # pins, hover, grupo, filtro (2.000 imóveis)
+node packages/map/lab/camera.mjs                    # link direto, voo, giro, limites, relevo
 ```
 
-A página aceita `?n=2000` (imóveis de fixture), `quality=` e `transport=`.
+A página aceita `?n=2000` (imóveis de fixture), `imovel=a2`, `ficha=400`, `quality=` e `transport=`.

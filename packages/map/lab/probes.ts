@@ -38,6 +38,22 @@ export function probes(lab: Lab, cards: readonly ListingCard[]) {
       };
       map.triggerRepaint();
     });
+  let measured = { duracaoMs: 0, quadrosEmMovimento: 0 };
+  /** Altura da câmera acima do terreno sob ela, pela geometria da vista. */
+  const cameraHeight = () => {
+    const radians = Math.PI / 180;
+    const { lat, lng } = map.getCenter();
+    const metersPerPixel = (40_075_017 * Math.cos(lat * radians)) / (512 * 2 ** map.getZoom());
+    const halfFov = (map.getVerticalFieldOfView() * radians) / 2;
+    const distance = (map.getContainer().clientHeight / 2 / Math.tan(halfFov)) * metersPerPixel;
+    const back = distance * Math.sin(map.getPitch() * radians);
+    const bearing = map.getBearing() * radians;
+    const ground = map.queryTerrainElevation([
+      lng - (back * Math.sin(bearing)) / (111_320 * Math.cos(lat * radians)),
+      lat - (back * Math.cos(bearing)) / 111_320,
+    ]);
+    return map.getCenterElevation() + distance * Math.cos(map.getPitch() * radians) - (ground ?? 0);
+  };
   const api = {
     get map() {
       return map;
@@ -124,6 +140,56 @@ export function probes(lab: Lab, cards: readonly ListingCard[]) {
       await new Promise((ok) => setTimeout(ok, 50));
       map.stop();
       map.jumpTo({ center: [lon, lat], ...view });
+    },
+    camera: () => ({
+      zoom: map.getZoom(),
+      inclinacao: map.getPitch(),
+      rumo: (map.getBearing() + 360) % 360,
+      movendo: map.isMoving(),
+    }),
+    screenPoint(id: string) {
+      const { lat, lon } = center(id);
+      const { x, y } = map.project([lon, lat]);
+      return { x: Math.round(x), y: Math.round(y) };
+    },
+    /** Conta quadros e tempo do próximo movimento. */
+    armFlight() {
+      measured = { duracaoMs: 0, quadrosEmMovimento: 0 };
+      let start = 0;
+      const count = () => void measured.quadrosEmMovimento++;
+      void map.once('movestart', () => {
+        start = performance.now();
+        map.on('render', count);
+        void map.once('moveend', () => {
+          measured.duracaoMs = Math.round(performance.now() - start);
+          map.off('render', count);
+        });
+      });
+    },
+    flight: () => measured,
+    outOfView() {
+      const { width, height } = map.getContainer().getBoundingClientRect();
+      return cards.filter(({ localizacao: { ponto } }) => {
+        const { x, y } = map.project([ponto.lon, ponto.lat]);
+        return x < 0 || x > width || y < 0 || y > height;
+      }).length;
+    },
+    tryEscape() {
+      map.jumpTo({ center: [-43.2, -22.9], zoom: 3, pitch: 0 });
+      const { lng, lat } = map.getCenter();
+      return { pedido: [-43.2, -22.9, 3], obtido: [lng, lat, map.getZoom()] };
+    },
+    /** Menor altura da câmera sobre o chão nas encostas de Paranapiacaba, olhando de perto. */
+    async clearance() {
+      let lowest = Infinity;
+      for (const zoom of [16, 17, 18]) {
+        for (let bearing = 0; bearing < 360; bearing += 60) {
+          map.jumpTo({ center: [-46.3045, -23.778], zoom, pitch: 75, bearing });
+          await api.idle();
+          lowest = Math.min(lowest, cameraHeight());
+        }
+      }
+      return Math.round(lowest);
     },
     renderedArea: () => map.queryRenderedFeatures({ layers: ['imoveis.area'] }).length > 0,
   };

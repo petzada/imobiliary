@@ -6,6 +6,7 @@ export { matchesFilters } from './listings/filters';
 export { MapView } from './MapView';
 export type { Transport } from './style/compose';
 export type {
+  CameraPadding,
   ImmersionContext,
   ImmersionFrame,
   MapImmersion,
