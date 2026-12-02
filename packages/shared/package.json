@@ -12,6 +12,7 @@
     "./format": "./src/format/index.ts",
     "./legal": "./src/legal/index.ts",
     "./stubs": "./src/stubs/index.ts",
+    "./vitrine-cache": "./src/vitrine-cache/index.ts",
     "./vrsync": "./src/vrsync/index.ts"
   },
   "scripts": {
