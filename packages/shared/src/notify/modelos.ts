@@ -2,7 +2,7 @@
 // aviso precisa; o que veio de visitante é limpo antes (o número da plataforma não pode repassar
 // link de terceiro).
 import type { Notice, ReportReason, VisitPeriod, VisitStatus } from '../contracts';
-import { formatDate, formatDateLong } from '../format/date';
+import { formatDate, formatDateTime } from '../format/date';
 import { VISIT_PERIOD_LABELS } from '../format/labels';
 import type { Mensagem } from './canal';
 import type { Publico } from './politica';
@@ -162,7 +162,7 @@ function redacao(aviso: Notice, publico: Publico, dados: DadosDoAviso): Redacao 
     case 'whatsapp_desconectado':
       return r(
         'WhatsApp dos avisos com falha',
-        `Sem entrega pelo WhatsApp desde ${formatDateLong(aviso.desde)}. E-mail e notificação continuam.`,
+        `Sem entrega pelo WhatsApp desde ${formatDateTime(aviso.desde)}. E-mail e notificação continuam.`,
         '/admin',
       );
     case 'convite_equipe':
@@ -232,6 +232,7 @@ export function redigir(
     partes.filter(Boolean).join(separador);
   return {
     chave,
+    link,
     assunto: linha(
       publico === 'membro' && dados.imovel ? `${titulo}: ${dados.imovel}` : titulo,
       150,

@@ -21,6 +21,8 @@ export interface Mensagem {
   /** Mensagem curta de WhatsApp, já com o link. */
   curta: string;
   push: AvisoPush;
+  /** Endereço completo do aviso, para canal que monta o próprio texto. */
+  link: string | null;
 }
 
 export type Entrega =
