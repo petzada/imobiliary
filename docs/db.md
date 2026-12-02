@@ -37,6 +37,16 @@ O dono do banco ignora o RLS (`BYPASSRLS` no Neon): **o produto nunca conecta co
 - Tabela nova com `org_id`: na mesma migração, ligue o RLS, crie as políticas e dê os `GRANT`; acrescente em `test/fixtures.ts`. Sem `GRANT`, ninguém acessa.
 - Consulta sem contexto (token de feed, webhook): crie uma função `SECURITY DEFINER` que devolva só o `org_id`, como `app.org_por_host`.
 
+## Localização pública (RNF-20)
+
+- `listing.geom_publica` é calculada por gatilho a partir de `geom` e `nivel_localizacao`; valor enviado pela aplicação é ignorado. Exata: o ponto real. Rua: meio do trecho de `street_segment` mais próximo (até 300 m). Aproximada, ou rua sem trecho por perto: deslocamento de 150–400 m, fixo por imóvel.
+- O deslocamento usa o segredo de `app.sal_localizacao`, aleatório por banco: sem ele, o id (público) bastaria para desfazer a conta. Nenhum papel o lê; o backup precisa incluir o esquema `app`.
+- Depois de carregar ruas novas (E04-05), recalcule com `withJob` por organização: `UPDATE listing SET geom_publica = NULL WHERE nivel_localizacao = 'rua'`.
+- Leitura pública de imóveis: só `vitrine.listing_public` (`listingPublic` no Drizzle), dentro de `withPublicHost`. Sem `geom`, número, complemento e CEP; rua nos níveis exata e rua; vendido/alugado por 30 dias e sem valores; só organização com CRECI validado e conta em teste, ativa ou inadimplente.
+- Coordenada exata para o visitante: só `unlockedLocation(tx, listingId, sessaoHash)`, que exige a linha em `location_unlock`.
+- `listing_nearby` guarda distâncias a partir do ponto exato: arredonde pelo nível no servidor (`nearbyListFor`, RF-31) antes de responder.
+- Feed VRSync (RF-48) e painel leem a tabela `listing` pelo papel da aplicação ou de jobs; nunca devolva essas linhas em rota pública.
+
 ### Hyperdrive (primeiro deploy)
 
 Uma configuração por login, apontando para a conexão **direta** do Neon e com o cache de consultas **desligado** (o cache usa o texto da consulta como chave e poderia entregar linhas de outra organização):
