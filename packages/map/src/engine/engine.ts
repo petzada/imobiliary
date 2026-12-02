@@ -5,15 +5,11 @@ import type { QualityProfile } from '@imobiliary/shared/contracts';
 import * as maplibre from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 
-import {
-  cameraState,
-  PORTFOLIO_MAX_ZOOM,
-  PORTFOLIO_PADDING,
-  portfolioBounds,
-  START_BEARING,
-} from '../camera/view';
+import { createCamera } from '../camera/camera';
+import { cameraState } from '../camera/view';
 import { listingCoverage, loadCoverage, type Municipality, selectPackages } from '../coverage';
 import { defaultQuality, qualitySettings } from '../quality';
+import { createListingsLayer } from '../listings/layer';
 import { baseTheme as theme } from '../style/base';
 import {
   composeStyle,
@@ -76,7 +72,6 @@ export async function createEngine({
     );
 
   const terrain = registerTerrain(tilesUrl, manifest.municipios);
-  const bounds = portfolioBounds(initial.listings, towns);
   let map: maplibre.Map;
   try {
     map = new maplibre.Map({
@@ -89,15 +84,6 @@ export async function createEngine({
         towns,
         terrain: terrain.source,
         settings,
-      }),
-      ...(bounds && {
-        bounds,
-        fitBoundsOptions: {
-          padding: PORTFOLIO_PADDING,
-          maxZoom: PORTFOLIO_MAX_ZOOM,
-          pitch: settings.terrainExaggeration === null ? 0 : 55,
-          bearing: START_BEARING,
-        },
       }),
       maxPitch: settings.maxPitch,
       pixelRatio: settings.pixelRatio,
@@ -117,6 +103,15 @@ export async function createEngine({
   // "Interativo" = primeiro repouso: tudo o que está na vista desenhado, relevo inclusive.
   map.once('idle', () => props().onReady?.());
   map.on('moveend', () => props().onCamera?.(cameraState(map)));
+
+  // A vista inicial (carteira ou link direto) vale antes do primeiro quadro: nenhum tile à toa.
+  const camera = createCamera(map, {
+    props,
+    settings: () => settings,
+    coverage: manifest.municipios,
+    towns: () => [...included.values()],
+  });
+  camera.update();
 
   // Fontes, camadas e `feature-state` só depois do estilo carregado.
   await new Promise<void>((resolve, reject) => {
@@ -138,6 +133,7 @@ export async function createEngine({
   }
 
   const immersion = immersionApi(map, { buildings, trees });
+  const pins = createListingsLayer(map, props);
   const qualityListeners = new Set<(profile: QualityProfile) => void>();
 
   function addTown(town: Municipality) {
@@ -179,16 +175,13 @@ export async function createEngine({
       for (const town of selectPackages(manifest, next.listings, next.mode)) {
         if (!included.has(town.codigoIbge)) addTown(town);
       }
+      pins.update();
+      camera.update();
     },
-    fitPortfolio() {
-      const target = portfolioBounds(props().listings, [...included.values()]);
-      if (target) {
-        map.fitBounds(target, { padding: PORTFOLIO_PADDING, maxZoom: PORTFOLIO_MAX_ZOOM });
-      }
-    },
-    // Voo até o imóvel e "girar em volta": E05-05. Sol por data: E05-09.
-    flyToListing: () => {},
-    orbit: () => {},
+    flyToListing: camera.flyToListing,
+    fitPortfolio: camera.fitPortfolio,
+    orbit: camera.orbit,
+    // Sol por data: E05-09.
     setSunTime: () => {},
     setQuality,
     registerImmersion: immersion.registerImmersion,
@@ -200,6 +193,7 @@ export async function createEngine({
     },
     destroy() {
       qualityListeners.clear();
+      pins.destroy();
       destroy();
     },
   };
