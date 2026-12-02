@@ -1,4 +1,4 @@
-// `notifications.*`. Inscrição de Web Push: E09-05. Preferências: stub até a E11.
+// `notifications.*`. Inscrição de Web Push: E09-05. Preferências: E11-04.
 import type { FnInput } from '@imobiliary/shared/contracts';
 import { createServerFn } from '@tanstack/react-start';
 import { getRequest } from '@tanstack/react-start/server';
@@ -6,8 +6,8 @@ import { getRequest } from '@tanstack/react-start/server';
 import { ehModoLocal } from '../auth/config';
 import { variaveis } from '../auth/requisicao';
 import { fnDaOrganizacao } from '../org/servidor';
-import { fnStub } from '../stubs/fn';
 import { cancelar, inscrever } from './inscricoes';
+import { preferencias } from './preferencias';
 
 export const notificationsSubscribePush = createServerFn({ method: 'POST' })
   .validator((data: FnInput<'notifications.subscribePush'>) => data)
@@ -23,4 +23,4 @@ export const notificationsUnsubscribePush = createServerFn({ method: 'POST' })
 
 export const notificationsPreferences = createServerFn({ method: 'POST' })
   .validator((data: FnInput<'notifications.preferences'>) => data)
-  .handler(({ data }) => fnStub('notifications.preferences', data));
+  .handler(({ data }) => fnDaOrganizacao('notifications.preferences', data, preferencias));

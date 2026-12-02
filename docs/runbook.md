@@ -109,6 +109,15 @@ Nada disto existe ainda; até lá não há backup de produção.
 - **Provas locais:** `pnpm --filter @imobiliary/web test:e2e` (instalabilidade pelo Chromium, inscrição e entrega com serviço de push falso).
 - **Conferência em aparelho (pendente do primeiro deploy, exige HTTPS):** no Android, abrir `/painel` no Chrome, instalar, ativar os avisos e receber um envio real; no iPhone (iOS 16.4+), Safari › Compartilhar › Adicionar à Tela de Início, abrir pelo ícone, entrar e ativar os avisos.
 
+## Avisos: fila `notify.send` (E11-04, RF-52, RF-57)
+
+- **Canais:** WhatsApp (só quem deu opt-in), e-mail (Resend) e Web Push, todos ao mesmo tempo. WhatsApp que não entrega faz sair e-mail e notificação, mesmo desligados nas preferências.
+- **Segredos do Worker de jobs** (`wrangler secret put`; local: `apps/jobs/.dev.vars`): `RESEND_API_KEY`, `EMAIL_REMETENTE`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e `VAPID_SUBJECT` (o mesmo par do app). Variável `PAINEL_URL` se o domínio não for `https://imobiliary.com.br`. Em dev e preview, `AVISOS_SEM_CHAVE=falso` finge o envio de canal sem chave; em prod, sem chave, o e-mail tenta de novo e termina em falha.
+- **Antes do primeiro envio real:** verificar o domínio do remetente no Resend e publicar SPF, DKIM e DMARC (começar com `p=quarantine` e relatórios em `rua`).
+- **Registro:** uma linha em `notification` por evento, destinatário e canal (`status`, `tentativas`, `erro` com código curto, `enviado_em`). Quem produz usa um `id` de mensagem estável (ex.: `lead-<leadId>`) para que republicar não duplique.
+- **Retentativas:** falha temporária volta à fila com 15 s, 30 s, 1 min… até 8 tentativas (cerca de 30 min). Falha definitiva vai ao Sentry (`AvisoNaoEntregue`). Falha de banco usa as reentregas da fila e a `-dlq`.
+- **Prazo (RF-52):** o log `outcome: 'aviso'` traz `latenciaMs` desde o evento; o p95 abaixo de 60 s só se mede num ambiente publicado.
+
 ## Segredo do `ip_hash` (E18-01)
 
 `IP_HASH_SALT` (32 caracteres ou mais, aleatório, um por ambiente) é o sal do `hashIp` (`@imobiliary/shared/consent`). Gere com `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"` e guarde como Wrangler secret (local: `.dev.vars`). Sem ele, a captura falha. Trocá-lo não apaga a prova, mas os hashes novos deixam de bater com os antigos (limite de taxa por IP).

@@ -6,6 +6,7 @@ import { createTestHarness } from 'wrangler';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { producer, EVENTS } from '../src/events';
 import { criarOrganizacao, criarTrabalho, lerTrabalho } from './ai-apoio';
+import { avisosDe, criarImobiliaria } from './notify-apoio';
 import { sample } from './samples';
 
 // Banco no Neon e workerd local: folga para máquina carregada.
@@ -16,8 +17,14 @@ const HYPERDRIVE_VAR = 'CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE
 
 const server = createTestHarness({
   root: join(import.meta.dirname, '..'),
-  // Chave vazia mesmo que a máquina tenha uma: teste nunca chama a API paga.
-  workers: [{ configPath: 'wrangler.jsonc', env: 'dev', vars: { ANTHROPIC_API_KEY: '' } }],
+  // Chaves vazias mesmo que a máquina tenha: teste nunca chama a API paga nem envia mensagem.
+  workers: [
+    {
+      configPath: 'wrangler.jsonc',
+      env: 'dev',
+      vars: { ANTHROPIC_API_KEY: '', RESEND_API_KEY: '', VAPID_PRIVATE_KEY: '' },
+    },
+  ],
 });
 
 const database = connectTestDatabase();
@@ -78,6 +85,28 @@ describe('Worker de filas', () => {
           promptVersao: 'texto-v1',
           custoEstimado: 0.000152,
         });
+      },
+      { timeout: 60_000, interval: 500 },
+    );
+  });
+
+  // RF-52: do evento ao aviso entregue (canais falsos) em menos de 1 minuto.
+  it('notify.send de um lead grava o aviso entregue em cada canal', async () => {
+    const env = await server.getWorker<Env>().getEnv();
+    const { orgId, corretor, leadId, listingId } = await criarImobiliaria(database.db, 'worker');
+    const meta = { id: 'lead-no-worker', ocorridoEm: new Date().toISOString() };
+    const dados = {
+      destinatario: { tipo: 'usuario', orgId, userId: corretor },
+      aviso: { modelo: 'lead_novo', leadId, listingId },
+    } as const;
+    await producer(env, 'notify.send').send(queueMessage('notify.send', dados, meta));
+
+    await vi.waitFor(
+      async () => {
+        const linhas = await avisosDe(database.db, meta.id);
+        const resumo = linhas.map((l) => `${l.canal}:${l.status}`).sort();
+        // O WhatsApp ainda não tem canal neste ambiente: e-mail e notificação saem.
+        expect(resumo).toEqual(['email:enviado', 'push:enviado', 'whatsapp:falhou']);
       },
       { timeout: 60_000, interval: 500 },
     );
