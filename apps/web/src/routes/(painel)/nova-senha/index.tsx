@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { SENHA_MINIMA } from '../../../server/auth/regras';
 import { authClient, useEnvio } from '../-auth/cliente';
 import { cabecalho } from '../-auth/cabecalho';
+import { titulos } from '../-titulos';
 import { Enviar, Erro, Tela } from '../-auth/Tela';
 import { textos, validacao } from '../-auth/textos';
 
@@ -16,7 +17,7 @@ export const Route = createFileRoute('/(painel)/nova-senha/')({
     ...(typeof busca.token === 'string' && { token: busca.token }),
     ...(typeof busca.error === 'string' && { error: busca.error }),
   }),
-  head: cabecalho(textos.novaSenha),
+  head: cabecalho(titulos.novaSenha),
   component: NovaSenha,
 });
 

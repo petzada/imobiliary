@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { continuarEm } from '../../../server/auth/regras';
 import { authClient, useEnvio } from '../-auth/cliente';
 import { cabecalho } from '../-auth/cabecalho';
+import { titulos } from '../-titulos';
 import { Enviar, Erro, Tela } from '../-auth/Tela';
 import { textos, validacao } from '../-auth/textos';
 
@@ -15,7 +16,7 @@ export const Route = createFileRoute('/(painel)/entrar/codigo')({
   validateSearch: (busca: Record<string, unknown>): { redirecionar?: string } => ({
     ...(typeof busca.redirecionar === 'string' && { redirecionar: busca.redirecionar }),
   }),
-  head: cabecalho(textos.codigoTitulo),
+  head: cabecalho(titulos.codigoTitulo),
   component: Codigo,
 });
 
