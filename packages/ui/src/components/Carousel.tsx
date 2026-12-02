@@ -1,4 +1,5 @@
 import { Children, useEffect, useRef, useState, type ReactNode } from 'react';
+import { chevronLeftIcon, chevronRightIcon } from '../icons';
 import { IconButton } from './surfaces';
 
 export type CarouselProps = {
@@ -52,7 +53,7 @@ export function Carousel({ label, children }: CarouselProps) {
       </div>
       <IconButton
         className="ui-carousel-prev"
-        icon="chevron-left"
+        icon={chevronLeftIcon}
         label="Anterior"
         aria-disabled={edges.start}
         hidden={edges.start && edges.end}
@@ -60,7 +61,7 @@ export function Carousel({ label, children }: CarouselProps) {
       />
       <IconButton
         className="ui-carousel-next"
-        icon="chevron-right"
+        icon={chevronRightIcon}
         label="Próximo"
         aria-disabled={edges.end}
         hidden={edges.start && edges.end}
