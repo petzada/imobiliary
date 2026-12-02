@@ -1,5 +1,6 @@
 {
   "agua": { "cor": "#c4def0", "rugosidade": 0.4 },
+  "azul-fosco": { "cor": "#748da3", "rugosidade": 0.7 },
   "branco": { "cor": "#f5f4f0", "rugosidade": 0.85 },
   "cobertura": { "cor": "#c6cac8", "rugosidade": 0.6 },
   "concreto": { "cor": "#cfcdc5", "rugosidade": 0.9 },
@@ -15,6 +16,7 @@
   "tijolo": { "cor": "#b8998a", "rugosidade": 0.9 },
   "turquesa": { "cor": "#5f9794", "rugosidade": 0.7 },
   "vegetacao": { "cor": "#6f8566", "rugosidade": 1 },
+  "vermelho": { "cor": "#b06a5f", "rugosidade": 0.7 },
   "vidro": { "cor": "#93a9b3", "rugosidade": 0.25 },
   "vidro-escuro": { "cor": "#5b6b75", "rugosidade": 0.25 }
 }
