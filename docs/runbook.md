@@ -17,7 +17,7 @@ O dump tem dados pessoais, hashes de senha e o segredo da localização: o bucke
 
 ### Preparar a máquina
 
-Precisa do cliente do PostgreSQL 17 (`pg_dump`, `pg_restore`).
+Precisa do cliente do PostgreSQL 17 (`pg_dump`, `pg_restore`, `psql`).
 
 - Windows: `pnpm db:pg-tools` baixa os binários portáteis oficiais (EDB, indicados em <https://www.postgresql.org/download/windows/>) de <https://get.enterprisedb.com/postgresql/postgresql-17.12-2-windows-x64-binaries.zip>, confere o SHA-256 publicado e extrai em `pipeline/.cache/tools/` do checkout principal (`PIPELINE_CACHE` muda o lugar). São 370 MB de download.
 - Outros sistemas: pacote `postgresql-client-17` ou `PG_BIN=<pasta dos binários>`.
@@ -66,7 +66,7 @@ A restauração cria um banco **novo** e nunca grava por cima de um existente. N
    PowerShell: `$env:RESTORE_DATABASE_URL = '<conexão>'`; bash: `export RESTORE_DATABASE_URL='<conexão>'`.
 3. Escolha o backup: `pnpm db:backup --list`.
 4. Restaure: `pnpm db:restore [--backup=<id>] [--database=<nome>]` (padrão: o último, no banco `imobiliary_restore_<id>`).
-5. O comando só termina com sucesso se contagens, somas e catálogo baterem com o manifesto. Se falhar, apaga o banco que criou.
+5. O comando só termina com sucesso se contagens, somas e catálogo baterem com o manifesto. Se falhar, apaga o banco que criou. Se for interrompido, ou avisar que não conseguiu apagar, apague o banco na mão: nunca aponte nada para uma restauração que não terminou com sucesso.
 6. Limpe a variável (`Remove-Item Env:RESTORE_DATABASE_URL` ou `unset RESTORE_DATABASE_URL`).
 
 Teste de restauração (faça todo mês): passos 1 a 6 e apague a branch.
