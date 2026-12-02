@@ -1,6 +1,7 @@
 # Dependências e saídas
 node_modules/
 .turbo/
+.tanstack/
 dist/
 apps/*/build/
 packages/*/build/

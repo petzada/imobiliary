@@ -27,6 +27,18 @@ pnpm verify
 | `pnpm format` | Formata com o Prettier (Markdown, `docs/` e `prototype/` ficam de fora) |
 | `pnpm turbo test --filter=@imobiliary/db` | Uma tarefa em um só workspace |
 
+## Workers locais
+
+R2, filas e Hyperdrive são simulados pelo Miniflare: nada é criado na Cloudflare. Se houver `DATABASE_URL` no ambiente ou no `.dev.vars` da raiz, o Hyperdrive local aponta para ele; sem banco, o app sobe do mesmo jeito. Para trocar a porta, acrescente `--port 8801`.
+
+| Comando | O que sobe |
+|---|---|
+| `pnpm --filter @imobiliary/web dev` | App com recarga (Vite no workerd) |
+| `pnpm --filter @imobiliary/web preview` | Build e `wrangler dev` do app |
+| `pnpm --filter @imobiliary/jobs dev` | `wrangler dev` das filas; dispare um cron em `/cdn-cgi/local/scheduled?cron=0+6+*+*+*` |
+
+No `apps/web`, cada grupo de rotas (`(site)`, `(vitrine)`, `(painel)`, `(admin)`) tem seu layout em `route.tsx`; rota nova é só um arquivo na pasta do épico. `routeTree.gen.ts` e `worker-configuration.d.ts` são gerados pelo `pnpm turbo` (lint, tipos, teste e build) e não vão para o git. Em `apps/jobs`, o épico dono preenche o consumidor em `src/<domínio>`.
+
 ## Estrutura
 
 | Caminho | Conteúdo | Épico |

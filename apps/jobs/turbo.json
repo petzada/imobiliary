@@ -1,0 +1,14 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "types": { "outputs": ["worker-configuration.d.ts"] },
+    "build": { "dependsOn": ["^build", "transit", "types"], "outputs": ["dist/**"] },
+    "lint": { "dependsOn": ["transit", "types"] },
+    "typecheck": { "dependsOn": ["transit", "types"] },
+    "test": {
+      "dependsOn": ["transit"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/apps/web/wrangler.jsonc"]
+    }
+  }
+}
