@@ -1,0 +1,31 @@
+{
+  "id": "igreja-matriz-boa-viagem",
+  "nome": "Basílica Nossa Senhora da Boa Viagem",
+  "municipio": { "ibge": "3548708", "nome": "São Bernardo do Campo" },
+  "lat": -23.707924,
+  "lon": -46.54984,
+  "rotacao": 82.2,
+  "escala": 1,
+  "arquivo": "igreja-matriz-boa-viagem.glb",
+  "status": "revisado",
+  "fontes": [
+    "Planta: © OpenStreetMap contributors (ODbL), Overpass em 2026-12-02",
+    "Fachada, cores e campanário conferidos em foto do Wikimedia Commons (“Igreja Matriz de Nossa Senhora da Boa Viagem”), usada só como referência; alturas estimadas"
+  ],
+  "ocultar": [
+    [
+      [-46.550104, -23.70787],
+      [-46.550083, -23.708013],
+      [-46.549807, -23.708046],
+      [-46.549749, -23.70797],
+      [-46.549742, -23.708018],
+      [-46.54964, -23.708005],
+      [-46.549647, -23.707958],
+      [-46.549571, -23.707949],
+      [-46.549595, -23.70779],
+      [-46.549671, -23.707799],
+      [-46.549674, -23.70778],
+      [-46.549774, -23.707792]
+    ]
+  ]
+}

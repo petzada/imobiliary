@@ -7,10 +7,10 @@
   "rotacao": 53.85,
   "escala": 1,
   "arquivo": "estacao-prefeito-celso-daniel.glb",
-  "status": "inicial",
+  "status": "revisado",
   "fontes": [
     "Plantas, trilhos e passarela: © OpenStreetMap contributors (ODbL), extração de 2026-12-02 em prototype/data/santo-andre.json",
-    "Alturas e fachadas estimadas; falta conferir com fotos de referência (E06-07)"
+    "Pano de vidro, empena e cobertura pregueada conferidos em fotos do Wikimedia Commons (1979 e atuais), usadas só como referência; alturas estimadas"
   ],
   "ocultar": [
     [

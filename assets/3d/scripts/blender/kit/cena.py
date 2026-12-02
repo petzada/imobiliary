@@ -9,7 +9,7 @@ from pathlib import Path
 
 import bmesh
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 PALETA = json.loads((Path(__file__).parents[3] / "paleta.json").read_text(encoding="utf-8"))
 MARCO = "Marco"
@@ -86,6 +86,12 @@ class Obra:
     def limites(self):
         cantos = self.cantos()
         return [(min(c[i] for c in cantos), max(c[i] for c in cantos)) for i in range(3)]
+
+    def ancorar(self, x, y):
+        """Leva o ponto (x, y) da planta para a origem: marco e contexto andam juntos."""
+        for colecao in (MARCO, CONTEXTO):
+            for objeto in bpy.data.collections[colecao].objects:
+                objeto.data.transform(Matrix.Translation((-x, -y, 0)))
 
     def fechar(self):
         """Junta as peças por material: o .blend continua editável e o GLB, enxuto."""

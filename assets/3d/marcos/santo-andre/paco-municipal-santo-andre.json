@@ -1,0 +1,46 @@
+{
+  "id": "paco-municipal-santo-andre",
+  "nome": "Paço Municipal de Santo André",
+  "municipio": { "ibge": "3547809", "nome": "Santo André" },
+  "lat": -23.657302,
+  "lon": -46.532334,
+  "rotacao": 25,
+  "escala": 1,
+  "arquivo": "paco-municipal-santo-andre.glb",
+  "status": "revisado",
+  "fontes": [
+    "Plantas e alturas declaradas: © OpenStreetMap contributors (ODbL), Overpass em 2026-12-02",
+    "Forma e fachadas conferidas em fotos do Wikimedia Commons (busca “Paço Municipal Santo André”), usadas só como referência"
+  ],
+  "ocultar": [
+    [
+      [-46.532778, -23.658079],
+      [-46.532568, -23.657664],
+      [-46.532344, -23.657759],
+      [-46.53212, -23.657855],
+      [-46.53233, -23.65827],
+      [-46.532553, -23.658175]
+    ],
+    [
+      [-46.533145, -23.657364],
+      [-46.532949, -23.657522],
+      [-46.532767, -23.657233],
+      [-46.533021, -23.657125]
+    ],
+    [
+      [-46.532002, -23.657192],
+      [-46.531592, -23.657369],
+      [-46.531786, -23.657748],
+      [-46.532197, -23.657571]
+    ],
+    [
+      [-46.532791, -23.656804],
+      [-46.532257, -23.657037],
+      [-46.532106, -23.656745],
+      [-46.532106, -23.656372],
+      [-46.532469, -23.656372],
+      [-46.532446, -23.656755],
+      [-46.532707, -23.656642]
+    ]
+  ]
+}

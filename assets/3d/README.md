@@ -64,17 +64,18 @@ Tipo `Marco` em `src/manifesto.ts`.
 3. `gerar <municipio>/<marco>`. Se a origem estiver fora, o console diz quanto mover; ajuste também `lat`/`lon`.
 4. Confira os PNG e o `ver`.
 
-`santo_andre.py` é o exemplo completo.
+`santo_andre.py` é o exemplo completo. Para conjuntos grandes, modele nas coordenadas da planta e feche com `obra.ancorar(x, y)`, que leva o centro da base para a origem.
 
 ## Kit (`kit/pecas.py`)
 
 | Peça | Uso típico |
 |---|---|
-| `caixa`, `prisma`, `barra`, `perfil` | Volumes, pegadas do OSM, vigas e rampas, seções extrudadas |
+| `caixa`, `prisma`, `barra`, `perfil`, `empena` | Volumes, pegadas do OSM, vigas e rampas, seções extrudadas em X ou Y |
+| `retangulo`, `arestas`, `faixa` | Contornos, lajes aparentes e cornijas em volta de um polígono |
 | `telhado_duas_aguas`, `telhado_arqueado`, `laje_com_platibanda` | Coberturas |
-| `cilindro`, `cupula`, `piramide`, `arco` | Torres, cúpulas, agulhas, portais |
-| `janelas`, `pilares`, `ao_longo` | Fachadas e repetições |
-| `passarela`, `arvore` | Estações e entorno |
+| `cilindro`, `cupula`, `piramide`, `arco`, `secao_arco` | Torres, cúpulas, agulhas, portais, vãos em arco |
+| `janelas`, `aletas`, `pilares`, `ao_longo` | Fachadas, brises e repetições |
+| `passarela`, `arvore`, `palmeira`, `chao` | Estações e entorno |
 
 Peça que só uma cidade usa fica no arquivo da cidade. Cor nova entra em `paleta.json` (arquivo compartilhado: acrescente só a sua linha).
 

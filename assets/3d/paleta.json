@@ -4,6 +4,7 @@
   "cobertura": { "cor": "#c6cac8", "rugosidade": 0.6 },
   "concreto": { "cor": "#cfcdc5", "rugosidade": 0.9 },
   "concreto-claro": { "cor": "#e8e6df", "rugosidade": 0.9 },
+  "coral": { "cor": "#cd9684", "rugosidade": 0.9 },
   "evergreen": { "cor": "#375033", "rugosidade": 1 },
   "madeira": { "cor": "#a98f74", "rugosidade": 0.8 },
   "metal": { "cor": "#8e9490", "rugosidade": 0.55 },
@@ -14,5 +15,6 @@
   "tijolo": { "cor": "#b8998a", "rugosidade": 0.9 },
   "turquesa": { "cor": "#5f9794", "rugosidade": 0.7 },
   "vegetacao": { "cor": "#6f8566", "rugosidade": 1 },
-  "vidro": { "cor": "#93a9b3", "rugosidade": 0.25 }
+  "vidro": { "cor": "#93a9b3", "rugosidade": 0.25 },
+  "vidro-escuro": { "cor": "#5b6b75", "rugosidade": 0.25 }
 }

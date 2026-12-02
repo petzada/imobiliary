@@ -155,6 +155,60 @@ def passarela(obra, piso, estrutura, pontos, largura=2.8, vao=12.0, guarda=1.1):
                 caixa(obra, piso, (x - 0.25, x + 0.25), (y - 0.25, y + 0.25), (0, z - 0.35), "apoio")
 
 
+def retangulo(xs, ys, recuo=0.0):
+    """Contorno de um retângulo; `recuo` positivo encolhe, negativo alarga."""
+    (x0, x1), (y0, y1) = xs, ys
+    return [(x0 + recuo, y0 + recuo), (x1 - recuo, y0 + recuo), (x1 - recuo, y1 - recuo), (x0 + recuo, y1 - recuo)]
+
+
+def arestas(pontos):
+    """Lados de um polígono fechado: pares (p0, p1)."""
+    return list(zip(pontos, pontos[1:] + pontos[:1]))
+
+
+def aletas(obra, material, p0, p1, zs, passo, largura=0.3, saliencia=0.8, nome="aleta"):
+    """Lâminas verticais repetidas na fachada de p0 a p1 (2D): brises, montantes, nervuras."""
+    meia = (Vector(p1) - Vector(p0)).normalized() * (largura / 2)
+    for ponto in ao_longo(p0, p1, passo):
+        a, b = Vector(ponto) - meia, Vector(ponto) + meia
+        barra(obra, material, (*a, zs[0]), (*b, zs[0]), saliencia, zs[1] - zs[0], nome)
+
+
+def faixa(obra, material, pontos, zs, saliencia=0.3, nome="faixa"):
+    """Cinta horizontal em volta de um polígono: lajes aparentes, cornijas, vigas."""
+    for p0, p1 in arestas(pontos):
+        sobra = (Vector(p1) - Vector(p0)).normalized() * saliencia
+        barra(obra, material, (*(Vector(p0) - sobra), zs[0]), (*(Vector(p1) + sobra), zs[0]), saliencia * 2, zs[1] - zs[0], nome)
+
+
+def empena(obra, material, secao, ys, nome="empena"):
+    """Extrusão ao longo de Y de uma seção (x, z): frontões, vãos em arco, dobras de cobertura."""
+    return _prisma(obra, material, [(x, ys[0], z) for x, z in secao], [(x, ys[1], z) for x, z in secao], nome)
+
+
+def secao_arco(centro, z, largura, imposta, gomos=8):
+    """Contorno (horizontal, z) de um vão em arco pleno: peitoril em z, arco a partir de `imposta`."""
+    raio = largura / 2
+    curva = [(centro + raio * math.cos(math.pi * i / gomos), imposta + raio * math.sin(math.pi * i / gomos)) for i in range(gomos + 1)]
+    return [(centro - raio, z), (centro + raio, z)] + curva
+
+
+def chao(obra, xs, ys, material="concreto-claro"):
+    """Só nos renders."""
+    with obra.contexto():
+        caixa(obra, material, xs, ys, (-0.6, -0.12), "chao")
+
+
+def palmeira(obra, centro, altura=12.0):
+    x, y = centro
+    cilindro(obra, "madeira", centro, 0.22, (0, altura), 6, "estipe")
+    for i in range(7):
+        a = 2 * math.pi * i / 7
+        ponta = (x + 3 * math.cos(a), y + 3 * math.sin(a))
+        barra(obra, "vegetacao", (x, y, altura), (*ponta, altura - 0.9), 0.7, 0.14, "folha")
+    cupula(obra, "vegetacao", centro, 0.7, altura - 0.2, 0.9, 8, 3, "palmito")
+
+
 def arvore(obra, centro, altura=8.0, copa="vegetacao"):
     x, y = centro
     cilindro(obra, "madeira", centro, altura * 0.035, (0, altura * 0.45), 6, "tronco")
