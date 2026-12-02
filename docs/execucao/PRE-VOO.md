@@ -24,7 +24,7 @@ Verificado em 2026-12-02 nesta máquina (Windows 11). O orquestrador lê este ar
 | Cloudflare (plugin + Developer Platform) | conectado |
 | Sentry | conectado |
 | Blender | conectado (depende do Blender aberto) |
-| Neon | **conectar antes de dormir** (cartão "Neon" na conversa) ou `npx neonctl auth` no terminal |
+| Neon | conectado via MCP (região `aws-sa-east-1` disponível; nenhum projeto ainda; o orquestrador cria `imobiliary-dev` no plano gratuito) |
 
 ## Decisões da pessoa responsável para esta execução
 
@@ -34,11 +34,11 @@ Verificado em 2026-12-02 nesta máquina (Windows 11). O orquestrador lê este ar
 
 ## Permissões
 
-`.claude/settings.local.json` (não versionado): modo `bypassPermissions`, MCPs liberados, continuação automática ao atingir limite de uso, sem linhas de atribuição em commits/PRs, e 34 bloqueios (force push, exclusões de repositório/recursos, deploys, publicação de pacotes, `rm -rf` em raízes, exclusões via MCP da Cloudflare).
+`.claude/settings.local.json` (não versionado): modo `bypassPermissions`, MCPs liberados, continuação automática ao atingir limite de uso, sem linhas de atribuição em commits/PRs, e 41 bloqueios (force push, exclusões de repositório/recursos, deploys, publicação de pacotes, `rm -rf` em raízes, exclusões via MCP da Cloudflare e do Neon).
 
 ## Antes de dormir (checklist humano)
 
-1. Conectar o Neon (cartão na conversa) ou rodar `npx neonctl auth`. Sem isso o orquestrador tenta uma alternativa local e registra a limitação.
+1. ~~Conectar o Neon~~ (feito).
 2. Juntar a branch `docs/orquestrador` na `main` (traz este arquivo e o prompt).
 3. Abrir uma sessão nova do Claude Code nesta pasta com **Opus, esforço médio** e permissão **Bypass permissions**.
 4. Colar o conteúdo de `docs/execucao/ORQUESTRADOR.md` a partir de "## Papel".
