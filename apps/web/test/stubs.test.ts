@@ -30,11 +30,12 @@ const person = {
   turnstileToken: 'token-de-teste',
 };
 
-/** `tile` e `coverageManifest` são do `apps/tiles`. */
-type WebName = Exclude<HttpName, 'tile' | 'coverageManifest'>;
+/**
+ * `tile` e `coverageManifest` são do `apps/tiles`. A carteira e a ficha leem o banco (E07-09) e só
+ * respondem com o stub nas vitrines de demonstração: ver abaixo.
+ */
+type WebName = Exclude<HttpName, 'tile' | 'coverageManifest' | 'vitrineListings' | 'listing'>;
 const requests: Record<WebName, { path?: Record<string, string>; body?: unknown }> = {
-  vitrineListings: {},
-  listing: { path: { id: 'a3' } },
   listingNearby: { path: { id: 'a3' } },
   leadWhatsapp: { body: { listingId: 'a3', utm: {}, turnstileToken: 'token-de-teste' } },
   visitRequest: { body: { ...person, listingId: 'a3', dia: '2026-12-10', periodo: 'manha' } },
@@ -77,6 +78,33 @@ describe.each(Object.keys(requests) as WebName[])('%s', (name) => {
         ? new Uint8Array(await response.arrayBuffer())
         : await response.text();
     expect(endpoint.response.safeParse(body).error).toBeUndefined();
+  });
+});
+
+describe('carteira e ficha', () => {
+  const demo = 'http://marina-toledo.localhost';
+
+  it.each([
+    ['vitrineListings', httpPath('vitrineListings')],
+    ['listing', httpPath('listing').replace('{id}', 'a3')],
+  ] as const)('%s: stub na vitrine de demonstração, sem cache', async (name, path) => {
+    const endpoint = HTTP_ENDPOINTS[name];
+    const response = await server.fetch(demo + path);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(response.headers.get('content-type')).toBe(endpoint.contentType);
+    expect(endpoint.response.safeParse(await response.json()).error).toBeUndefined();
+  });
+
+  it('imóvel que a demonstração não tem responde 404', async () => {
+    const response = await server.fetch(`${demo}/api/v1/listings/nao-existe`);
+    expect(response.status).toBe(404);
+    expect(await response.json()).toMatchObject({ code: 'nao_encontrado' });
+  });
+
+  it('o domínio raiz não tem vitrine; sem STUBS=demo e sem banco, nada de stub', async () => {
+    expect((await server.fetch(httpPath('vitrineListings'))).status).toBe(404);
+    expect((await disabled.fetch(demo + httpPath('vitrineListings'))).status).toBe(503);
   });
 });
 

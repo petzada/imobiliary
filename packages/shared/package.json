@@ -9,7 +9,8 @@
     "./contracts": "./src/contracts/index.ts",
     "./format": "./src/format/index.ts",
     "./legal": "./src/legal/index.ts",
-    "./stubs": "./src/stubs/index.ts"
+    "./stubs": "./src/stubs/index.ts",
+    "./vitrine-cache": "./src/vitrine-cache/index.ts"
   },
   "scripts": {
     "lint": "eslint .",
