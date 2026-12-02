@@ -38,6 +38,8 @@ Neon PostgreSQL 17 + PostGIS (D6). Esquema em \`packages/db/src/schema\`, SQL em
 | \`pnpm db:logins [--rotate]\` | Gera os logins dos papéis e grava as strings no \`.dev.vars\` |
 | \`pnpm db:seed\` | Recria os dados de demonstração (abaixo) |
 | \`pnpm db:docs\` | Regera este arquivo |
+| \`pnpm db:backup\` / \`pnpm db:restore\` | Backup do banco e restauração num banco novo ([runbook](runbook.md)) |
+| \`pnpm db:pg-tools\` | Baixa o cliente do PostgreSQL 17 (Windows), usado pelo backup e pelos testes dele |
 
 A \`DATABASE_URL\` (dono do banco: migrações, seed, backup) vem do ambiente ou do \`.dev.vars\` (raiz da worktree; senão, a do repositório principal).
 
