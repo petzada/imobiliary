@@ -1,7 +1,7 @@
 // Análise de uso (D28, RNF-72). Envio próprio pela API de captura do PostHog, sempre a partir
 // do servidor: o navegador do visitante não fala com o PostHog, não ganha cookie e não tem o IP
 // repassado. A E07-10 (eventos da vitrine) e a E20-03 (Web Vitals) usam esta mesma interface.
-import { type ObservabilityEnv, post, type TransportOptions } from './env';
+import { type ObservabilityEnv, post, type TransportOptions, transportOptions } from './env';
 import { log } from './log';
 import { redact } from './redact';
 
@@ -43,7 +43,7 @@ export function createAnalytics(env: ObservabilityEnv, options: TransportOptions
         `${base}/i/v0/e/`,
         { 'content-type': 'application/json' },
         JSON.stringify({ api_key: env.POSTHOG_KEY, ...payload }),
-        options,
+        transportOptions(env, options),
       );
       if (status !== 200) log.error({ outcome: 'posthog-falhou', status });
     },
