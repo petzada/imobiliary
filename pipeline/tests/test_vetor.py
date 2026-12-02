@@ -12,6 +12,7 @@ import requests
 from osmium.osm.mutable import Node, Way
 from shapely.geometry import box
 
+from entorno import build as surroundings
 from ibge.municipios import MARGIN_METERS, ensure_municipality, save_municipality
 from lib import planetiler
 from lib.cache import read_json, write_json
@@ -135,7 +136,7 @@ class SelectionTest(CacheTestCase):
                 selecao.write_input(CODE, broken, self.folder / "saida.parquet", [])
 
 
-def write_town_map(path, bbox) -> None:
+def write_town_map(path, bbox, extra_points=(), extra_ways=()) -> None:
     ways = [
         ({"highway": "residential", "name": "Rua Um"}, [(-46.537, -23.655), (-46.531, -23.655)]),
         (
@@ -148,10 +149,12 @@ def write_town_map(path, bbox) -> None:
         ({"natural": "water", "water": "reservoir"}, ring(-46.537, -23.654)),
         ({"leisure": "park", "name": "Parque"}, ring(-46.534, -23.654)),
         ({"landuse": "residential"}, ring(-46.531, -23.654)),
+        *extra_ways,
     ]
     points = [
         ({"place": "suburb", "name": "Vila Exemplo"}, (-46.533, -23.6545)),
         ({"shop": "bakery", "name": "Padaria"}, (-46.533, -23.6546)),
+        *extra_points,
     ]
     header = osmium.io.Header()
     header.add_box(osmium.osm.Box(*bbox))
@@ -181,7 +184,7 @@ def ring(lon, lat, side=0.0015):
 
 @unittest.skipUnless(CAN_RUN, f"sem Java ou sem o jar do Planetiler em {REAL_JAR}")
 class ProfileTest(CacheTestCase):
-    """Os dois perfis de ponta a ponta, uma vez só (o Java leva alguns segundos)."""
+    """Os três perfis de ponta a ponta, uma vez só (o Java leva alguns segundos)."""
 
     def test_builds_base_and_buildings_with_what_the_style_needs(self):
         self.patch(mock.patch.object(planetiler, "jar_path", return_value=REAL_JAR))
@@ -197,14 +200,20 @@ class ProfileTest(CacheTestCase):
             ],
         )
         messages = []
+        surroundings.build([CODE], offline=True, log=messages.append)
         done = build.build([CODE], ocean=False, offline=True, log=messages.append)
-        self.assertEqual(done, [f"{CODE}-base.pmtiles", f"{CODE}-predios.pmtiles"])
+        self.assertEqual(done, [f"{CODE}-{kind}.pmtiles" for kind in ("base", "predios", "arvores")])
 
         x, y = tile_of(-46.535, -23.656, 14)
         base = read_tile(build.output_path(CODE, "base"), 14, x, y)
         self.assertEqual(
-            set(base), {"roads", "rail", "water", "green", "landuse", "place_labels"}
+            set(base), {"roads", "rail", "water", "green", "landuse", "place_labels", "poi_labels"}
         )
+        self.assertEqual([f["atributos"] for f in base["poi_labels"]], [{"class": "parque", "name": "Parque"}])
+        trees = read_tile(build.output_path(CODE, "arvores"), 15, *tile_of(-46.534, -23.655, 15))["trees"]
+        self.assertEqual({f["tipo"] for f in trees}, {1})
+        self.assertEqual(set(trees[0]["atributos"]), {"especie", "porte"})
+        self.assertEqual(len({f["id"] for f in trees}), len(trees))
         roads = {f["atributos"].get("name"): f["atributos"] for f in base["roads"]}
         self.assertEqual(set(roads), {"Rua Um", "Avenida Dois"})  # a calçada ficou de fora
         self.assertEqual(roads["Avenida Dois"], {"class": "primary", "bridge": True, "name": "Avenida Dois"})

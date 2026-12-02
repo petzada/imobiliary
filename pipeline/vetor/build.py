@@ -1,8 +1,8 @@
 """Tiles vetoriais por município (E04-04). Uso: `pipeline/vetor/build.sh {ibge}... | --abc`.
 
-Gera `{ibge}-base.pmtiles` (z8–z14) e `{ibge}-predios.pmtiles` (z14–z15) com perfis próprios do
-Planetiler, a partir do recorte OSM (E04-01) e dos prédios (E04-02), e confere o orçamento de
-tamanho dos tiles (PRD §9.7 e §9.9).
+Gera `{ibge}-base.pmtiles` (z8–z14), `{ibge}-predios.pmtiles` (z14–z15) e `{ibge}-arvores.pmtiles`
+(z15) com perfis próprios do Planetiler, a partir do recorte OSM (E04-01), dos prédios (E04-02) e
+do entorno (E04-05), e confere o orçamento de tamanho dos tiles (PRD §9.7 e §9.9).
 """
 
 import argparse
@@ -15,6 +15,7 @@ from pathlib import Path
 
 import shapely
 
+from entorno import build as surroundings
 from ibge.municipios import ABC, ensure_municipality, validate_code
 from lib import planetiler
 from lib.cache import cache_dir, read_json, write_json
@@ -29,6 +30,7 @@ PROFILES = Path(__file__).resolve().parent / "perfil"
 KINDS = {
     "base": {"profile": "Base.java", "zooms": (8, 14)},
     "predios": {"profile": "Predios.java", "zooms": (14, 15)},
+    "arvores": {"profile": "Arvores.java", "zooms": (15, 15)},
 }
 BUDGET_MEAN_KB, BUDGET_MAX_KB = 150, 500  # tile vetorial (PRD §9.7 e §9.9)
 OSM_ATTRIBUTION = "© OpenStreetMap contributors (ODbL)"
@@ -95,10 +97,19 @@ def _run(kind: str, code: str, options, *, offline: bool, log) -> dict:
     return {"segundos": seconds, **sizes, **budget(sizes)}
 
 
+def _surroundings(code: str, path: Path) -> dict:
+    meta = read_json(surroundings.report_path(code))
+    if meta is None or not path.exists():
+        raise RuntimeError(f"Falta {path.name}; rode antes: pipeline/entorno/build.sh {code}")
+    return meta
+
+
 def _build_base(code: str, town: dict, entry, *, ocean: bool, offline: bool, force: bool, log):
     osm = extract_path(code)
     meta = _input(osm, f"pipeline/osm/extract.sh {code}")
-    fingerprint = _fingerprint("base", meta["fingerprint"], ocean)
+    pois = surroundings.pois_path(code)
+    labels = _surroundings(code, pois)["versoes"]["pois"]
+    fingerprint = _fingerprint("base", meta["fingerprint"], labels, ocean)
     if not force and _is_current(entry, output_path(code, "base"), fingerprint):
         return None
     water = planetiler.sources_dir() / OCEAN_FILE
@@ -106,6 +117,7 @@ def _build_base(code: str, town: dict, entry, *, ocean: bool, offline: bool, for
         raise RuntimeError(f"Sem os polígonos de mar em cache ({water}); rode sem --offline.")
     options = [
         f"--osm-path={osm}",
+        f"--pois_path={pois}",
         f"--water_path={water if ocean else ''}",
         "--bounds=" + ",".join(str(value) for value in town["bbox"]),
     ]
@@ -143,6 +155,17 @@ def _build_buildings(code: str, town: dict, entry, published, *, offline: bool, 
     }
 
 
+def _build_trees(code: str, town: dict, entry, *, offline: bool, force: bool, log):
+    trees = surroundings.trees_path(code)
+    meta = _surroundings(code, trees)
+    fingerprint = _fingerprint("arvores", meta["fingerprint"])
+    if not force and _is_current(entry, output_path(code, "arvores"), fingerprint):
+        return None
+    options = [f"--arvores_path={trees}", "--bounds=" + ",".join(str(v) for v in town["bbox"])]
+    details = _run("arvores", code, options, offline=offline, log=log)
+    return {**details, "arvores": sum(meta["arvores"].values()), "fingerprint": fingerprint}
+
+
 def build(codes, *, neighbors=(), ocean=True, offline=False, force=False, log=print) -> list[str]:
     """Gera os municípios pedidos e devolve os nomes dos arquivos refeitos.
 
@@ -161,6 +184,9 @@ def build(codes, *, neighbors=(), ocean=True, offline=False, force=False, log=pr
             ),
             "predios": lambda entry: _build_buildings(
                 code, town, entry, published, offline=offline, force=force, log=log
+            ),
+            "arvores": lambda entry: _build_trees(
+                code, town, entry, offline=offline, force=force, log=log
             ),
         }
         for kind, step in steps.items():

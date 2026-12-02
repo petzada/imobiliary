@@ -27,6 +27,7 @@
     "db:backup": "pnpm --filter @imobiliary/db backup",
     "db:restore": "pnpm --filter @imobiliary/db restore",
     "db:pg-tools": "pnpm --filter @imobiliary/db pg-tools",
+    "db:load-geo": "pnpm --filter @imobiliary/db load-geo",
     "db:docs": "pnpm --filter @imobiliary/db gen:docs"
   },
   "devDependencies": {

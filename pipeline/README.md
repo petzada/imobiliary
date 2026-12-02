@@ -213,6 +213,67 @@ entre pixels vizinhos no z14 igual dentro dos tiles e nas emendas (1,060 e 1,059
 arredondamento no z14 de no máximo 0,031 m. As baixadas (até −11 m) são da Serra do Mar, junto a
 Cubatão, e vêm da fonte.
 
+## Entorno: pontos de interesse, ruas, bairros e árvores (E04-05)
+
+```sh
+pipeline/entorno/build.sh 3547809          # um município (--vizinhos ... se já publicados)
+pipeline/entorno/build.sh --abc
+pnpm db:load-geo <cache>/entorno/3547809-geo.json   # um ou mais arquivos (DATABASE_JOBS_URL)
+```
+
+Roda depois do recorte OSM e dos prédios, e **antes dos tiles vetoriais** (que levam os rótulos e
+as árvores). Só dados do OSM.
+
+| Caminho no cache | Conteúdo |
+|---|---|
+| `entorno/{ibge}-geo.json` | Carga do banco: pontos de interesse, trechos de rua e bairros, com a versão de cada um |
+| `entorno/{ibge}-pois.parquet` | Rótulos (camada `poi_labels` da base) |
+| `entorno/{ibge}-arvores.parquet` | Pontos das árvores |
+| `entorno/{ibge}-entorno.json` | Contagens, versões, `atribuicoes` e tempo |
+
+- **Pontos de interesse** (só com nome): estação (`railway=station|halt`, `public_transport=station`,
+  terminal), escola (creche à universidade), saúde (hospital, clínica, centro de saúde; farmácia e
+  consultório ficam fora), mercado (supermercado e mercado municipal), parque (`leisure=park` aberto)
+  e shopping (`shop=mall`). O mesmo lugar mapeado duas vezes vira um. Área vira um ponto interno.
+  Entram os de dentro do limite e os da margem que não sejam de outro município publicado.
+- **Ruas**: vias com nome onde há endereço (de `trunk` a `service` e calçadão), cortadas nos
+  cruzamentos e em no máximo 250 m, porque o nível "rua" publica o meio do trecho. Só as de dentro
+  do limite.
+- **Bairros**: `place=suburb|neighbourhood|quarter`, como área (`MULTIPOLYGON`) ou ponto.
+- **Árvores**: `natural=tree`; uma por célula sorteada nas áreas verdes (parque 12 m, mata 18 m e só
+  a até 150 m de uma via, gramado 28 m); calçadas das ruas residenciais e terciárias (cerca de 40% das
+  posições a cada 16 m, dos dois lados). Nenhuma amostra sobre prédio, água, pista ou trilho. Sorteio
+  pela posição: iguais a cada execução. Atributos: `especie` (sibipiruna, ipe, quaresmeira, tipuana,
+  palmeira) e `porte` (pequeno, medio, grande); id numérico estável.
+- **Versão**: `AAAA-MM` dos dados do OSM + resumo do conteúdo, uma por tabela; só muda se alguma
+  linha mudar.
+- **Carga**: com o papel de jobs, uma transação por município; troca só as linhas do pipeline (ids
+  `osm-…`; as do seed ficam), emite `poi.updated` quando os pontos mudam de versão (sem fila local:
+  `<cache>/filas/poi.updated.ndjson`; `--reemitir` repete um envio) e recalcula o nível "rua".
+
+| Camada nova | Atributos |
+|---|---|
+| base: `poi_labels` (z12+ estação, z13+ shopping e parque, z14 o resto) | `class` (categorias do contrato), `name` |
+| `{ibge}-arvores.pmtiles`: `trees` (z15, sem borda) | `especie`, `porte` |
+
+### Medições do ABC (2026-12-02, dados de 2026-12-01)
+
+Extração dos 7: 209 s. Carga no Neon (2.504 pontos de interesse, 44.269 trechos de rua, 699
+bairros): 10 s; repetida, 1,4 s e sem mudança. Árvores: 885.230 (1.759 do OSM).
+
+| Município | estação | shopping | parque | saúde | escola | mercado | Trechos de rua | Bairros | Árvores (OSM / áreas / calçadas) |
+|---|---|---|---|---|---|---|---|---|---|
+| Santo André | 14 | 9 | 328 | 96 | 242 | 98 | 12.692 | 190 | 325 / 123.853 / 52.947 |
+| São Bernardo do Campo | 15 | 17 | 350 | 99 | 234 | 87 | 13.710 | 250 | 281 / 298.477 / 58.667 |
+| São Caetano do Sul | 7 | 4 | 70 | 34 | 86 | 32 | 2.788 | 16 | 182 / 5.332 / 13.702 |
+| Diadema | 5 | 7 | 103 | 37 | 131 | 27 | 4.750 | 64 | 862 / 22.734 / 27.283 |
+| Mauá | 12 | 3 | 85 | 32 | 91 | 28 | 5.713 | 123 | 101 / 58.739 / 35.635 |
+| Ribeirão Pires | 2 | 0 | 34 | 12 | 40 | 8 | 3.556 | 44 | 5 / 109.659 / 22.371 |
+| Rio Grande da Serra | 1 | 0 | 6 | 7 | 6 | 5 | 1.060 | 12 | 3 / 46.649 / 7.423 |
+
+Tiles com rótulos e árvores (base e árvores dos 7 refeitas em 339 s), todos dentro do orçamento:
+árvores 12,5 MB, médio de 7 a 14 KB e máximo de 56,7 KB por tile; base 6,2 MB, máximo de 50,2 KB.
+
 ## Tiles vetoriais (E04-04)
 
 ```sh
@@ -220,7 +281,8 @@ pipeline/vetor/build.sh 3547809            # um município (--vizinhos 3548708,.
 pipeline/vetor/build.sh --abc              # os 7 do ABC
 ```
 
-No PowerShell: `node pipeline/python.mjs -m vetor.build --abc`. Antes: recorte OSM e prédios.
+No PowerShell: `node pipeline/python.mjs -m vetor.build --abc`. Antes: recorte OSM, prédios e
+entorno.
 
 - Planetiler 0.10.2 (última em Java 21; jar das releases do GitHub conferido por SHA-256), perfis
   próprios em `vetor/perfil/*.java`, rodados pelo lançador de arquivo único do Java. `-Xmx3g`,
@@ -235,6 +297,7 @@ No PowerShell: `node pipeline/python.mjs -m vetor.build --abc`. Antes: recorte O
 |---|---|
 | `vetor/{ibge}-base.pmtiles` | z8–z14 |
 | `vetor/{ibge}-predios.pmtiles` | z14–z15 |
+| `vetor/{ibge}-arvores.pmtiles` | z15 (E04-05) |
 | `vetor/{ibge}-vetor.json` | Tamanhos por zoom, orçamento, `atribuicoes`, release e vizinhos |
 
 ### Camadas (para o estilo, E05)

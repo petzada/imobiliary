@@ -21,23 +21,30 @@ export interface ResolveOptions {
 }
 
 /** Ambiente, depois `.dev.vars` da raiz e, numa worktree, o do repositório principal. */
-export function resolveDatabaseUrl({
-  env = process.env,
-  root = workspaceRoot,
-}: ResolveOptions = {}): string {
-  if (env.DATABASE_URL) return env.DATABASE_URL;
+function localVariable(name: string, { env = process.env, root = workspaceRoot }: ResolveOptions) {
   const roots = [root, mainRepositoryRoot(root)].filter((dir) => dir !== undefined);
   const files = roots.map((dir) => join(dir, '.dev.vars'));
-  for (const file of files) {
-    if (!existsSync(file)) continue;
-    const url = parseEnv(readFileSync(file, 'utf8')).DATABASE_URL;
-    if (url) return url;
-  }
+  const read = (file: string) =>
+    existsSync(file) ? parseEnv(readFileSync(file, 'utf8'))[name] : undefined;
+  const value = env[name] || files.map(read).find(Boolean);
+  return { value, where: files.map((f) => dirname(f)).join(' ou ') };
+}
+
+export function resolveDatabaseUrl(options: ResolveOptions = {}): string {
+  const { value, where } = localVariable('DATABASE_URL', options);
+  if (value) return value;
   throw new Error(
     'DATABASE_URL não encontrada. Os testes de integração e as migrações precisam de um ' +
       'PostgreSQL com PostGIS. Defina a variável de ambiente DATABASE_URL ou a linha ' +
-      `DATABASE_URL=... em um destes arquivos: ${files.map((f) => dirname(f)).join(' ou ')} (.dev.vars).`,
+      `DATABASE_URL=... em um destes arquivos: ${where} (.dev.vars).`,
   );
+}
+
+/** Login do papel de jobs (`pnpm db:logins`), para as cargas do pipeline. */
+export function resolveJobsUrl(options: ResolveOptions = {}): string {
+  const { value, where } = localVariable('DATABASE_JOBS_URL', options);
+  if (value) return value;
+  throw new Error(`DATABASE_JOBS_URL não encontrada em ${where} (.dev.vars): rode pnpm db:logins.`);
 }
 
 /**

@@ -1,5 +1,6 @@
 // Perfil Planetiler da base (E04-04): só o que o estilo usa, z8–z14. Camadas: roads, rail, water,
-// green, landuse e place_labels. Sem POIs comerciais detalhados nem limites administrativos.
+// green, landuse, place_labels e poi_labels (as categorias do entorno, vindas do E04-05). Sem POIs
+// comerciais detalhados nem limites administrativos.
 // Roda pelo lançador de arquivo único do Java 21: java -cp planetiler.jar Base.java ...
 import com.onthegomap.planetiler.FeatureCollector;
 import com.onthegomap.planetiler.FeatureMerge;
@@ -47,6 +48,18 @@ public class Base implements Profile {
     "city", 8, "town", 8, "suburb", 11, "village", 11, "quarter", 12, "neighbourhood", 13, "hamlet", 13);
   static final Set<String> POLYGON_LAYERS = Set.of("water", "green", "landuse");
 
+  /** Rótulo de um ponto de interesse: primeiro zoom e ordem de importância. */
+  record Label(int zoom, int order) {}
+
+  /** As categorias do entorno (RF-31), as mesmas da tabela `poi`. */
+  static final Map<String, Label> POIS = Map.of(
+    "estacao", new Label(12, 1),
+    "shopping", new Label(13, 2),
+    "parque", new Label(13, 3),
+    "saude", new Label(14, 4),
+    "escola", new Label(14, 5),
+    "mercado", new Label(14, 6));
+
   static boolean yes(SourceFeature source, String key) {
     return source.hasTag(key) && !source.hasTag(key, "no");
   }
@@ -55,6 +68,10 @@ public class Base implements Profile {
   public void processFeature(SourceFeature source, FeatureCollector features) {
     if ("water_polygons".equals(source.getSource())) {
       polygon(features, "water", "ocean", MIN_ZOOM);
+      return;
+    }
+    if ("pois".equals(source.getSource())) {
+      poi(source, features);
       return;
     }
     if (source.canBeLine()) {
@@ -162,6 +179,17 @@ public class Base implements Profile {
       .setSortKey(zoom);
   }
 
+  private void poi(SourceFeature source, FeatureCollector features) {
+    String kind = source.getString("class");
+    Label label = POIS.get(kind);
+    features.point("poi_labels")
+      .setAttr("class", kind)
+      .setAttr("name", source.getString("name"))
+      .setZoomRange(label.zoom(), MAX_ZOOM)
+      .setBufferPixels(32)
+      .setSortKey(label.order());
+  }
+
   private static FeatureCollector.Feature line(FeatureCollector features, String layer, String kind, int zoom) {
     return features.line(layer)
       .setAttr("class", kind)
@@ -214,7 +242,8 @@ public class Base implements Profile {
     Arguments arguments = Arguments.fromArgs(args);
     Planetiler planetiler = Planetiler.create(arguments)
       .setProfile(new Base())
-      .addOsmSource("osm", Path.of(arguments.getString("osm_path", "recorte OSM de entrada")));
+      .addOsmSource("osm", Path.of(arguments.getString("osm_path", "recorte OSM de entrada")))
+      .addParquetSource("pois", List.of(Path.of(arguments.getString("pois_path", "pontos de interesse (GeoParquet)"))));
     // Mar (derivado da linha de costa do OSM): vazio no ABC, necessário em município litorâneo.
     String ocean = arguments.getString("water_path", "polígonos de mar (zip); vazio para não usar", "");
     if (!ocean.isEmpty()) {
