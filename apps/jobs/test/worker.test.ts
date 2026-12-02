@@ -22,7 +22,12 @@ const server = createTestHarness({
     {
       configPath: 'wrangler.jsonc',
       env: 'dev',
-      vars: { ANTHROPIC_API_KEY: '', RESEND_API_KEY: '', VAPID_PRIVATE_KEY: '' },
+      vars: {
+        ANTHROPIC_API_KEY: '',
+        RESEND_API_KEY: '',
+        VAPID_PRIVATE_KEY: '',
+        WHATSMIAU_API_KEY: '',
+      },
     },
   ],
 });
@@ -105,8 +110,7 @@ describe('Worker de filas', () => {
       async () => {
         const linhas = await avisosDe(database.db, meta.id);
         const resumo = linhas.map((l) => `${l.canal}:${l.status}`).sort();
-        // O WhatsApp ainda não tem canal neste ambiente: e-mail e notificação saem.
-        expect(resumo).toEqual(['email:enviado', 'push:enviado', 'whatsapp:falhou']);
+        expect(resumo).toEqual(['email:enviado', 'push:enviado', 'whatsapp:enviado']);
       },
       { timeout: 60_000, interval: 500 },
     );

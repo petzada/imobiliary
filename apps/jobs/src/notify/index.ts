@@ -5,6 +5,7 @@ import { type JobHandler, producer } from '../events';
 import { errorTracker, orgIdOf } from '../observability';
 import { dependenciasDoAmbiente } from './ambiente';
 import { type Falha, processarAviso } from './executar';
+import { alertaDoWhatsapp } from './whatsapp';
 
 class AvisoNaoEntregue extends Error {
   constructor({ canal, codigo }: Falha) {
@@ -26,6 +27,8 @@ export const onNotifySend: JobHandler<'notify.send'> = async (message, { env }) 
   for (const falha of desfecho.falhas.filter((f) => f.definitiva)) {
     await errorTracker(env).captureException(new AvisoNaoEntregue(falha), tags);
   }
+  const alerta = alertaDoWhatsapp(desfecho, message);
+  if (alerta) await producer(env, 'notify.send').send(alerta);
   // Espera exponencial: a mesma mensagem volta mais tarde, e esta é confirmada.
   if (desfecho.repetirEm !== undefined) {
     await producer(env, message.tipo).send(message, { delaySeconds: desfecho.repetirEm });

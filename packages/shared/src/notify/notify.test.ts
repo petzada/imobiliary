@@ -158,6 +158,7 @@ const mensagem: Mensagem = {
   assunto: 'Novo contato',
   texto: 'Corpo',
   curta: 'Curta',
+  link: null,
   push: { titulo: 't', texto: 'x', caminho: '/leads' },
 };
 const destino = { email: 'corretor@exemplo.test' };

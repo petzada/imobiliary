@@ -26,6 +26,7 @@ import {
   reservar,
   type Resultado,
 } from './registro';
+import { liberarWhatsapp, type Limites } from './whatsapp';
 
 export type MensagemDeAviso = Extract<QueueMessage, { tipo: 'notify.send' }>;
 
@@ -38,6 +39,8 @@ export interface Dependencias {
   canais: Canais;
   /** Origem do domínio raiz, para os links. */
   painel: string;
+  /** Do WhatsApp; padrão em `whatsapp.ts`. */
+  limites?: Limites;
   agora?: () => Date;
 }
 
@@ -103,8 +106,12 @@ async function entregar(envio: Envio, canal: Canal, mensagem: Mensagem): Promise
     throw new FalhaDeEnvio('sem_configuracao', canal !== 'whatsapp');
   };
   switch (canal) {
-    case 'whatsapp':
-      return canais.whatsapp?.enviar({ telefone: destinatario.telefone! }, mensagem) ?? semCanal();
+    case 'whatsapp': {
+      if (!canais.whatsapp) return semCanal();
+      const { db, limites, agora = () => new Date() } = envio.deps;
+      await liberarWhatsapp(db, destinatario.userId!, agora(), limites);
+      return canais.whatsapp.enviar({ telefone: destinatario.telefone! }, mensagem);
+    }
     case 'email':
       return canais.email?.enviar({ email: destinatario.email! }, mensagem) ?? semCanal();
     case 'push':
