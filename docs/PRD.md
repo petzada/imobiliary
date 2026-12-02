@@ -1,13 +1,13 @@
-# PRD — Terreno Imóveis 3D
+# PRD — Imobiliary
 
-> Vitrine digital com mapa 3D interativo para corretores autônomos e imobiliárias do Grande ABC.
-> Nome de trabalho: **Terreno**. Versão do documento: 1.0 — 2026-12-02.
+> Vitrine digital com mapa 3D interativo para corretores autônomos e imobiliárias, começando pelo Grande ABC.
+> Produto: **Imobiliary**. Versão do documento: 1.1 — 2026-12-02 (todas as decisões fechadas; ver seção 0 e seção 20).
 > Documentos relacionados: [DESIGN.md](../DESIGN.md) (brief visual), [STYLE-REFERENCE.md](../STYLE-REFERENCE.md) (guia Samara), protótipo em [index.html](../index.html).
 
 Convenções deste documento:
 - **RF-xx** = requisito funcional; **RNF-xx** = requisito não funcional.
 - **[MVP]**, **[V2]**, **[Depois]** = fase de entrega.
-- **(a confirmar)** = dado que não conseguimos verificar em fonte primária; precisa ser checado antes de depender dele.
+- Na versão 1.1 não resta nenhum item "(a confirmar)": o que não pôde ser verificado virou decisão com plano B ou tarefa de preparação com prazo (seção 20).
 - "Deve" = obrigatório; "pode" = opcional.
 
 ---
@@ -21,16 +21,31 @@ Convenções deste documento:
 | D3 | Localização do imóvel | **3 níveis por imóvel (exata, rua, aproximada), padrão aproximada; exata liberada após contato registrado** | Usuário | Resolve o medo de "furação" e gera prova de quem apresentou o imóvel | Perde parte do impacto do "prédio exato" em anúncios aproximados |
 | D4 | Escopo público | **Vitrine individual no MVP; portal regional do ABC opt-in na V2** | Usuário | Vende o diferencial sem repetir a dor dos portais (anúncio lado a lado com concorrente) | Sem tráfego próprio no início; o corretor depende de divulgar o link |
 | D5 | Hospedagem | **Cloudflare-first** (Workers, R2, Queues, Cloudflare for SaaS) | Usuário | Banda grátis no R2, domínio próprio de cliente nativo, edge no Brasil | Mais configuração; parte do ecossistema ainda imaturo |
-| D6 | Banco | **Neon PostgreSQL + PostGIS em `aws-sa-east-1` (São Paulo)**, acessado via Cloudflare Hyperdrive | Usuário | Postgres serverless, branch por ambiente, região SP | Neon em SP não tem storage/functions próprios (cobertos por R2/Workers); preço a confirmar |
+| D6 | Banco | **Neon PostgreSQL + PostGIS em `aws-sa-east-1` (São Paulo)**, acessado via Cloudflare Hyperdrive | Usuário | Postgres serverless, branch por ambiente, região SP | Neon em SP não tem storage/functions próprios (cobertos por R2/Workers); plano Launch US$ 0,106/hora de processamento + US$ 0,35/GB-mês |
 | D7 | Framework | **TanStack Start (React + TanStack Router) no Cloudflare Workers** | Usuário | Rotas tipadas, Vite, parceiro oficial de hospedagem do Cloudflare, SSR para SEO | Menos exemplos de multi-tenant e OG prontos que Next.js |
 | D8 | Celular | **3D leve**: mesmo mapa, sem camada three.js, sem sombras/árvores, pins agrupados | Usuário | O diferencial continua visível sem travar aparelho de entrada | "Uau" menor que no desktop |
 | D9 | Cobrança | **Plano fixo mensal por corretor, imóveis ilimitados, sem fidelidade, sem taxa de implantação; imobiliária paga por assento; IA de imagem como extra** | Usuário | Ataca as reclamações recorrentes do setor (lock-in, cobrança surpresa, extras escondidos) | Receita por cliente menor que planos por volume |
 | D10 | IA no MVP | **Texto do anúncio + fotos inteligentes** | Usuário | Valor imediato e custo de centavos por anúncio | Busca em linguagem natural fica para quando houver volume (portal) |
 | D11 | Autenticação | Better Auth (sessões no Postgres) | Padrão adotado | Roda em Workers, sem custo por usuário/organização (Clerk cobraria por organização) | Mais código nosso que um serviço gerenciado |
-| D12 | Pagamentos | Asaas (Pix, boleto e cartão recorrentes, NFS-e) | Padrão adotado | Tarifa fixa baixa em Pix/boleto, régua de cobrança nativa | Stripe tem API melhor; Pix Automático na Stripe Brasil a confirmar |
-| D13 | WhatsApp | Link `wa.me` com mensagem pronta no MVP; Cloud API só para notificações na V2 | Padrão adotado | Custo zero; o lead é registrado antes do redirecionamento | Sem automação de conversa no MVP |
+| D12 | Pagamentos | Asaas (Pix, boleto e cartão recorrentes, NFS-e) | Padrão adotado | Tarifa fixa baixa em Pix/boleto, régua de cobrança nativa | Stripe tem API melhor, mas tarifas maiores em boleto (R$ 3,45) e Billing +0,7% |
+| D13 | WhatsApp do visitante | Visitante fala com o corretor por link `wa.me` com mensagem pronta; sem automação de conversa. (Avisos ao corretor: ver D22) | Padrão adotado | Custo zero; o lead é registrado antes do redirecionamento | Sem chatbot no MVP |
 | D14 | Fotos | Originais no R2 + variantes por Cloudflare Images (transformação cacheada) | Padrão adotado | Workers não rodam `sharp`; transformação gerada uma vez por variante | Custo por transformação única (estimativa abaixo) |
-| D15 | Importação | Importação de carteira por XML (formato VRSync) e planilha CSV no MVP | Padrão adotado | Reduz o custo de troca vindo de Kenlo, Jetimob, Tecimob etc. | Cada CRM gera XML com variações; exige validação tolerante |
+| D15 | Importação | Importação de carteira por XML (formato VRSync) e planilha CSV no MVP | Padrão adotado | Reduz o custo de troca vindo de Kenlo, Jetimob, Tecimob etc. (Kenlo integra com 80+ portais; outros sistemas já importam o XML ZAP/VivaReal) | Cada CRM gera XML com variações; exige validação tolerante |
+| D16 | Nome | **Imobiliary**; vitrines em `{slug}.imobiliary.com.br` | Usuário | — | Domínio precisa ser registrado (tarefa P1, seção 20) |
+| D17 | Preço | **Corretor R$ 149/mês; imobiliária R$ 109 por assento (mínimo 2)** | Usuário | Acima do Tecimob (R$ 129,90) pelo diferencial 3D, sem extras escondidos | Autônomo tem Loft grátis e Tecimob mais barato |
+| D18 | Fonte | **Plus Jakarta Sans** (gratuita) | Usuário | Já aplicada, carrega rápido | Menos exclusiva que a Regola |
+| D19 | Cobertura | **Aceita imóvel em qualquer cidade do Brasil e expande o 3D automaticamente por município** (até 24 h; 2D enquanto isso; limite diário de cidades) | Usuário | Vitrine única para toda a carteira do corretor | Custo e armazenamento crescem com cada cidade; pipeline mais complexo |
+| D20 | Funcionalidades de concorrentes | **MVP: link de tour 3D/vídeo. V2: buscas salvas e alertas, comparador, upload de vídeo próprio** | Padrão adotado (usuário sem preferência) | Link é só um campo; os demais exigem cadastro do visitante, e-mails ou transcodificação | Buscas salvas gerariam recorrência mais cedo |
+| D21 | Vendido/alugado | **Selo "Vendido"/"Alugado" por 30 dias, sem preço nem contato; depois sai** | Usuário | Prova social sem parecer anúncio-isca | — |
+| D22 | Aviso de lead ao corretor | **WhatsApp via WhatsMiau, a partir de um número da plataforma (nunca o do corretor), com e-mail e notificação do navegador como reserva; camada trocável para a Cloud API oficial** | Usuário | Corretor vive no WhatsApp; lead esfria por e-mail | WhatsMiau é não oficial (sessão tipo WhatsApp Web): risco de bloqueio do número e conflito com os termos do WhatsApp |
+| D23 | Lançamentos | **MVP: cada unidade é um imóvel. V2: entidade "empreendimento" (unidades, tabela, estágio da obra) + importação DWV/Órulo** | Usuário | Valida o básico antes | Corretores de lançamento ficam menos atendidos no MVP |
+| D24 | Operação | **Fundador valida CRECI na fila do admin (até 1 dia útil, vitrine liberada após aprovação); suporte por chat com resposta em até 1 dia útil** | Usuário | Sem custo fixo antes de receita | Gargalo humano se o volume crescer; rever ao passar de 30 cadastros/semana |
+| D25 | Portal V2 | **Sem destaque pago; ordem por relevância ao filtro, distância e qualidade do anúncio** | Usuário | Diferencia dos portais e combate anúncio-isca | Abre mão de receita de destaque |
+| D26 | Relevo | **ANADEM v1 (CC BY 4.0 segundo o OpenTopography), Copernicus GLO-30 como reserva** | Padrão adotado | Modelo de terreno sem viés de vegetação, cobre a América do Sul | Licença confirmada só no catálogo do OpenTopography |
+| D27 | Limites de IA no plano | **Texto: 100 gerações/mês por assento. Fotos inteligentes: todas as fotos enviadas. Teto de gasto por organização: US$ 3/mês; alerta interno a 80%** | Padrão adotado | Preço por modelo não confirmado na página oficial; o teto protege a margem | Corretor com carteira enorme pode bater o limite de texto |
+| D28 | Analytics | **PostHog sem cookies nas vitrines públicas (sem banner); com identificação só no painel logado** | Padrão adotado | Evita banner de cookies no visitante e atende LGPD | Menos atribuição entre sessões do visitante |
+| D29 | Marca d'água | **Opcional por organização (logo no canto, 20% de opacidade), desligada por padrão** | Padrão adotado | Recurso do Tecimob; protege fotos contra cópia | Prejudica a estética se mal usada |
+| D30 | Marcos 3D no MVP | **14 marcos: 2 por cidade do ABC** (lista na seção 9.4) | Padrão adotado | Reconhecimento local imediato | Tempo de modelagem (~1 dia por marco) |
 
 ---
 
@@ -71,7 +86,7 @@ Convenções deste documento:
 | **Admin da plataforma** | Nossa equipe | Suporte (acesso auditado), moderação, planos, pipeline do mapa |
 
 Regras:
-- Toda conta pública exige CRECI validado no cadastro (número + UF + tipo F/J). Validação automática contra a consulta pública do CRECI-SP (a confirmar se há API; senão, checagem manual na moderação).
+- Toda conta pública exige CRECI validado (número + UF + tipo F/J). Não há API pública conhecida: o fundador valida manualmente pela busca pública do CRECI da UF, na fila do admin, em até 1 dia útil (D24, RF-90).
 - Isolamento por organização no banco com Row Level Security (seção 11).
 
 ---
@@ -114,18 +129,22 @@ Regras:
 | Fotos organizadas por cômodo e checagem de qualidade | Prática de portais; mínimo de 5 fotos do VRSync | Especificação | MVP |
 | Comparar imóveis | Tecimob (comparador) | Página de preços | V2 |
 | Busca em linguagem natural | Zillow (2023/2024), ZAP | Releases | V2 (com portal) |
-| Planta/tour 3D (link Matterport ou similar) | Zillow 3D Home (+49% favoritos, dado da própria Zillow) | Release | V2 |
+| Planta/tour 3D e vídeo por link (Matterport, YouTube) | Zillow 3D Home (+49% favoritos, dado da própria Zillow) | Release | MVP (link); planta V2 |
+| Buscas salvas e alertas | Zillow | Prática do mercado | V2 |
+| Upload de vídeo próprio (vertical) | Feed de vídeos do ZAP | Imprensa | V2 |
+| Selo "Vendido" temporário | Prática de vitrines de corretores | — | MVP |
+| Marca d'água opcional | Tecimob | Página de preços | MVP |
 | Ruído e risco de alagamento | Realtor.com (Noise, Flood Factor) | Imprensa | Depois |
 | Decoração virtual com selo "imagem ilustrativa" | Virtual Staging AI etc.; Califórnia AB 723 exige aviso | Preços, lei | V2 (extra pago) |
 | Parceria entre corretores (dividir carteira) | Kenlo "comunidade", elogiada no B2B Stack | Avaliações | Depois |
 | Sugestão de preço | DataZAP, Grupo OLX | Imprensa | Depois |
 
 ### 4.2 Reclamações recorrentes do setor que o produto deve evitar
-Fonte: Reclame Aqui, B2B Stack, G2 (notas oficiais da Reclame Aqui de alguns concorrentes a confirmar manualmente).
+Fonte: Reclame Aqui, B2B Stack, G2. As notas oficiais do Reclame Aqui de alguns concorrentes não puderam ser lidas automaticamente; os temas de reclamação vêm das páginas de reclamação individuais.
 
 | Reclamação | Como evitamos (requisito) |
 |---|---|
-| Suporte lento ou inexistente | Chat no painel com SLA publicado (RNF-60); base de ajuda |
+| Suporte lento ou inexistente | Chat no painel com prazo publicado (até 1 dia útil, RNF-60); base de ajuda |
 | Cobrança indevida/duplicada após migração | Cobrança via Asaas com conciliação automática; extrato no painel (RF-81) |
 | Cancelamento difícil (lock-in) | Cancelar em 2 cliques no painel; exportar carteira completa (RF-46, RF-82) |
 | Site instável, falha ao salvar fotos | Upload direto ao R2 com retomada; status por foto (RF-43) |
@@ -140,36 +159,46 @@ Fonte: Reclame Aqui, B2B Stack, G2 (notas oficiais da Reclame Aqui de alguns con
 
 ## 5. Escopo por fase
 
-### MVP (meta: 12–14 semanas)
-- Vitrine pública multi-tenant (subdomínio + domínio próprio) com mapa 3D híbrido do ABC inteiro.
-- Ficha do imóvel com galeria, dados, entorno, sol, localização em 3 níveis, CRECI, WhatsApp e pedido de visita.
+### MVP (meta: ~15 semanas)
+- Vitrine pública multi-tenant (`{slug}.imobiliary.com.br` + domínio próprio) com mapa 3D híbrido do ABC inteiro; imóveis em outras cidades aceitos, com 3D gerado por município em até 24 h (2D até lá).
+- Ficha do imóvel com galeria, dados, entorno, sol, localização em 3 níveis, CRECI, link de tour/vídeo, WhatsApp e pedido de visita; selo "Vendido/Alugado" por 30 dias.
 - Página SSR por imóvel (SEO + prévia no WhatsApp).
-- Painel: cadastro/edição/status de imóveis, fotos, leads, visitas, perfil, plano.
+- Painel: cadastro/edição/status de imóveis, fotos (marca d'água opcional), leads, visitas, perfil, plano. Painel instalável (PWA) para notificações.
+- Avisos de lead ao corretor por WhatsApp (WhatsMiau, número da plataforma) + e-mail + notificação do navegador.
 - Imobiliária: equipe com assentos e distribuição de leads.
 - Importação XML (VRSync) e CSV; exportação de feed VRSync.
-- IA: texto do anúncio, fotos inteligentes.
-- Cobrança recorrente (Asaas), LGPD, observabilidade.
+- IA: texto do anúncio, fotos inteligentes (com limites da D27).
+- Cobrança recorrente (Asaas), validação de CRECI pelo admin, LGPD, observabilidade.
 
 ### V2
-- Portal regional do ABC opt-in, busca em linguagem natural, buscas salvas e alertas.
-- Comparador, tour 3D/planta, decoração virtual (extra), notificações por WhatsApp Cloud API, assistente.
+- Portal regional do ABC opt-in, sem destaque pago; busca em linguagem natural; buscas salvas e alertas.
+- Empreendimentos/lançamentos (unidades, tabela de preços, estágio da obra) com importação DWV/Órulo.
+- Comparador, planta, upload de vídeo próprio, decoração virtual (extra), assistente, Instagram (cartão gerado).
 - Página de bairro/cidade (SEO), estatísticas avançadas para o corretor.
 
 ### Depois
-- Ruído/alagamento, sugestão de preço, rede de parceria entre corretores, app nativo (só se o painel web não bastar).
+- Ruído/alagamento, sugestão de preço, rede de parceria entre corretores, app nativo (só se o PWA não bastar).
+
+### Fora do escopo (não-objetivos)
+- Administração de locação (contratos, repasses, boletos de aluguel, vistorias): domínio de ERPs como Kenlo e Superlógica; integrar, não competir.
+- Financiamento e correspondente bancário.
+- Chatbot que conversa com o visitante no lugar do corretor.
+- Conectar o WhatsApp pessoal do corretor à plataforma (D22).
+- Idiomas além do português do Brasil.
 
 ---
 
 ## 6. Requisitos funcionais
 
 ### 6.1 Vitrine pública
-- **RF-01** [MVP] Cada organização tem vitrine em `nome.terreno.com.br` (domínio a definir) e pode ligar domínio próprio (ex.: `marinatoledo.com.br`) com SSL automático.
+- **RF-01** [MVP] Cada organização tem vitrine em `{slug}.imobiliary.com.br` e pode ligar domínio próprio (ex.: `marinatoledo.com.br`) com SSL automático. A vitrine só fica pública depois que o CRECI é aprovado (RF-90).
 - **RF-02** [MVP] A vitrine abre no mapa 3D enquadrando a carteira do corretor, com a lista sincronizada ao lado (desktop) ou em gaveta (celular).
 - **RF-03** [MVP] Cabeçalho com nome/logo, foto do corretor e **CRECI visível**; clique abre o perfil.
 - **RF-04** [MVP] Lista de imóveis com foto de capa, finalidade, bairro, preço, área, quartos, vagas. Passar o mouse destaca o pin e vice-versa.
 - **RF-05** [MVP] Estados: carregando (esqueleto), vazio ("Nenhum imóvel com esses filtros" + limpar), erro de rede (tentar de novo), foto indisponível.
 - **RF-06** [MVP] Modo demonstração para prospects (dados de exemplo com selo "Exemplo").
-- **RF-07** [MVP] Sem WebGL disponível, a vitrine mostra a lista completa e um mapa estático (imagem) com os pins, e explica em uma linha que o 3D não é suportado no aparelho.
+- **RF-07** [MVP] Sem WebGL 2 disponível, a vitrine mostra a lista completa e as fichas (sem mapa) e avisa em uma linha que o mapa não é suportado no aparelho. (Mapa estático em imagem foi descartado: exigiria renderização de mapa no servidor.)
+- **RF-08** [MVP] Página inicial de vendas do Imobiliary (`imobiliary.com.br`): proposta, vitrine de demonstração, preços públicos (D17), cadastro.
 
 ### 6.2 Página do imóvel e compartilhamento
 - **RF-12** [MVP] Cada imóvel tem URL canônica SSR `/{slug-do-imovel}-{codigo}` com HTML completo, JSON-LD `RealEstateListing`/`Offer` e sitemap por organização.
@@ -189,28 +218,30 @@ Fonte: Reclame Aqui, B2B Stack, G2 (notas oficiais da Reclame Aqui de alguns con
 
 ### 6.4 Ficha do imóvel
 - **RF-30** [MVP] Galeria com miniaturas, tela cheia, setas e teclado; contador; legenda do cômodo (vinda da IA, editável).
-- **RF-31** [MVP] Entorno: até 6 pontos de interesse mais próximos por categoria (estação, escola, saúde, mercado, parque, shopping) com distância em linha reta e tempo a pé estimado, calculados no servidor a partir da coordenada exata (mesmo quando a exibição é aproximada — só a distância é mostrada, arredondada a 100 m nos níveis rua/aproximada).
+- **RF-31** [MVP] Entorno: até 6 pontos de interesse mais próximos por categoria (estação, escola, saúde, mercado, parque, shopping) com distância em linha reta (rótulo curto "linha reta") e tempo a pé estimado, calculados no servidor a partir da coordenada exata. Nos níveis rua/aproximada, as distâncias são arredondadas para múltiplos de 250 m e mostradas no máximo 3 categorias, para impedir que alguém triangule o ponto exato.
 - **RF-32** [MVP] Dados: preço, condomínio, IPTU (anual e mensal), área útil/total, quartos/suítes, banheiros, vagas, andar e pavimentos, ano, aceita pet, mobiliado, características (lista padronizada), código.
 - **RF-33** [MVP] Localização: nível exato → coordenadas e altitude aproximada; nível rua → nome da rua e bairro; nível aproximado → bairro e área no mapa. Botão "Ver localização exata" no nível aproximado/rua dispara o fluxo de contato (RF-53).
 - **RF-34** [MVP] Ações: WhatsApp, pedir visita, compartilhar, girar em volta (desktop).
 - **RF-35** [MVP] Sol: controle de data e hora (padrão agora), posição calculada com `suncalc`; botão "ver o dia inteiro".
-- **RF-36** [V2] Link de tour 3D/vídeo (Matterport, YouTube) e planta.
+- **RF-36** [MVP] Link de tour 3D/vídeo (Matterport, YouTube, Instagram) exibido incorporado quando o serviço permitir e como botão externo quando não permitir. [V2] Planta e upload de vídeo próprio.
 
 ### 6.5 Painel do corretor — imóveis
 - **RF-40** [MVP] Cadastro em etapas: localização → dados → fotos → revisão → publicar. Salva rascunho automaticamente a cada etapa.
 - **RF-41** [MVP] Localização: buscar por CEP (preenche rua/bairro/cidade) e/ou clicar no mapa; o pin encaixa no prédio clicado (Overture). Corretor escolhe o nível de exibição (padrão aproximado) e informa nº de pavimentos/andar.
-- **RF-42** [MVP] Validação: título 10–100 caracteres, preço > 0, área > 0, cidade dentro do ABC, ≥ 5 fotos para exportar a portais (aviso, não bloqueio, para a vitrine).
+- **RF-42** [MVP] Validação: título 10–100 caracteres, preço > 0, área > 0, endereço no Brasil, ≥ 5 fotos para exportar a portais (aviso, não bloqueio, para a vitrine). Imóvel em cidade sem 3D publica normalmente com mapa 2D e dispara a expansão (RF-94).
 - **RF-43** [MVP] Fotos: upload múltiplo direto ao R2 (URL assinada), retomável, até 40 fotos, JPG/PNG/HEIC/WebP até 20 MB; reordenar arrastando; escolher capa; status por foto (enviando, processando, pronta, erro).
 - **RF-44** [MVP] Cadastro completo pelo celular, incluindo fotos da câmera.
-- **RF-45** [MVP] Status: rascunho, publicado, pausado, reservado, vendido/alugado. Vendido/alugado sai da vitrine (ou aparece como "vendido" por 30 dias, opção do corretor). Anúncio sem atualização há 60 dias recebe alerta "confirme se ainda está disponível"; após 90 dias sem confirmação, é pausado (ataca o anúncio-isca).
+- **RF-45** [MVP] Status: rascunho, publicado, pausado, reservado, vendido/alugado. Vendido/alugado fica 30 dias com selo "Vendido"/"Alugado", sem preço e sem botões de contato, e depois sai da vitrine automaticamente (D21). Anúncio sem atualização há 60 dias recebe alerta "confirme se ainda está disponível"; após 90 dias sem confirmação, é pausado (ataca o anúncio-isca).
 - **RF-46** [MVP] Editar, duplicar, excluir (lixeira por 30 dias).
 - **RF-47** [MVP] Importação: arquivo XML (VRSync) ou URL de feed (sincronização diária) e CSV com modelo; relatório de importação com erros por imóvel; imóveis importados entram como rascunho para revisão de localização.
-- **RF-48** [MVP] Exportação: feed VRSync por organização (URL privada) para ZAP/VivaReal; respeita o nível de localização (`displayAddress`).
+- **RF-48** [MVP] Exportação: feed VRSync por organização (URL privada com token) para ZAP/VivaReal. Nível de localização → `displayAddress`: exata = All, rua = Street, aproximada = Neighborhood. O endereço completo é enviado (o portal pede para busca); latitude/longitude só são enviadas no nível exata. Vendidos/alugados e pausados saem do feed na hora.
+- **RF-49** [MVP] Marca d'água opcional (logo da organização no canto, 20% de opacidade), aplicada só nas variantes públicas; a original fica intacta.
 
 ### 6.6 Leads e visitas
 - **RF-50** [MVP] Clique em WhatsApp registra lead (imóvel, origem, UTM, horário) e abre `wa.me/55DDDNUMERO?text=` com mensagem pronta contendo título e link do imóvel.
 - **RF-51** [MVP] Pedido de visita: nome, WhatsApp, dia preferido, período; validação; consentimento LGPD (finalidade clara + checkbox separado e não marcado para marketing).
-- **RF-52** [MVP] Corretor recebe o lead por e-mail e no painel em tempo quase real; resumo diário opcional.
+- **RF-52** [MVP] Aviso de lead ao corretor em até 1 minuto: mensagem no WhatsApp do corretor enviada do número da plataforma via WhatsMiau (nome do interessado, imóvel, link para o painel), + e-mail + notificação do navegador (painel PWA). Se o envio pelo WhatsApp falhar ou a sessão cair, o e-mail e a notificação continuam e o admin é alertado. Resumo diário opcional.
+- **RF-57** [MVP] O envio de WhatsApp passa por uma interface própria (`NotificationChannel`) com implementação WhatsMiau; trocar para a Cloud API oficial é uma nova implementação, sem mudar o resto do sistema. O número da plataforma envia só mensagens transacionais para corretores cadastrados que aceitaram receber (opt-in no cadastro), com limite de taxa.
 - **RF-53** [MVP] "Ver localização exata": pede nome e WhatsApp, registra o lead com data/hora e então libera as coordenadas daquele imóvel para aquele visitante (token na sessão). O registro serve de prova de apresentação.
 - **RF-54** [MVP] Painel de leads: lista com status (novo, em atendimento, visita marcada, perdido, fechado), notas, filtro por imóvel e origem; exportar CSV.
 - **RF-55** [MVP] Agenda de visitas simples com confirmação por link.
@@ -235,16 +266,18 @@ Fonte: Reclame Aqui, B2B Stack, G2 (notas oficiais da Reclame Aqui de alguns con
 - **RF-78** [V2] Decoração virtual (extra pago), com selo "imagem ilustrativa" gravado na foto e original sempre disponível.
 
 ### 6.10 Plano, cobrança e conta
-- **RF-80** [MVP] Teste grátis de 14 dias sem cartão; depois plano mensal (preço a definir — seção 17).
+- **RF-80** [MVP] Teste grátis de 14 dias sem cartão, contados a partir da aprovação do CRECI; depois plano mensal (Corretor R$ 149; Imobiliária R$ 109 por assento, mínimo 2).
 - **RF-81** [MVP] Pagamento por Pix, boleto ou cartão recorrente (Asaas); NFS-e automática; extrato e segunda via no painel.
 - **RF-82** [MVP] Cancelamento em 2 cliques, sem multa; exportação completa (imóveis em XML/CSV + fotos em ZIP + leads em CSV) disponível por 90 dias após cancelar.
 - **RF-83** [MVP] Inadimplência: aviso em D+1, D+5; vitrine pausada em D+10 (dados preservados).
 
 ### 6.11 Admin da plataforma
-- **RF-90** [MVP] Lista de organizações, planos, status de pagamento, validação de CRECI.
+- **RF-90** [MVP] Fila de validação de CRECI: dados informados, link direto para a busca pública de corretores do CRECI da UF, botões aprovar/recusar com motivo. Meta: até 1 dia útil. Lista de organizações, planos e status de pagamento.
 - **RF-91** [MVP] Acesso de suporte à conta do cliente somente com consentimento e registro em log de auditoria.
 - **RF-92** [MVP] Moderação: denúncia de anúncio pelo visitante ("anúncio indisponível", "informação errada", "suspeita de golpe").
-- **RF-93** [MVP] Painel do pipeline do mapa (versão dos tiles publicada, data dos dados).
+- **RF-93** [MVP] Painel do pipeline do mapa (versão dos tiles publicada, data dos dados, municípios cobertos, fila de expansão).
+- **RF-94** [MVP] Expansão do 3D: ao publicar o primeiro imóvel num município sem cobertura, o sistema enfileira o município (código IBGE). Um job gera os tiles daquele município (base, prédios, relevo, POIs) e publica em até 24 h; no máximo 10 municípios novos por dia (excedente fica na fila, com aviso ao corretor). O imóvel aparece em mapa 2D até lá.
+- **RF-95** [MVP] Status da sessão do WhatsMiau no admin (conectado/desconectado) com alerta por e-mail ao admin quando cair.
 
 ---
 
@@ -262,13 +295,13 @@ Fonte: Reclame Aqui, B2B Stack, G2 (notas oficiais da Reclame Aqui de alguns con
 2. Filtra (ex.: locação, 2+ quartos, Santo André).
 3. Clica em pin/card → ficha → mesmo fluxo de contato.
 
-### 7.3 Corretor: primeiro acesso (onboarding ≤ 15 min)
-1. Cadastro: nome, e-mail, WhatsApp, CRECI (F/J) e UF → verificação de e-mail.
+### 7.3 Corretor: primeiro acesso (onboarding ≤ 15 min de trabalho + até 1 dia útil de validação)
+1. Cadastro: nome, e-mail, WhatsApp (com opt-in para receber avisos de lead), CRECI (F/J) e UF → verificação de e-mail.
 2. Escolhe o endereço da vitrine (subdomínio).
-3. Importa carteira (XML/URL/CSV) ou cadastra o primeiro imóvel.
+3. Enquanto o CRECI é validado, já pode importar carteira (XML/URL/CSV) ou cadastrar imóveis; tudo fica em rascunho e a vitrine mostra "em validação" só para ele.
 4. Revisa a localização dos importados no mapa (fila "precisa de localização").
-5. Publica → recebe o link pronto para WhatsApp e um cartão para Instagram.
-6. Teste de 14 dias corre; no D10 é convidado a escolher pagamento.
+5. CRECI aprovado → recebe WhatsApp e e-mail; publica → recebe o link pronto para WhatsApp.
+6. Teste de 14 dias começa na aprovação; no D10 é convidado a escolher pagamento. CRECI recusado → e-mail com o motivo e como corrigir.
 
 ### 7.4 Corretor: cadastrar imóvel (≤ 5 min)
 1. "Novo imóvel" → busca CEP ou clica no mapa → pin encaixa no prédio → escolhe nível de localização e pavimentos.
@@ -278,7 +311,7 @@ Fonte: Reclame Aqui, B2B Stack, G2 (notas oficiais da Reclame Aqui de alguns con
 5. Revisão com prévia da ficha → publicar → link copiado.
 
 ### 7.5 Corretor: atender lead
-1. Recebe e-mail/notificação "Novo lead: Apartamento Centro".
+1. Recebe no WhatsApp, vindo do número do Imobiliary: "Novo interessado em Apartamento Centro: Ana, (11) 9…. Abrir: link". Também recebe e-mail e notificação do navegador.
 2. Abre o painel → vê origem e histórico → muda status → registra nota.
 3. Marca visita → visitante recebe link de confirmação.
 
@@ -297,6 +330,7 @@ Fonte: Reclame Aqui, B2B Stack, G2 (notas oficiais da Reclame Aqui de alguns con
 
 | # | Tela | Desktop | Celular | Fase |
 |---|---|---|---|---|
+| T0 | Site de vendas do Imobiliary (proposta, demonstração, preços, cadastro) | Página longa | Página longa | MVP |
 | T1 | Vitrine (mapa + lista) | Lista à esquerda, controles à direita | Mapa + gaveta inferior com cards em carrossel | MVP |
 | T2 | Ficha do imóvel | Painel à direita (460 px) | Gaveta ocupando 60% inferior | MVP |
 | T3 | Galeria em tela cheia | Setas + teclado | Deslizar | MVP |
@@ -315,7 +349,7 @@ Fonte: Reclame Aqui, B2B Stack, G2 (notas oficiais da Reclame Aqui de alguns con
 | T16 | Painel — equipe (imobiliária) | | | MVP |
 | T17 | Painel — plano, pagamento, extrato, cancelar, exportar | | | MVP |
 | T18 | Painel — domínio próprio (instruções DNS + status) | | | MVP |
-| T19 | Admin da plataforma | | | MVP |
+| T19 | Admin da plataforma (fila de CRECI, organizações, cobertura do mapa, sessão do WhatsApp, denúncias) | | | MVP |
 | T20 | Política de privacidade, termos, página de exclusão de dados | | | MVP |
 | T21 | Portal regional do ABC | | | V2 |
 
@@ -327,19 +361,23 @@ Visual: guia Samara adaptado (DESIGN.md): fundo #fefefe, cards brancos, painéis
 ## 9. Mapa: arquitetura, visual e performance
 
 ### 9.1 Área e dados
-- Área: 7 municípios (Santo André, São Bernardo do Campo, São Caetano do Sul, Diadema, Mauá, Ribeirão Pires, Rio Grande da Serra), ~830 km², recorte pelos limites IBGE com margem de 2 km.
-- Cobertura atual do OSM (contagem de `way["building"]` em 02/12/2026): Santo André 12.403; Mauá 4.676; São Caetano 2.751; Ribeirão Pires 2.376; Rio Grande da Serra 613; Diadema 528; São Bernardo não confirmado. Por isso os contornos vêm do Overture (D2).
+- Área inicial: 7 municípios (Santo André, São Bernardo do Campo, São Caetano do Sul, Diadema, Mauá, Ribeirão Pires, Rio Grande da Serra), ~830 km², recorte pelos limites IBGE com margem de 2 km.
+- Expansão (D19, RF-94): qualquer município do Brasil entra como um "pacote" próprio de tiles quando recebe o primeiro imóvel. O cliente carrega os pacotes dos municípios presentes na carteira; o estilo do mapa referencia uma fonte por pacote.
+- Cobertura atual do OSM (contagem de `way["building"]` em 02/12/2026): Santo André 12.403; Mauá 4.676; São Caetano 2.751; Ribeirão Pires 2.376; Rio Grande da Serra 613; Diadema 528; São Bernardo sem resposta da consulta. Por isso os contornos vêm do Overture (D2), o que torna a contagem do OSM irrelevante para o produto.
 
-### 9.2 Pipeline de dados (lote mensal, fora do app)
-Roda em GitHub Actions (runner com Java e Python) e publica no R2.
+### 9.2 Pipeline de dados (fora do app)
+Roda em GitHub Actions (runner com Java e Python) e publica no R2. Dois gatilhos:
+- **Mensal:** atualiza todos os municípios cobertos.
+- **Expansão:** um Worker consome a fila de municípios novos (RF-94) e dispara o workflow via API do GitHub (`workflow_dispatch`) com o código IBGE; no máximo 10 por dia.
 
-1. **Base OSM:** baixar extrato Sudeste da Geofabrik (~825 MB) → `osmium extract` com o polígono do ABC.
+Passos por município (pacote = `{codigo_ibge}`):
+1. **Base OSM:** extrato Brasil da Geofabrik (~2,0 GB, cacheado no runner por mês) → `osmium extract` com o polígono IBGE do município + 2 km.
 2. **Prédios:** consultar Overture Maps Buildings (Parquet público) com DuckDB, recortado ao polígono. Altura = `height` do OSM/Overture → senão `building:levels` × 3,1 m → senão padrão por classe (casa 6 m, residencial 18 m, comercial 8 m, industrial 10 m, garagem 3 m).
-3. **Relevo:** ANADEM v1 (modelo de terreno de 30 m, sem viés de vegetação; licença formal a confirmar) ou Copernicus GLO-30 como alternativa → `gdalwarp` para EPSG:3857 → codificação Terrarium (PNG/WebP) z8–z14 → `abc-dem.pmtiles`.
-4. **Tiles vetoriais:** Planetiler com perfil próprio → `abc-base.pmtiles` (ruas com nome e classe, água, áreas verdes, ferrovia, rótulos) e `abc-predios.pmtiles` (contorno + `render_height` + `id`).
+3. **Relevo:** ANADEM v1 (30 m, modelo de terreno sem viés de vegetação, CC BY 4.0 segundo o OpenTopography; D26), Copernicus GLO-30 como reserva → `gdalwarp` para EPSG:3857 → codificação Terrarium (WebP) z8–z14 → `{ibge}-dem.pmtiles`.
+4. **Tiles vetoriais:** Planetiler com perfil próprio → `{ibge}-base.pmtiles` (ruas com nome e classe, água, áreas verdes, ferrovia, rótulos) e `{ibge}-predios.pmtiles` (contorno + `render_height` + `id`).
 5. **Pontos de interesse:** do OSM (estações, escolas, saúde, mercados, parques, shoppings) → tabela `poi` no Postgres (para distâncias) + camada de rótulos nos tiles.
-6. **Árvores:** pontos `natural=tree` do OSM + amostragem em áreas verdes → `abc-arvores.pmtiles` (pontos), usados só pela camada three.js.
-7. **Publicação versionada:** arquivos com hash no nome (`abc-predios.2026-12.pmtiles`), troca atômica do `style.json`; versão anterior fica 30 dias.
+6. **Árvores:** pontos `natural=tree` do OSM + amostragem em áreas verdes → `{ibge}-arvores.pmtiles` (pontos), usados só pela camada three.js.
+7. **Publicação versionada:** arquivos com versão no nome (`3547809-predios.2026-12.pmtiles`), manifesto `coverage.json` com municípios e versões, troca atômica; versão anterior fica 30 dias. Ao concluir, atualiza a tabela `municipality_coverage` e avisa os corretores com imóveis em 2D naquele município.
 8. **Atribuição na tela:** © OpenStreetMap contributors (ODbL), Overture Maps, Copernicus/ANADEM, conforme licenças.
 
 Tamanho estimado: dezenas a poucas centenas de MB no total (estimativa; medir no primeiro build).
@@ -347,21 +385,29 @@ Tamanho estimado: dezenas a poucas centenas de MB no total (estimativa; medir no
 ### 9.3 Camadas no cliente
 | Camada | Tecnologia | Fonte | Zoom | Desktop | Celular |
 |---|---|---|---|---|---|
-| Relevo | MapLibre `raster-dem` + `terrain` | `abc-dem.pmtiles` | 8–14 | exagero 1,4 | exagero 1,2 |
-| Base (quadras, água, verde) | MapLibre `fill` | `abc-base` | 8+ | ✓ | ✓ |
-| Ruas | MapLibre `line` (casing + preenchimento) | `abc-base` | 10+ | ✓ | ✓ |
-| Prédios | MapLibre `fill-extrusion` (cor quase branca, gradiente vertical, cantos arredondados) | `abc-predios` | 14+ (15+ no celular) | ✓ | ✓ |
-| Rótulos de rua e POI | MapLibre `symbol` | `abc-base` | 14+ | ✓ | ✓ (menos) |
+| Relevo | MapLibre `raster-dem` + `terrain` | `{ibge}-dem.pmtiles` | 8–14 | exagero 1,4 | exagero 1,2 |
+| Base (quadras, água, verde) | MapLibre `fill` | `{ibge}-base` | 8+ | ✓ | ✓ |
+| Ruas | MapLibre `line` (casing + preenchimento) | `{ibge}-base` | 10+ | ✓ | ✓ |
+| Prédios | MapLibre `fill-extrusion` (cor quase branca, gradiente vertical, cantos arredondados) | `{ibge}-predios` | 14+ (15+ no celular) | ✓ | ✓ |
+| Rótulos de rua e POI | MapLibre `symbol` | `{ibge}-base` | 14+ | ✓ | ✓ (menos) |
 | Imóveis (pins e grupos) | MapLibre `symbol` com fonte GeoJSON agrupada | API | todos | ✓ | ✓ |
 | Imóvel selecionado | Marcador HTML + destaque do volume | API | — | ✓ | ✓ |
 | Camada de beleza no foco | three.js em `CustomLayerInterface` | prédios do viewport + árvores + GLB | 15+ | ✓ | ✗ |
 
 ### 9.4 Camada de beleza (three.js, só desktop)
 - Ativa quando zoom ≥ 15 e a câmera está parada ou lenta; desativa ao afastar (economia).
-- Reconstrói em um Web Worker as malhas dos prédios do viewport (raio ~500 m) a partir das features já carregadas pelo MapLibre (`querySourceFeatures`) e esconde a `fill-extrusion` nesse raio para não duplicar.
+- Reconstrói em um Web Worker as malhas dos prédios do viewport (raio ~500 m) a partir das features já carregadas pelo MapLibre (`querySourceFeatures`). Para não duplicar, os prédios dentro do raio recebem `feature-state { foco: true }` e a `fill-extrusion` usa `fill-extrusion-height` = 0 para eles (expressão com `feature-state`); fora do foco, nada muda. Validar na prova técnica da semana 1; plano B: desligar a `fill-extrusion` inteira em zoom ≥ 16 e renderizar só pela camada three.js.
 - Luz direcional com sombras (posição do sol via `suncalc`, data/hora da ficha), luz hemisférica suave, oclusão de ambiente (SSAO/N8AO, desligável por qualidade), névoa leve.
-- Árvores instanciadas (`InstancedMesh`, copa + tronco) a partir de `abc-arvores`.
-- Marcos (Paço Municipal de Santo André, estações, shoppings, igrejas principais) modelados no Blender, exportados em glTF com compressão Meshopt e texturas KTX2; carregados sob demanda por proximidade.
+- Árvores instanciadas (`InstancedMesh`, copa + tronco) a partir de `{ibge}-arvores`.
+- Marcos modelados no Blender (D30), exportados em glTF com compressão Meshopt e texturas KTX2, carregados sob demanda por proximidade. Lista do MVP (2 por cidade):
+  - Santo André: Paço Municipal; Estação Prefeito Celso Daniel–Santo André.
+  - São Bernardo do Campo: Paço Municipal; Igreja Matriz da Boa Viagem.
+  - São Caetano do Sul: Estação São Caetano do Sul; Espaço Verde Chico Mendes (portal/edificação principal).
+  - Diadema: Paço Municipal; Estação/Terminal Diadema.
+  - Mauá: Paço Municipal; Estação Mauá.
+  - Ribeirão Pires: Estação Ribeirão Pires; Complexo Ayrton Senna (Represa Billings).
+  - Rio Grande da Serra: Estação Rio Grande da Serra; Igreja Matriz de Rio Grande da Serra.
+  - Substituição de qualquer item é livre se faltar referência fotográfica; o número (14) é o compromisso.
 - Imóvel selecionado com volume destacado (azul claro + contorno azul), pulso suave.
 - Qualidade adaptativa: mede o tempo de quadro; se a média passa de 22 ms por 2 s, reduz em ordem: SSAO → resolução de sombra → árvores → desativa a camada.
 - Risco: sincronização de câmera e relevo depende dos ganchos de camada customizada do MapLibre (relevo nesses ganchos é experimental, v6.13+). Mitigação: prova técnica na semana 1 (seção 19).
@@ -413,8 +459,10 @@ Medição contínua: Web Vitals reais (RUM) via PostHog; teste de carga do mapa 
 | Domínios de clientes | Cloudflare for SaaS (custom hostnames) | 100 incluídos, depois US$ 0,10/hostname |
 | E-mail | Resend | Transacional |
 | Pagamentos | Asaas (assinaturas, Pix, boleto, cartão, NFS-e, webhooks) | |
-| IA | API Anthropic (modelos Claude: Haiku para volume, Sonnet para casos difíceis) | Preços a confirmar na página oficial |
-| Observabilidade | Sentry (erros), PostHog (produto + Web Vitals), Workers Logs | |
+| IA | API Anthropic (modelos Claude: Haiku para volume, Sonnet para casos difíceis) | Custo controlado pelo teto D27; preços conferidos na tarefa P4 |
+| Observabilidade | Sentry (erros), PostHog (produto + Web Vitals; sem cookies nas vitrines, D28), Workers Logs | |
+| Avisos por WhatsApp | WhatsMiau (API hospedada, compatível em parte com Evolution API) atrás da interface `NotificationChannel` | Não oficial; plano B Cloud API (D22) |
+| Notificações do navegador | Web Push (painel PWA com service worker) | Reserva do WhatsApp |
 | Pipeline do mapa | GitHub Actions: osmium, DuckDB, Planetiler, GDAL | Mensal |
 | Modelagem 3D | Blender (via MCP quando útil) → glTF + gltfpack (Meshopt) + KTX2 | Marcos e kit de peças |
 
@@ -433,13 +481,15 @@ flowchart LR
   Q --> WK[Workers consumidores<br/>IA, importação, feed, e-mail]
   WK --> AI[API Anthropic]
   WK --> RS[Resend]
+  WK --> WM[WhatsMiau<br/>número da plataforma]
+  WK --> GHA
   WK --> DB
   W <--> AS[Asaas<br/>webhooks]
-  GH[GitHub Actions<br/>pipeline mensal] --> R2
+  GHA[GitHub Actions<br/>pipeline mensal + expansão] --> R2
 ```
 
 ### 10.3 Multi-tenancy
-- Resolução da organização pelo `Host` em middleware: subdomínio (`*.terreno.com.br`, rota wildcard no Worker) ou domínio próprio (tabela `domain` → organização; certificado pelo Cloudflare for SaaS).
+- Resolução da organização pelo `Host` em middleware: subdomínio (`*.imobiliary.com.br`, rota wildcard no Worker) ou domínio próprio (tabela `domain` → organização; certificado pelo Cloudflare for SaaS).
 - Toda consulta roda com `app.org_id` definido na sessão do Postgres; RLS bloqueia acesso cruzado mesmo com bug na aplicação.
 - Páginas públicas cacheadas no edge com chave por host; invalidação por organização ao publicar/editar (`purge by tag`).
 
@@ -482,6 +532,10 @@ docs/               PRD, DESIGN, decisões (ADR)
 | `subscription` / `invoice` | asaas_id, plano, assentos, status, valor, vencimento | Espelho do Asaas |
 | `audit_log` | org_id, ator_id, acao, alvo, dados (jsonb), ip_hash, criado_em | Suporte e LGPD |
 | `report` | listing_id, motivo, detalhe, status | Moderação |
+| `municipality_coverage` | codigo_ibge, nome, uf, status (fila/gerando/publicado/erro), versao, publicado_em | Expansão do 3D (RF-94) |
+| `notification` | org_id, user_id, canal (whatsapp/email/push), tipo, status, tentativas, erro, enviado_em | Avisos e reservas (RF-52) |
+| `push_subscription` | user_id, endpoint, chaves, criado_em | Web Push |
+| `creci_review` | org_id, revisor_id, decisao, motivo, criado_em | Validação (RF-90) |
 
 ### 11.2 Índices e consultas
 - GiST em `listing.geom`, `listing.geom_publica`, `poi.geom`, `neighborhood.geom`.
@@ -492,7 +546,7 @@ docs/               PRD, DESIGN, decisões (ADR)
 ### 11.3 Segurança no banco
 - RLS em todas as tabelas com `org_id`; papel da aplicação sem `BYPASSRLS`.
 - `geom` e campos de endereço exato só em views/funções que checam nível de localização ou desbloqueio.
-- Backups: point-in-time do Neon (janela conforme plano, a confirmar) + dump diário no R2 com retenção de 30 dias.
+- Backups: dump diário (`pg_dump`) no R2 com retenção de 30 dias é a garantia oficial de RPO (RNF-11); a restauração instantânea do Neon é um bônus, não um requisito.
 
 ---
 
@@ -510,11 +564,13 @@ docs/               PRD, DESIGN, decisões (ADR)
 | R2 (fotos ~45 GB + tiles) | 1–10 | Sem custo de banda |
 | Cloudflare Images | 0–20 | ~5 mil transformações únicas grátis, depois US$ 0,50/mil (estimativa de ~37 mil/mês) |
 | Cloudflare for SaaS | 0–20 | 100 domínios incluídos, depois US$ 0,10 cada |
-| Neon (SP) | a confirmar | Plano pago a confirmar na página oficial |
+| Neon Launch (SP) | 15–40 | US$ 0,106/hora de processamento, US$ 0,35/GB-mês, sem mínimo; ~US$ 15 em banco pequeno |
+| WhatsMiau | preço não publicado | Exemplos na documentação citam R$ 30–200/mês por faixa de instâncias (ilustração, não tabela oficial); usamos 1 instância |
+| GitHub Actions (pipeline) | 0–10 | Minutos incluídos no plano; expansão limitada a 10 municípios/dia |
 | Resend | 0–20 | |
-| IA (texto + fotos) | 10–50 | Ordem de centavos por anúncio (a confirmar preços) |
+| IA (texto + fotos) | 10–50 | Limitado pelo teto de US$ 3/organização/mês (D27) |
 | Sentry/PostHog | 0–50 | Planos gratuitos no início |
-| **Total** | **~US$ 20–210 + Neon** | |
+| **Total** | **~US$ 35–260 + WhatsMiau** | |
 
 Preços consultados em 02/12/2026 nas páginas oficiais; revisar antes de contratar.
 
@@ -525,12 +581,15 @@ Preços consultados em 02/12/2026 nas páginas oficiais; revisar antes de contra
 | Integração | Uso | Fase | Observações |
 |---|---|---|---|
 | WhatsApp (`wa.me`) | Contato do visitante | MVP | Sem custo; registrar lead antes de redirecionar |
-| WhatsApp Cloud API | Notificar corretor/visitante (visita confirmada) | V2 | Cobrança por mensagem por categoria; 1.000 de serviço grátis/mês por número (regras de out/2026) |
-| ViaCEP / BrasilAPI | CEP → endereço | MVP | Limites a confirmar; cache no banco |
+| WhatsMiau | Avisar o corretor de lead novo, CRECI aprovado, visita marcada | MVP | Não oficial (sessão tipo WhatsApp Web, QR Code); só número da plataforma; webhooks sem assinatura HMAC → validar por segredo em header; monitorar `connection.update` |
+| WhatsApp Cloud API | Plano B do WhatsMiau | Pronto para ativar | Cobrança por mensagem por categoria (utility ~US$ 0,007 no Brasil segundo pesquisa; conferir o rate card no dia da ativação) |
+| GitHub API | Disparar a expansão do 3D (`workflow_dispatch`) | MVP | Token com escopo mínimo |
+| Busca pública de corretores do CRECI | Validação manual no admin | MVP | Sem API conhecida; link direto |
+| BrasilAPI (principal) / ViaCEP (reserva) | CEP → endereço | MVP | Volume baixo (só no cadastro); cache de CEP no banco; falha das duas → preenchimento manual |
 | Geocodificação | Endereço → coordenada para imóveis importados sem lat/long | MVP | Nominatim (máx. 1 req/s, cache obrigatório) para importação em lote lenta; Google Geocoding (US$ 5/mil, 10 mil grátis/mês) como alternativa; o corretor sempre confirma o pin |
 | Grupo OLX (ZAP/VivaReal) | Exportar feed VRSync | MVP | Especificação em developers.grupozap.com; validar com o canal de parceiros |
-| Imovelweb | Exportar feed (OpenNavent) | V2 | Formato a confirmar |
-| Importação de CRMs | XML VRSync / CSV | MVP | Kenlo, Jetimob, Tecimob exportam XML para portais (a confirmar caso a caso) |
+| Imovelweb | Exportar feed (OpenNavent) | V2 | Especificação a obter com o portal no início da V2 |
+| Importação de CRMs | XML VRSync / CSV | MVP | CRMs integram com portais via XML; variações testadas com arquivos reais (tarefa P3) |
 | Asaas | Assinaturas e NFS-e | MVP | Webhooks idempotentes |
 | Resend | E-mails transacionais | MVP | Domínio com SPF/DKIM/DMARC |
 | Instagram | Cartão do imóvel (imagem 1080×1350 gerada) | V2 | Sem API de publicação no MVP |
@@ -577,7 +636,7 @@ Regras gerais:
 - **RNF-25** Log de auditoria para acesso de suporte, exportações e exclusões.
 
 ### LGPD
-- **RNF-30** Corretor/imobiliária = controlador dos dados de leads; plataforma = operador. Contrato de operador (DPA) no aceite dos termos; lista pública de suboperadores (Cloudflare, Neon, Resend, Asaas, Anthropic, Sentry, PostHog — DPAs a confirmar um a um).
+- **RNF-30** Corretor/imobiliária = controlador dos dados de leads; plataforma = operador. Contrato de operador (DPA) no aceite dos termos; lista pública de suboperadores (Cloudflare, Neon, Resend, Asaas, Anthropic, Sentry, PostHog, WhatsMiau); os DPAs de cada um são reunidos na tarefa P2.
 - **RNF-31** Consentimento registrado com data, versão do texto e finalidade; marketing com opt-in separado.
 - **RNF-32** Direitos do titular: acesso, correção, exclusão e portabilidade via página própria e via painel do corretor.
 - **RNF-33** Retenção: leads apagados 24 meses após o último contato (configurável pelo controlador); logs técnicos 90 dias.
@@ -594,7 +653,14 @@ Regras gerais:
 - **RNF-52** Teste de performance do mapa em aparelho físico de referência a cada release.
 
 ### Suporte
-- **RNF-60** Chat no painel; primeira resposta em até 4 h úteis; base de ajuda em português.
+- **RNF-60** Chat no painel; primeira resposta em até 1 dia útil (D24); base de ajuda em português.
+
+### Compatibilidade
+- **RNF-70** Navegadores: Chrome, Edge, Firefox e Safari nas duas últimas versões; Android 10+ e iOS 16+. WebGL 2 obrigatório para o mapa (sem ele, RF-07).
+- **RNF-71** Idioma: português do Brasil; moeda BRL; datas no fuso America/Sao_Paulo.
+
+### Análise de uso
+- **RNF-72** Vitrines públicas sem cookies de análise (D28); eventos agregados por organização; nenhuma ferramenta de rastreamento de terceiros (pixels de anúncio) no MVP.
 
 ---
 
@@ -608,18 +674,21 @@ Regras gerais:
 | Dados abertos | ODbL (OSM), licenças Overture, Copernicus/ANADEM | Atribuição visível no mapa; dados derivados publicados conforme ODbL quando aplicável (avaliar com jurídico) |
 | Fotos | Direito autoral | Termos: o corretor declara ter direito sobre as fotos enviadas |
 | Nota fiscal | NFS-e municipal | Emissão via Asaas |
+| Termos do WhatsApp | Integrações não oficiais podem levar ao bloqueio do número | Só número da plataforma, só mensagens transacionais com opt-in, baixo volume; plano B Cloud API (D22, RF-57) |
+| Decoração virtual (V2) | CDC; referência: Califórnia AB 723 | Selo gravado + original disponível (RF-78) |
 
 ---
 
-## 17. Planos e preços (proposta para validar com clientes)
+## 17. Planos e preços (decididos — D17)
 
-| Plano | Para | Preço proposto (a validar) | Inclui |
+| Plano | Para | Preço | Inclui |
 |---|---|---|---|
-| Corretor | Autônomo, 1 assento | R$ 129–149/mês | Vitrine 3D, imóveis ilimitados, domínio próprio, leads, importação/exportação, IA de texto e fotos (limite justo) |
-| Imobiliária | 2+ assentos | R$ 99–119/assento/mês (mínimo 2) | Tudo do Corretor + equipe, distribuição de leads, painel do admin |
-| Extras | Qualquer plano | por uso | Decoração virtual (por foto), WhatsApp Cloud API (V2) |
+| Corretor | Autônomo, 1 assento | **R$ 149/mês** | Vitrine 3D, imóveis ilimitados, qualquer cidade (D19), domínio próprio, leads com aviso no WhatsApp, importação/exportação, IA (100 textos/mês + fotos, D27) |
+| Imobiliária | 2+ assentos | **R$ 109 por assento/mês (mínimo 2)** | Tudo do Corretor + equipe, distribuição de leads, painel do admin; limites de IA por assento |
+| Plano anual | Qualquer | 2 meses grátis (pagamento à vista ou em 12× no cartão) | Mesmo conteúdo |
+| Extras [V2] | Qualquer plano | por uso, preço publicado antes do lançamento do recurso | Decoração virtual (por foto), upload de vídeo próprio |
 
-Princípios (D9): sem fidelidade, sem taxa de implantação, preço público, cancelamento no painel, desconto no anual opcional.
+Princípios (D9): sem fidelidade, sem taxa de implantação, preço público, cancelamento no painel. Reajuste anual pelo IPCA, avisado com 30 dias.
 Referência de mercado: Tecimob R$ 129,90/mês (+ R$ 19,90 por corretor), Imobzi a partir de R$ 129, ImobiBrasil a partir de R$ 54,99, Loft com plano gratuito para autônomo.
 
 ---
@@ -637,11 +706,16 @@ Referência de mercado: Tecimob R$ 129,90/mês (+ R$ 19,90 por corretor), Imobzi
 | Mudança de preço de fornecedores (IA, Images, Neon) | Média | Baixo | Custos monitorados por `ai_job`; código portátil (Postgres puro, Drizzle) |
 | Licença do ANADEM/Topodata não formalizada | Média | Baixo | Usar Copernicus GLO-30 (licença clara, atribuição) se ANADEM não confirmar |
 | TanStack Start com ecossistema menor | Baixa | Médio | Padrões simples (middleware por Host, satori para OG); contribuição/issue upstream |
-| Validação de CRECI sem API | Média | Médio | Checagem manual na moderação nas primeiras contas |
+| Validação de CRECI sem API | Certa | Médio | Fila no admin com prazo de 1 dia útil (D24); rever processo acima de 30 cadastros/semana |
+| Número do WhatsMiau bloqueado pelo WhatsApp | Média | Médio | Avisos também por e-mail e push; alerta ao admin; troca para Cloud API sem mudar o sistema (RF-57); nunca usar o número do corretor |
+| Expansão de municípios gera custo e fila longa | Baixa | Médio | Limite de 10 municípios/dia; métrica de custo por município; prioridade por número de imóveis na fila |
+| Gargalo humano do fundador (CRECI + suporte) | Média | Médio | Base de ajuda, respostas prontas, contratar apoio ao passar de 150 contas |
 
 ---
 
-## 19. Plano de entrega (MVP em ~14 semanas, 1–2 devs)
+## 19. Plano de entrega (MVP em ~15 semanas, 1–2 devs)
+
+Acréscimos em relação à versão 1.0 do PRD: expansão do 3D por município (+3 dias), avisos por WhatsApp com reserva e PWA (+2 dias), link de tour/vídeo, selo de vendido, marca d'água e site de vendas (+2 dias). Encaixados nas semanas abaixo e na semana 15.
 
 | Semanas | Entrega | Critério de aceite |
 |---|---|---|
@@ -656,22 +730,40 @@ Referência de mercado: Tecimob R$ 129,90/mês (+ R$ 19,90 por corretor), Imobzi
 | 10–11 | Importação XML/CSV, exportação VRSync | Importar carteira de teste de 200 imóveis |
 | 11–12 | IA: texto e fotos | Avaliação com 50 imóveis aprovada |
 | 12–13 | Cobrança Asaas, domínios próprios, admin, LGPD (páginas e fluxos) | Ciclo de assinatura completo em sandbox |
-| 13–14 | Camada de beleza final (marcos Blender, árvores), polimento, testes de performance, beta com 10 corretores | Metas de performance e NPS do beta |
+| 13–14 | Camada de beleza final (14 marcos Blender, árvores), polimento, testes de performance | Metas de performance |
+| 14 | Expansão do 3D por município (fila, workflow, manifesto) | Município novo publicado em < 24 h em teste |
+| 15 | Avisos por WhatsApp (WhatsMiau) + push + reservas; site de vendas; beta com 10 corretores do ABC | Aviso de lead em < 1 min; NPS do beta |
 
 ---
 
 ## 20. Questões em aberto
 
-1. Nome definitivo e domínio do produto (`terreno.com.br` é provisório).
-2. Preço final dos planos (validar com 10–15 corretores do ABC).
-3. Licenciar a fonte Regola ou manter Plus Jakarta Sans.
-4. Plano e preço do Neon em São Paulo; janela de point-in-time.
-5. Existe API pública para validar CRECI-SP?
-6. Formato exato do XML exportado por Kenlo, Jetimob e Tecimob (conseguir arquivos de exemplo de clientes).
-7. Licença formal do ANADEM (senão, Copernicus GLO-30).
-8. Lista de marcos a modelar no Blender por cidade (proposta: 2–3 por cidade no MVP).
-9. Preços atuais das APIs de IA a usar (conferir na página oficial antes de fechar o limite justo do plano).
-10. Política de exibição de "vendido" (30 dias com selo ou remoção imediata) como padrão.
+**Nenhuma decisão de produto ou engenharia em aberto.** As 10 questões da versão 1.0 foram fechadas assim:
+
+| # | Questão (v1.0) | Fechamento |
+|---|---|---|
+| 1 | Nome e domínio | Imobiliary, `imobiliary.com.br` (D16) |
+| 2 | Preço | R$ 149 / R$ 109 por assento (D17) |
+| 3 | Fonte | Plus Jakarta Sans (D18) |
+| 4 | Neon em SP | Plano Launch em `aws-sa-east-1`, sem mínimo (D6, seção 12) |
+| 5 | API do CRECI | Não existe API conhecida; validação manual pelo admin (D24, RF-90) |
+| 6 | XML dos CRMs | Importador VRSync tolerante + CSV (D15); variações tratadas na tarefa P3 |
+| 7 | Licença do ANADEM | CC BY 4.0 (OpenTopography); Copernicus como reserva (D26) |
+| 8 | Marcos 3D | 14, lista na seção 9.4 (D30) |
+| 9 | Preço da IA | Teto de gasto por organização em vez de depender de preço por token (D27) |
+| 10 | Vendido | Selo por 30 dias (D21) |
+
+**Tarefas de preparação** (execução, não decisão; precisam estar feitas antes da data indicada):
+
+| # | Tarefa | Responsável | Até |
+|---|---|---|---|
+| P1 | Verificar e registrar `imobiliary.com.br` (e `.com`); se indisponível, usar `imobiliary.app` sem mudar o nome | Fundador | Semana 1 |
+| P2 | Revisão jurídica de termos de uso, política de privacidade e contrato de operador (DPA); reunir DPAs dos suboperadores (RNF-30), incluindo WhatsMiau | Advogado(a) + fundador | Semana 12 |
+| P3 | Conseguir 3 arquivos XML reais exportados de Kenlo, Jetimob e Tecimob (com clientes beta) para testes do importador | Fundador | Semana 9 |
+| P4 | Conferir na página oficial os preços atuais dos modelos de IA usados e ajustar o teto D27 se necessário | Dev | Semana 11 |
+| P5 | Contratar WhatsMiau, criar a instância com número dedicado da plataforma | Fundador | Semana 13 |
+| P6 | Recrutar 10 corretores do ABC para o beta | Fundador | Semana 12 |
+| P7 | Confirmar a licença do ANADEM na página de download da UFRGS (se divergir, trocar para Copernicus — já previsto) | Dev | Semana 2 |
 
 ---
 
@@ -699,7 +791,12 @@ Infraestrutura
 - Cloudflare for SaaS planos: https://developers.cloudflare.com/cloudflare-for-platforms/cloudflare-for-saas/plans/
 - Cloudflare Images preços: https://developers.cloudflare.com/images/pricing/
 - TanStack Start no Cloudflare: https://developers.cloudflare.com/workers/framework-guides/web-apps/tanstack-start/ — parceria: https://tanstack.com/blog/cloudflare-partnership
-- Neon regiões: https://neon.com/docs/introduction/regions
+- Neon regiões: https://neon.com/docs/introduction/regions — preços: https://neon.com/pricing
+- WhatsMiau: https://whatsmiau.dev/docs — início: https://whatsmiau.dev/docs/getting-started — webhooks: https://whatsmiau.dev/docs/webhooks
+- ANADEM no OpenTopography (licença CC BY 4.0): https://opentopography.org/node/3617 — artigo: https://mdpi.com/2072-4292/16/13/2321
+- CRECI-SP carta de serviços (busca de corretores): https://www.crecisp.gov.br/Files/document/69cb5c9a-ed82-492a-a7c8-911817265ca4_doc01a.pdf
+- Kenlo (integração com 80+ portais): https://www.b2bstack.com.br/product/kenlo
+- Importação de XML ZAP/VivaReal em outro sistema (apresenta.me): https://ajuda.apresenta.me/books/importacoes/page/como-importar-imoveis-de-um-arquivo-xml/export/pdf
 - Asaas preços: https://www.asaas.com/precos-e-taxas
 - Stripe Brasil preços: https://stripe.com/br/pricing
 - WhatsApp Business preços: https://developers.facebook.com/docs/whatsapp/pricing
