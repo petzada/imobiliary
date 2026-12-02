@@ -3,6 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "exports": {
+    "./ai/avaliacao": "./src/ai/avaliacao.ts"
+  },
   "scripts": {
     "dev": "node ../../scripts/with-local-env.mjs wrangler dev --env dev",
     "types": "wrangler types --env dev",

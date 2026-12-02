@@ -5,9 +5,10 @@ import { randomBytes } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { Client, Pool } from 'pg';
 import { createDatabase, type Database } from '../client';
-import { directConnectionString, resolveDatabaseUrl } from '../env';
+import { directConnectionString } from '../env';
 import { generatePassword, loginUrl, saveLogin, type LoginKind } from '../logins';
 import { migrateUp } from '../migrator';
+import { testDatabaseUrl } from './url';
 
 export interface TestDatabaseHandle {
   url: string;
@@ -47,7 +48,7 @@ async function admin(connectionString: string, statement: string) {
 }
 
 export async function createTestDatabase({ migrate = true } = {}): Promise<TestDatabase> {
-  const base = directConnectionString(resolveDatabaseUrl());
+  const base = directConnectionString(await testDatabaseUrl());
   const name = `imobiliary_test_${Date.now().toString(36)}_${randomBytes(4).toString('hex')}`;
   await admin(base, `CREATE DATABASE ${name}`);
   const drop = () => admin(base, `DROP DATABASE IF EXISTS ${name} WITH (FORCE)`);
@@ -73,7 +74,7 @@ export async function createTestDatabase({ migrate = true } = {}): Promise<TestD
 
 async function asOwner<T>(run: (client: Client) => Promise<T>) {
   const client = new Client({
-    connectionString: directConnectionString(resolveDatabaseUrl()),
+    connectionString: directConnectionString(await testDatabaseUrl()),
     connectionTimeoutMillis: 30_000,
   });
   await client.connect();
@@ -86,7 +87,8 @@ async function asOwner<T>(run: (client: Client) => Promise<T>) {
 
 /**
  * Conexão com um login temporário de um papel: é assim que se prova o RLS (o dono do banco o
- * ignora). `pooled` passa pelo pooler em modo transação da `DATABASE_URL`. `close()` apaga o login.
+ * ignora). `pooled` usa o endereço do servidor de teste como está: no Neon, o pooler em modo
+ * transação; o banco local não tem pooler. `close()` apaga o login.
  */
 export async function connectAs(
   databaseUrl: string,
@@ -99,7 +101,7 @@ export async function connectAs(
   const validUntil = new Date(Date.now() + 24 * 60 * 60 * 1000);
   await asOwner((client) => saveLogin(client, { name: role, kind, password, validUntil }));
   const target = new URL(databaseUrl);
-  const server = new URL(pooled ? resolveDatabaseUrl() : databaseUrl);
+  const server = new URL(pooled ? await testDatabaseUrl() : databaseUrl);
   server.pathname = target.pathname;
   if (server.searchParams.get('sslmode') === 'require') {
     server.searchParams.set('sslmode', 'verify-full');

@@ -12,13 +12,16 @@
     "lighthouse": "node --import tsx full/run.mjs lighthouse",
     "mapa": "node --import tsx full/run.mjs mapa",
     "lab:medir": "node lab/medir.mjs",
-    "lab:autoteste": "node lab/autoteste.mjs"
+    "lab:autoteste": "node lab/autoteste.mjs",
+    "ia:avaliar": "tsx ia/avaliar.ts",
+    "ia:avaliar:real": "tsx ia/avaliar.ts --real"
   },
   "dependencies": {
     "playwright": "1.65.1"
   },
   "devDependencies": {
     "@imobiliary/db": "workspace:*",
+    "@imobiliary/jobs": "workspace:*",
     "@imobiliary/shared": "workspace:*",
     "@lhci/cli": "0.16.1",
     "@playwright/test": "1.65.1",

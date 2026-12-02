@@ -1,0 +1,272 @@
+{
+  "f00": {
+    "arquivo": "apps/web/public/demo/fotos/f00.jpg",
+    "sha256": "47fa5d1e41ed7bc5e2f086f90023599fb80ac33ca27a1ddc4290c838cc61b7c8",
+    "largura": 1100,
+    "altura": 760,
+    "comodo": "fachada",
+    "flags": []
+  },
+  "f01": {
+    "arquivo": "apps/web/public/demo/fotos/f01.jpg",
+    "sha256": "810d6ca8d412b52bfe7e9252f44ba61f069f3606feb86eed02d1dcee9b801cab",
+    "largura": 1100,
+    "altura": 760,
+    "comodo": "cozinha",
+    "flags": []
+  },
+  "f02": {
+    "arquivo": "apps/web/public/demo/fotos/f02.jpg",
+    "sha256": "f7c3c2500cad92e7682b2ea69c9ee044b9c3e48f063638e0bad1faa7afc2db33",
+    "largura": 1100,
+    "altura": 760,
+    "comodo": "sala",
+    "flags": []
+  },
+  "f03": {
+    "arquivo": "apps/web/public/demo/fotos/f03.jpg",
+    "sha256": "d9e02a41a05318d3ac50e916bd8d675d55bd3a5af792356995f975116e1741af",
+    "largura": 1100,
+    "altura": 760,
+    "comodo": "sala",
+    "aceitos": ["escritorio"],
+    "flags": []
+  },
+  "f04": {
+    "arquivo": "apps/web/public/demo/fotos/f04.jpg",
+    "sha256": "b1dcd25c3a7a5642d4143954aca41e507b8adb13a6b307e342fa25025b0315ca",
+    "largura": 1100,
+    "altura": 760,
+    "comodo": "quarto",
+    "aceitos": ["suite"],
+    "flags": []
+  },
+  "f06": {
+    "arquivo": "apps/web/public/demo/fotos/f06.jpg",
+    "sha256": "527027d4a7fcdd8039e7f693f0cc020c3299710f3c4b4ee00010e1867de828dc",
+    "largura": 1100,
+    "altura": 760,
+    "comodo": "quarto",
+    "aceitos": ["suite"],
+    "flags": []
+  },
+  "f07": {
+    "arquivo": "apps/web/public/demo/fotos/f07.jpg",
+    "sha256": "cd732088b190356959c08c13b878e26676ab6f788f4f64b349b2e5e5d08af3eb",
+    "largura": 1100,
+    "altura": 760,
+    "comodo": "sala",
+    "aceitos": ["cozinha"],
+    "flags": []
+  },
+  "f08": {
+    "arquivo": "apps/web/public/demo/fotos/f08.jpg",
+    "sha256": "6e67530e5c15958baaea053de027f473702d932a8de0395c49991443345e1926",
+    "largura": 1100,
+    "altura": 760,
+    "comodo": "fachada",
+    "flags": []
+  },
+  "f09": {
+    "arquivo": "apps/web/public/demo/fotos/f09.jpg",
+    "sha256": "23acaaa99d4cd66ad72ef7bbae1385c0082e1916e1745947e9812daffc0256ec",
+    "largura": 1100,
+    "altura": 760,
+    "comodo": "fachada",
+    "flags": []
+  },
+  "f10": {
+    "arquivo": "apps/web/public/demo/fotos/f10.jpg",
+    "sha256": "1225cd563f2f9409e9b82f75492fe8d3cf970073b33b1f507a75eeddf1c83885",
+    "largura": 1100,
+    "altura": 760,
+    "comodo": "banheiro",
+    "flags": []
+  },
+  "f12": {
+    "arquivo": "apps/web/public/demo/fotos/f12.jpg",
+    "sha256": "602e6191f62f9d42e362ae04051ceaafd3ebc55ee9efe4cd18c1b07c220ebfbc",
+    "largura": 1100,
+    "altura": 760,
+    "comodo": "sala",
+    "aceitos": ["vista"],
+    "flags": []
+  },
+  "f15": {
+    "arquivo": "apps/web/public/demo/fotos/f15.jpg",
+    "sha256": "64b8009d70c58548b776e926ebe9108a456a2ba054451c3f827c5042191b006d",
+    "largura": 1100,
+    "altura": 760,
+    "comodo": "fachada",
+    "aceitos": ["quintal"],
+    "flags": []
+  },
+  "f17": {
+    "arquivo": "apps/web/public/demo/fotos/f17.jpg",
+    "sha256": "78292a0680e55352ae8008667ae03e25107fbedc7d1d042ba2406b0b41e15055",
+    "largura": 1100,
+    "altura": 760,
+    "comodo": "fachada",
+    "flags": []
+  },
+  "f18": {
+    "arquivo": "apps/web/public/demo/fotos/f18.jpg",
+    "sha256": "c9f457aa9941ca0ab01e6ca907faaef3ba06b3067fa9a3e418a733caef65f1c3",
+    "largura": 1100,
+    "altura": 760,
+    "comodo": "sala",
+    "flags": []
+  },
+  "f19": {
+    "arquivo": "apps/web/public/demo/fotos/f19.jpg",
+    "sha256": "15094468e768af174d8b722aed2f6b2de83afb9180a40b8951750b87dd7686b2",
+    "largura": 1100,
+    "altura": 760,
+    "comodo": "fachada",
+    "flags": []
+  },
+  "f20": {
+    "arquivo": "apps/web/public/demo/fotos/f20.jpg",
+    "sha256": "6a8d68febb10f28b733c1bb66be3edf575fa9d945db7aa2848408c1bf0eae214",
+    "largura": 1100,
+    "altura": 760,
+    "comodo": "sala",
+    "flags": []
+  },
+  "f22": {
+    "arquivo": "apps/web/public/demo/fotos/f22.jpg",
+    "sha256": "762241e83f6f8dee3a47a25493cd0b8edcf0ec8674e73a3b9c512846702126fa",
+    "largura": 1100,
+    "altura": 760,
+    "comodo": "piscina",
+    "aceitos": ["sala", "area_lazer", "varanda"],
+    "flags": []
+  },
+  "f23": {
+    "arquivo": "apps/web/public/demo/fotos/f23.jpg",
+    "sha256": "22de25cb60ea2d30a0dbf49f0c5e27da3649bec864f42ad1f6d2d8cdaae8d287",
+    "largura": 1100,
+    "altura": 760,
+    "comodo": "fachada",
+    "aceitos": ["quintal"],
+    "flags": []
+  },
+  "f24": {
+    "arquivo": "apps/web/public/demo/fotos/f24.jpg",
+    "sha256": "4f5798887bd22d1f14381d5c24ab7dd4b33dfba599d6f46eb02378a0f31864e1",
+    "largura": 1100,
+    "altura": 760,
+    "comodo": "piscina",
+    "aceitos": ["fachada", "area_lazer"],
+    "flags": []
+  },
+  "f25": {
+    "arquivo": "apps/web/public/demo/fotos/f25.jpg",
+    "sha256": "e91f0d8ef49af600beec82c0f2c8cac027e2fdedc903cf112fc82ff46f7c13e4",
+    "largura": 1100,
+    "altura": 760,
+    "comodo": "quarto",
+    "aceitos": ["suite"],
+    "flags": []
+  },
+  "f26": {
+    "arquivo": "apps/web/public/demo/fotos/f26.jpg",
+    "sha256": "0c21cb8b869ac9087744c652382e871cfeb4b3e8e41a4960bdf16e5902280854",
+    "largura": 1100,
+    "altura": 760,
+    "comodo": "sala",
+    "aceitos": ["cozinha"],
+    "flags": []
+  },
+  "f27": {
+    "arquivo": "apps/web/public/demo/fotos/f27.jpg",
+    "sha256": "ef52685f8a85cf71b654fb91756d5af0dd9888069b6e4854985980cad1c872dc",
+    "largura": 1100,
+    "altura": 760,
+    "comodo": "piscina",
+    "aceitos": ["fachada", "area_lazer"],
+    "flags": []
+  },
+  "f28": {
+    "arquivo": "apps/web/public/demo/fotos/f28.jpg",
+    "sha256": "4f0b7b03c1f8c3dd5587bdd1f276ccf360e4847cb71be47be13a312fe2ec2a6d",
+    "largura": 1100,
+    "altura": 760,
+    "comodo": "quarto",
+    "aceitos": ["suite"],
+    "flags": []
+  },
+  "f29": {
+    "arquivo": "apps/web/public/demo/fotos/f29.jpg",
+    "sha256": "0acd0c59a04c34af441c580fd18a73fec0a6cbefefa0fdac65adc1bf93ec175f",
+    "largura": 1100,
+    "altura": 760,
+    "comodo": "sala",
+    "flags": []
+  },
+  "f30": {
+    "arquivo": "apps/web/public/demo/fotos/f30.jpg",
+    "sha256": "71b491b1fe3f9fc1e76e026d53dc9ca58db8ddda69130ab80debcc588e8f0f2d",
+    "largura": 1100,
+    "altura": 760,
+    "comodo": "sala",
+    "flags": []
+  },
+  "f31": {
+    "arquivo": "apps/web/public/demo/fotos/f31.jpg",
+    "sha256": "f2b007c3b63e4fc96c107a30f4b99835a9f6be1e7c0214be76e1d8f6b5b25d3c",
+    "largura": 1100,
+    "altura": 760,
+    "comodo": "sala",
+    "flags": []
+  },
+  "f02-escura": {
+    "arquivo": "tests/ia/conjunto/fotos/f02-escura.jpg",
+    "sha256": "ab3e5c1bfaa424222436c9aefbfa1168f3fc4ee7c2ba5d5fbccd4db9c7aa1acb",
+    "largura": 800,
+    "altura": 553,
+    "comodo": "sala",
+    "flags": ["escura"]
+  },
+  "f10-escura": {
+    "arquivo": "tests/ia/conjunto/fotos/f10-escura.jpg",
+    "sha256": "2836a0666cdd2d74caa255ec7811b87b60bbf81904431e9f7ccc288469f65bd4",
+    "largura": 800,
+    "altura": 553,
+    "comodo": "banheiro",
+    "flags": ["escura"]
+  },
+  "f01-tremida": {
+    "arquivo": "tests/ia/conjunto/fotos/f01-tremida.jpg",
+    "sha256": "0359c0de8bacdb5e405b5f2fd8c250546b3005a34d3572f1ffdbcec70cd99115",
+    "largura": 800,
+    "altura": 553,
+    "comodo": "cozinha",
+    "flags": ["tremida"]
+  },
+  "f04-tremida": {
+    "arquivo": "tests/ia/conjunto/fotos/f04-tremida.jpg",
+    "sha256": "e2ada0f36f9745aa0108ebfaf2dda21adc878109bc7a6df521bee547b603f6df",
+    "largura": 800,
+    "altura": 553,
+    "comodo": "quarto",
+    "aceitos": ["suite"],
+    "flags": ["tremida"]
+  },
+  "f09-torta": {
+    "arquivo": "tests/ia/conjunto/fotos/f09-torta.jpg",
+    "sha256": "2dd40c51c0444e0028bb1a184a0a0d590dae5aab9b8b24637615cf6274860d4b",
+    "largura": 800,
+    "altura": 553,
+    "comodo": "fachada",
+    "flags": ["torta"]
+  },
+  "f20-torta": {
+    "arquivo": "tests/ia/conjunto/fotos/f20-torta.jpg",
+    "sha256": "961bf6de6671a23b8113686e0583ba354e4fc62d547f23e20b1e8018d6da82d2",
+    "largura": 800,
+    "altura": 553,
+    "comodo": "sala",
+    "flags": ["torta"]
+  }
+}

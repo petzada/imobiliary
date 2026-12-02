@@ -27,6 +27,8 @@
     "backup": "tsx src/cli.ts backup",
     "restore": "tsx src/cli.ts restore",
     "pg-tools": "tsx src/cli.ts pg-tools",
+    "local": "tsx src/cli.ts local",
+    "test:neon": "tsx src/cli.ts test-neon",
     "gen:docs": "tsx src/docs.ts"
   },
   "dependencies": {
