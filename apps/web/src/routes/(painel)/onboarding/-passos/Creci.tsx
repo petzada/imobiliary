@@ -8,7 +8,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { orgUpdate } from '../../../../server/org/functions';
 import { Enviar, Erro } from '../../-auth/Tela';
 import { useFuncao } from '../../-org/useFuncao';
-import { textosOnboarding as t } from '../-textos';
+import { textosOnboarding as t } from './textos';
 import type { PropsDoPasso } from './Onboarding';
 import { Passo } from './Passo';
 

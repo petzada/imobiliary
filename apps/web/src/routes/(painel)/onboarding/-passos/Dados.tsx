@@ -9,7 +9,7 @@ import { DadosPessoais } from '../../../../server/org/entradas';
 import { salvarMeusDados } from '../../../../server/org/onboarding-funcoes';
 import { Enviar, Erro } from '../../-auth/Tela';
 import { useFuncao } from '../../-org/useFuncao';
-import { textosOnboarding as t } from '../-textos';
+import { textosOnboarding as t } from './textos';
 import type { PropsDoPasso } from './Onboarding';
 import { Passo } from './Passo';
 

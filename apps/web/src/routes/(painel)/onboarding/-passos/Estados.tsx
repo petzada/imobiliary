@@ -3,7 +3,7 @@ import { ErrorState, Skeleton } from '@imobiliary/ui';
 import { useRouter } from '@tanstack/react-router';
 
 import { Tela } from '../../-auth/Tela';
-import { textosOnboarding as t } from '../-textos';
+import { textosOnboarding as t } from './textos';
 
 export function Carregando() {
   return (

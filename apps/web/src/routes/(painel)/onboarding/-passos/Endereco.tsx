@@ -8,7 +8,7 @@ import { orgCheckSlug, orgUpdate } from '../../../../server/org/functions';
 import { Erro, useHidratado } from '../../-auth/Tela';
 import { textos } from '../../-auth/textos';
 import { useFuncao } from '../../-org/useFuncao';
-import { textosOnboarding as t } from '../-textos';
+import { textosOnboarding as t } from './textos';
 import type { PropsDoPasso } from './Onboarding';
 import { Passo } from './Passo';
 

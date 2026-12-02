@@ -2,7 +2,7 @@
 import { getRouteApi } from '@tanstack/react-router';
 
 import type { EstadoDoOnboarding } from '../../../../server/org/onboarding';
-import type { Passo } from '../-textos';
+import type { Passo } from '../-rota';
 import { Creci } from './Creci';
 import { Dados } from './Dados';
 import { Endereco } from './Endereco';

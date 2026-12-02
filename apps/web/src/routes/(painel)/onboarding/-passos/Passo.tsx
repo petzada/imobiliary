@@ -3,7 +3,8 @@ import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 
 import { Tela } from '../../-auth/Tela';
-import { textosOnboarding as t, type Passo as NomeDoPasso } from '../-textos';
+import type { Passo as NomeDoPasso } from '../-rota';
+import { textosOnboarding as t } from './textos';
 import type { PropsDoPasso } from './Onboarding';
 
 type Props = Pick<PropsDoPasso, 'progresso' | 'anterior'> & {

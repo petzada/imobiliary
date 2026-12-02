@@ -1,10 +1,8 @@
-// Textos do onboarding (T8; PRD §19.6, item 6) e os passos. Os aceites vêm de
-// `@imobiliary/shared/consent`.
-export const PASSOS = ['dados', 'creci', 'endereco', 'imoveis', 'situacao'] as const;
-export type Passo = (typeof PASSOS)[number];
+// Textos do onboarding (T8; PRD §19.6, item 6). Os aceites vêm de `@imobiliary/shared/consent`.
+import { TITULO } from '../-rota';
 
 export const textosOnboarding = {
-  titulo: 'Primeiros passos',
+  titulo: TITULO,
   passo: (atual: number, total: number) => `Passo ${atual} de ${total}`,
   dados: 'Seus dados',
   nome: 'Nome',

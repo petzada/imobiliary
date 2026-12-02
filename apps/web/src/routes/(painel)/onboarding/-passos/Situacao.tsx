@@ -6,7 +6,7 @@ import { Link } from '@tanstack/react-router';
 
 import type { EstadoDoOnboarding } from '../../../../server/org/onboarding';
 import { Tela } from '../../-auth/Tela';
-import { textosOnboarding as t } from '../-textos';
+import { textosOnboarding as t } from './textos';
 
 const TITULOS = { em_validacao: t.emValidacao, recusado: t.recusado, aprovado: t.liberada };
 
