@@ -60,8 +60,10 @@ describe('pedido com identidade', () => {
     new Request('https://alfa.imobiliary.com.br/', { headers });
 
   it.each<Record<string, string>>([
-    { cookie: 'better-auth.session_token=x' },
-    { cookie: '__Secure-better-auth.session_token=x' },
+    // Nomes do Better Auth no app (`cookiePrefix: 'imobiliary'`).
+    { cookie: 'imobiliary.session_token=x' },
+    { cookie: '__Secure-imobiliary.session_token=x' },
+    { cookie: 'imobiliary.two_factor=x' },
     { cookie: '__cf_bm=1; desbloqueio=x' },
     { authorization: 'Bearer x' },
   ])('%o não usa o cache compartilhado', (headers) => {

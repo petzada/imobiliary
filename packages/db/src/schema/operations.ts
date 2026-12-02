@@ -1,6 +1,7 @@
 // Domínios, importação/exportação, IA, cobrança, avisos, auditoria, LGPD e uso.
 import { sql } from 'drizzle-orm';
 import {
+  check,
   date,
   foreignKey,
   index,
@@ -345,6 +346,8 @@ export const consent = pgTable(
   (t) => [
     index('consent_titular_idx').on(t.titularTipo, t.titularId),
     index('consent_org_idx').on(t.orgId),
+    // Só o HMAC (`hashIp`): um IP em claro é recusado pelo banco.
+    check('consent_ip_hash_chk', sql`${t.ipHash} ~ '^[0-9a-f]{64}$'`),
   ],
 );
 

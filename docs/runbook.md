@@ -108,3 +108,7 @@ Carteira (`/api/v1/vitrine/listings.geojson`) e ficha (`/api/v1/listings/{id}`) 
 
 - **Local:** o purge grava um marcador na Cache API. Só alcança o app se os dois Workers dividirem o cache (mesmo processo, como em `apps/web/test/vitrine.test.ts`); em processos separados, vale o prazo de 60 s.
 - **Primeiro deploy:** `wrangler secret put CF_PURGE_ZONE_ID` e `CF_PURGE_TOKEN` (token só com *Cache Purge* na zona) em `apps/jobs`. Sem eles o purge não sai do data center dos jobs. O plano Free aceita 5 pedidos de purge por minuto (rajada de 25): uma importação grande esgota isso, as mensagens voltam e o prazo de 60 s cobre o atraso.
+
+## Segredo do `ip_hash` (E18-01)
+
+`IP_HASH_SALT` (32 caracteres ou mais, aleatório, um por ambiente) é o sal do `hashIp` (`@imobiliary/shared/consent`). Gere com `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"` e guarde como Wrangler secret (local: `.dev.vars`). Sem ele, a captura falha. Trocá-lo não apaga a prova, mas os hashes novos deixam de bater com os antigos (limite de taxa por IP).
