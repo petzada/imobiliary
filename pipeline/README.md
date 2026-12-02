@@ -340,6 +340,35 @@ pacotes (1.078.838 no total, com a margem). KB = 1000 bytes, tiles comprimidos.
 | Ribeirão Pires | 0,7 / 9,0 / 25,8 KB | 3,9 | 21,2 / 135,2 KB | 23,7 / 121,9 KB |
 | Rio Grande da Serra | 0,3 / 6,9 / 12,7 KB | 1,1 | 15,3 / 60,8 KB | 17,2 / 99,6 KB |
 
+## Publicação versionada e cobertura (E04-06)
+
+```sh
+pnpm mapa publicar 3547809                 # um município
+pnpm mapa publicar --abc --rotulo v0       # os 7
+pnpm mapa rollback                         # volta uma publicação (--para <id> escolhe)
+pnpm mapa historico
+pnpm mapa limpar --simular                 # o que passou dos 30 dias; sem --simular, apaga
+pnpm mapa sincronizar                      # reaplica o coverage.json no ar em municipality_coverage
+```
+
+Opções: `--persist-to <pasta>` (padrão: o R2 local de `apps/tiles`) e `--sem-banco`. Publica o
+que `vetor/` e `relevo/` deixaram no cache. Tudo local (ADR 0002): a nuvem entra como outra
+implementação de `MapStore` (`publicacao/armazenamento.ts`).
+
+- **Nomes:** `{ibge}-{base|predios|dem|arvores}.{versao}.pmtiles`, com `versao` = `AAAA-MM` dos
+  dados do OSM (mais `-<rótulo>`; outro conteúdo no mesmo mês ganha `-r2`, `-r3`…). Um arquivo nunca
+  é regravado (cache imutável) e conteúdo igual ao que está no ar não gera versão.
+- **Troca atômica:** primeiro os arquivos, depois um único `put` condicional do `coverage.json` (se
+  outra publicação passou na frente, falha sem perder nada). Quem já está navegando continua com o
+  manifesto antigo e os arquivos dele; o novo aparece em até 60 s.
+- **Municípios:** os pedidos substituem os de mesmo código; os outros continuam no manifesto.
+- **Histórico** em `historico/` no mesmo bucket (o Worker não serve): é dele que sai o rollback,
+  inclusive para um manifesto posto no ar por fora (o `r2:put` do E04-00).
+- **Retenção:** arquivo de pacote fora do ar há mais de 30 dias pode ser apagado (`limpar`); a base
+  Brasil, nunca. Sem purge: os nomes são versionados.
+- **`municipality_coverage`** acompanha o manifesto (papel de jobs); município que o rollback tira
+  do ar fica `erro`. Se o banco falhar depois da troca, rode `sincronizar`.
+
 ## Santo André para a prova técnica (E04-00)
 
 Build manual e **descartável**: alimenta o E05-01 e sai quando o E04-07 publicar o ABC. Não
@@ -383,5 +412,7 @@ Limites conhecidos, para quem mede a prova (E05-01):
 
 ## Testes
 
-`pnpm --filter @imobiliary/pipeline test` (entra no `pnpm verify`). Só `unittest` com mapas
-sintéticos: sem rede e sem dados baixados.
+`pnpm --filter @imobiliary/pipeline test` (entra no `pnpm verify`). `unittest` com mapas sintéticos,
+sem rede e sem dados baixados (a prova dos perfis usa o jar do Planetiler em cache), e `vitest` para
+a publicação: R2 local em pasta temporária, o Worker de tiles em `wrangler dev` e um banco
+temporário no Neon (`DATABASE_URL`).
