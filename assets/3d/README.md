@@ -77,7 +77,13 @@ Tipo `Marco` em `src/manifesto.ts`.
 | `janelas`, `aletas`, `pilares`, `ao_longo` | Fachadas, brises e repetições |
 | `passarela`, `arvore`, `palmeira`, `chao` | Estações e entorno |
 
+Telhados sobre qualquer eixo ou polígono: `telhado_ao_longo`, `telhado_em_ponta`. A ferrovia inglesa da Linha 10 (toldos de ferro, passarela em treliça, via nos renders) está em `kit/ferrovia.py`.
+
 Peça que só uma cidade usa fica no arquivo da cidade. Cor nova entra em `paleta.json` (arquivo compartilhado: acrescente só a sua linha).
+
+## Os 14 marcos (E06-07)
+
+Dois por município, um arquivo de script por cidade. `status: "inicial"` marca os que dependem de conferência por quem conhece o lugar (obra em andamento ou referência pobre); o motivo está em `fontes`. As referências foram só consultadas: nenhuma foto é versionada.
 
 ## Uso no mapa (E06-10)
 

@@ -50,6 +50,22 @@ def telhado_duas_aguas(obra, material, xs, ys, z, flecha, espessura=None, nome="
     return perfil(obra, material, secao, xs, nome)
 
 
+def telhado_ao_longo(obra, material, p0, p1, largura, z, flecha, nome="cumeeira"):
+    """Duas águas maciças sobre um eixo qualquer, de p0 a p1 (2D): galerias, naves, quiosques."""
+    a, b = Vector(p0), Vector(p1)
+    lado = Vector((a.y - b.y, b.x - a.x)).normalized() * (largura / 2)
+    anel = lambda p: [(*(p - lado), z), (*(p + lado), z), (*p, z + flecha)]  # noqa: E731
+    return _prisma(obra, material, anel(a), anel(b), nome)
+
+
+def telhado_em_ponta(obra, material, pontos, z, flecha, nome="ponta"):
+    """Pirâmide sobre qualquer polígono, com o vértice no centro."""
+    n = len(pontos)
+    apice = (sum(p[0] for p in pontos) / n, sum(p[1] for p in pontos) / n, z + flecha)
+    faces = [list(range(n))[::-1]] + [[i, (i + 1) % n, n] for i in range(n)]
+    return obra.malha(nome, material, [(x, y, z) for x, y in pontos] + [apice], faces)
+
+
 def telhado_arqueado(obra, material, xs, ys, z, flecha, espessura=0.15, gomos=12, nome="arqueado"):
     (y0, y1) = ys
     curva = [
