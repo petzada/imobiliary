@@ -1,8 +1,8 @@
 # Progresso da execução
 
 - Milestone atual: **M0**
-- Épicos ativos: E01, E20
-- Próximo passo: E01-01 (destrava o restante) e E20-04
+- Épicos ativos: E01, E02, E03, E20
+- Próximo passo: E02-06, E04-00..03, E05-01 (gate do M0)
 - Banco: Neon `imobiliary-dev` (`bold-sky-14955544`)
 - Remoto: https://github.com/petzada/imobiliary
 
@@ -12,11 +12,11 @@ Status: pendente · em andamento · PR aberto · no épico · na main · bloquea
 
 | Issue | Status | PR | Agente/modelo | Observações |
 |---|---|---|---|---|
-| E01-01 Monorepo e padrões de código | pendente | | | |
-| E01-02 App TanStack Start no Cloudflare Workers | pendente | | | |
+| E01-01 Monorepo e padrões de código | na main | [#1](https://github.com/petzada/imobiliary/pull/1) e [#2](https://github.com/petzada/imobiliary/pull/2) | sonnet/high | verify 26/26 |
+| E01-02 App TanStack Start no Cloudflare Workers | em andamento |  | sonnet/high |  |
 | E01-03 CI/CD com preview por pull request | pendente | | | |
 | E01-04 Observabilidade base | pendente | | | |
-| E01-05 Worker de tiles (PMTiles) | pendente | | | |
+| E01-05 Worker de tiles (PMTiles) | em andamento |  | sonnet/high |  |
 | E01-06 Resolução de organização pelo domínio | pendente | | | |
 | E01-07 Disponibilidade e alertas (milestone M4) | pendente | | | |
 
@@ -24,9 +24,9 @@ Status: pendente · em andamento · PR aberto · no épico · na main · bloquea
 
 | Issue | Status | PR | Agente/modelo | Observações |
 |---|---|---|---|---|
-| E02-01 Esquema e migrações | pendente | | | |
+| E02-01 Esquema e migrações | em andamento |  | sonnet/high |  |
 | E02-02 Isolamento por organização (RLS) | pendente | | | |
-| E02-03 Contratos de entidades (Zod) | pendente | | | |
+| E02-03 Contratos de entidades (Zod) | em andamento |  | sonnet/high |  |
 | E02-04 Localização pública por nível | pendente | | | |
 | E02-05 Seed de demonstração e fixtures | pendente | | | |
 | E02-06 Contratos de API, server functions e eventos | pendente | | | |
@@ -36,8 +36,8 @@ Status: pendente · em andamento · PR aberto · no épico · na main · bloquea
 
 | Issue | Status | PR | Agente/modelo | Observações |
 |---|---|---|---|---|
-| E03-01 Tokens e tipografia | pendente | | | |
-| E03-02 Primitivos | pendente | | | |
+| E03-01 Tokens e tipografia | em andamento |  | fable/low |  |
+| E03-02 Primitivos | em andamento |  | fable/low | mesmo agente da E03-01 |
 | E03-03 Superfícies flutuantes | pendente | | | |
 | E03-04 Estados e padrões de conteúdo | pendente | | | |
 | E03-05 Ícones | pendente | | | |
@@ -228,7 +228,7 @@ Status: pendente · em andamento · PR aberto · no épico · na main · bloquea
 | E20-01 Testes ponta a ponta | pendente | | | |
 | E20-02 Teste visual do mapa | pendente | | | |
 | E20-03 Telemetria de performance real | pendente | | | |
-| E20-04 Laboratório de aparelhos | pendente | | | |
+| E20-04 Laboratório de aparelhos | em andamento |  | sonnet/high |  |
 | E20-05 Revisão de performance (gate de cada milestone) | pendente | | | |
 | E20-06 Revisão de realismo e imersão (gate do M1 e do M5) | pendente | | | |
 | E20-07 Revisão de UX (gate de cada milestone com telas) | pendente | | | |
