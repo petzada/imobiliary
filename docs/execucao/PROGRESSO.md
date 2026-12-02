@@ -1,8 +1,8 @@
 # Progresso da execução
 
-- Milestone atual: **M0**
-- Épicos ativos: E01, E02, E04, E06, E09, E18
-- Próximo passo: E04-00 e E05-01 (gate do M0), E02-07, E07-09, E09-02
+- Milestone atual: **M0 (gate) com M1/M2 em paralelo**
+- Épicos ativos: E04, E07, E09, E14, E18
+- Próximo passo: E05-01 (gate do M0), E04-02/03, E09-06, E10-01, redução do JS da vitrine
 - Banco: Neon `imobiliary-dev` (`bold-sky-14955544`)
 - Remoto: https://github.com/petzada/imobiliary
 
@@ -30,7 +30,7 @@ Status: pendente · em andamento · PR aberto · no épico · na main · bloquea
 | E02-04 Localização pública por nível | na main | [#21](https://github.com/petzada/imobiliary/pull/21), [#22](https://github.com/petzada/imobiliary/pull/22) | sonnet/high | Hyperdrive real só no 1º deploy |
 | E02-05 Seed de demonstração e fixtures | na main | [#31](https://github.com/petzada/imobiliary/pull/31), [#32](https://github.com/petzada/imobiliary/pull/32) | sonnet/high | neondb semeado |
 | E02-06 Contratos de API, server functions e eventos | na main | [#14](https://github.com/petzada/imobiliary/pull/14) | sonnet/high | contratos congelados (ADR 0003) |
-| E02-07 Backup diário e restauração | em andamento |  | sonnet/high | junto das correções de localização da revisão |
+| E02-07 Backup diário e restauração | na main | [#41](https://github.com/petzada/imobiliary/pull/41), [#45](https://github.com/petzada/imobiliary/pull/45) | sonnet/high | backup de produção só no 1º deploy; avisos ainda em console.error |
 
 ## E03 — Design system (Samara adaptado)
 
@@ -46,8 +46,8 @@ Status: pendente · em andamento · PR aberto · no épico · na main · bloquea
 
 | Issue | Status | PR | Agente/modelo | Observações |
 |---|---|---|---|---|
-| E04-00 Build manual de Santo André (para a prova técnica) | pendente | | | |
-| E04-01 Recorte OSM por município | em andamento |  | sonnet/high |  |
+| E04-00 Build manual de Santo André (para a prova técnica) | em andamento |  | sonnet/high |  |
+| E04-01 Recorte OSM por município | na main | [#44](https://github.com/petzada/imobiliary/pull/44), [#46](https://github.com/petzada/imobiliary/pull/46) | sonnet/high |  |
 | E04-02 Prédios Overture com altura | pendente | | | |
 | E04-03 Relevo | pendente | | | |
 | E04-04 Perfil Planetiler (base e prédios) | pendente | | | |
@@ -82,8 +82,8 @@ Status: pendente · em andamento · PR aberto · no épico · na main · bloquea
 | E06-03 Luz, sombra e oclusão | pendente | | | |
 | E06-04 Fachadas procedurais | pendente | | | |
 | E06-05 Árvores | pendente | | | |
-| E06-06 Pipeline de marcos (Blender → GLB) | no épico | [#18](https://github.com/petzada/imobiliary/pull/18) | sonnet/high | KTX2 não exercitado (sem texturas) |
-| E06-07 Modelagem dos 14 marcos | em andamento |  | sonnet/high |  |
+| E06-06 Pipeline de marcos (Blender → GLB) | na main | [#18](https://github.com/petzada/imobiliary/pull/18), [#47](https://github.com/petzada/imobiliary/pull/47) | sonnet/high |  |
+| E06-07 Modelagem dos 14 marcos | na main | [#34](https://github.com/petzada/imobiliary/pull/34), [#42](https://github.com/petzada/imobiliary/pull/42), [#47](https://github.com/petzada/imobiliary/pull/47) | sonnet/high | 5 marcos com status inicial para conferência humana |
 | E06-10 Carregador de marcos no mapa | pendente | | | |
 | E06-08 Qualidade adaptativa e renderização sob demanda | pendente | | | |
 | E06-09 Transições | pendente | | | |
@@ -100,7 +100,7 @@ Status: pendente · em andamento · PR aberto · no épico · na main · bloquea
 | E07-06 Sol na ficha | pendente | | | |
 | E07-07 Perfil e demonstração | pendente | | | |
 | E07-08 Sem WebGL e cidades sem 3D | pendente | | | |
-| E07-09 Cache de edge e invalidação | pendente | | | |
+| E07-09 Cache de edge e invalidação | em andamento |  | sonnet/high |  |
 | E07-10 Eventos de uso da vitrine | pendente | | | |
 | E07-11 Estados da vitrine conforme a conta | pendente | | | |
 
@@ -118,10 +118,10 @@ Status: pendente · em andamento · PR aberto · no épico · na main · bloquea
 | Issue | Status | PR | Agente/modelo | Observações |
 |---|---|---|---|---|
 | E09-01 Autenticação | no épico | [#29](https://github.com/petzada/imobiliary/pull/29) | sonnet/high | Resend, Turnstile e Google atrás de interfaces |
-| E09-02 Organizações e papéis | em andamento |  | sonnet/high |  |
+| E09-02 Organizações e papéis | no épico | [#43](https://github.com/petzada/imobiliary/pull/43) | sonnet/high | revisão opus antes da main |
 | E09-03 Onboarding | pendente | | | |
 | E09-04 Perfil e marca | pendente | | | |
-| E09-05 Painel instalável (PWA) | pendente | | | |
+| E09-05 Painel instalável (PWA) | em andamento |  | sonnet/high |  |
 | E09-06 Layout do painel e início | pendente | | | |
 
 ## E10 — Painel: imóveis e fotos
@@ -172,7 +172,7 @@ Status: pendente · em andamento · PR aberto · no épico · na main · bloquea
 
 | Issue | Status | PR | Agente/modelo | Observações |
 |---|---|---|---|---|
-| E14-01 Cliente de IA, fila e teto de custo | pendente | | | |
+| E14-01 Cliente de IA, fila e teto de custo | em andamento |  | sonnet/high |  |
 | E14-02 Gerar texto do anúncio | pendente | | | |
 | E14-03 Fotos inteligentes | pendente | | | |
 | E14-04 Conjunto de avaliação | pendente | | | |
@@ -209,11 +209,11 @@ Status: pendente · em andamento · PR aberto · no épico · na main · bloquea
 
 | Issue | Status | PR | Agente/modelo | Observações |
 |---|---|---|---|---|
-| E18-01 Registro de consentimento | pendente | | | |
+| E18-01 Registro de consentimento | em andamento |  | sonnet/high |  |
 | E18-02 Direitos do titular | pendente | | | |
 | E18-03 Páginas legais | pendente | | | |
 | E18-04 Retenção e auditoria | pendente | | | |
-| E18-05 Checagens legais automáticas | em andamento |  | sonnet/high |  |
+| E18-05 Checagens legais automáticas | na main | [#40](https://github.com/petzada/imobiliary/pull/40), [#48](https://github.com/petzada/imobiliary/pull/48) | sonnet/high | regra de texto da IA no M3 |
 
 ## E19 — Site de vendas do Imobiliary
 
