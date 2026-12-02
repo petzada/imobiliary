@@ -2,7 +2,7 @@
 // reaproveitam E/S entre requisições).
 import { createDatabase, type Database } from '@imobiliary/db';
 import { apiError, ApiException } from '@imobiliary/shared/contracts';
-import { env } from 'cloudflare:workers';
+import { env, waitUntil } from 'cloudflare:workers';
 import { Pool } from 'pg';
 
 import { criarAuth, type Auth } from './auth';
@@ -23,6 +23,7 @@ export async function comAuth<T>(
   const { HYPERDRIVE_AUTH } = env as unknown as { HYPERDRIVE_AUTH: { connectionString: string } };
   const pool = new Pool({ connectionString: HYPERDRIVE_AUTH.connectionString, max: 5 });
   pool.on('error', () => undefined);
+  const pendentes: Promise<unknown>[] = [];
   try {
     const db = createDatabase(pool);
     const auth = criarAuth({
@@ -32,10 +33,14 @@ export async function comAuth<T>(
       mailer: criarMailer(vars, local),
       captcha: criarCaptcha(vars, local),
       google: credenciaisGoogle(vars, url),
+      emSegundoPlano: (tarefa) => void pendentes.push(tarefa),
     });
     return await usar(auth, db);
   } finally {
-    await pool.end();
+    // Os e-mails saem depois da resposta; a conexão fecha quando eles terminam.
+    const fechar = Promise.allSettled(pendentes).then(() => pool.end());
+    if (pendentes.length > 0) waitUntil(fechar);
+    else await fechar;
   }
 }
 

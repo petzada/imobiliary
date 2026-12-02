@@ -29,6 +29,11 @@ export interface DependenciasAuth {
   captcha: Captcha;
   /** Sem credenciais, a entrada pelo Google fica desligada. */
   google?: { clientId: string; clientSecret: string } | undefined;
+  /**
+   * Leva os e-mails para depois da resposta (`waitUntil` no Worker). Sem isto, o envio é
+   * aguardado: o tempo e o resultado da resposta diriam se a conta existe.
+   */
+  emSegundoPlano?: ((tarefa: Promise<unknown>) => void) | undefined;
 }
 
 const HORA = 60 * 60;
@@ -40,12 +45,33 @@ const comDestino = (link: string, destino: string) => {
   return url.toString();
 };
 
-export function criarAuth({ db, segredo, baseURL, mailer, captcha, google }: DependenciasAuth) {
+export function criarAuth({
+  db,
+  segredo,
+  baseURL,
+  mailer,
+  captcha,
+  google,
+  emSegundoPlano,
+}: DependenciasAuth) {
   // Acima do limite o e-mail é descartado em silêncio: a resposta não revela se a conta existe.
-  const enviar = async (email: Email) => {
+  const entregar = async (email: Email) => {
     const chave = await chaveDeLimite('envio', email.para, segredo);
     if (await consumirTentativa(db, chave, EMAILS_POR_HORA, HORA)) await mailer.enviar(email);
   };
+  // Só conta existente recebe e-mail: o envio (e a falha dele) fica fora da resposta.
+  const agendar = (trabalho: () => Promise<void>): Promise<void> => {
+    if (!emSegundoPlano) return trabalho();
+    emSegundoPlano(
+      trabalho().catch((erro: unknown) => {
+        console.error(
+          `[auth] envio de e-mail falhou: ${erro instanceof Error ? erro.name : 'erro'}`,
+        );
+      }),
+    );
+    return Promise.resolve();
+  };
+  const enviar = (email: Email) => agendar(() => entregar(email));
 
   return betterAuth({
     appName: 'Imobiliary',
@@ -130,14 +156,15 @@ export function criarAuth({ db, segredo, baseURL, mailer, captcha, google }: Dep
         expiresIn: 10 * 60,
         storeToken: 'hashed',
         disableSignUp: true,
-        sendMagicLink: async ({ email, url }) => {
-          // Endereço sem conta não recebe nada; a resposta é a mesma.
-          const [dono] = await db
-            .select({ id: user.id })
-            .from(user)
-            .where(eq(user.email, email.toLowerCase()));
-          if (dono) await enviar(modelos.linkDeEntrada(email, url));
-        },
+        // Endereço sem conta não recebe nada; a resposta é a mesma.
+        sendMagicLink: ({ email, url }) =>
+          agendar(async () => {
+            const [dono] = await db
+              .select({ id: user.id })
+              .from(user)
+              .where(eq(user.email, email.toLowerCase()));
+            if (dono) await entregar(modelos.linkDeEntrada(email, url));
+          }),
       }),
       // Só pelo servidor (a política recusa `/organization/*` por HTTP): quem cria e troca são as
       // funções de `server/org`. Convites são da E12-01.
