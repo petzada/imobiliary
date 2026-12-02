@@ -1,0 +1,91 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "imobiliary-web",
+  "main": "@tanstack/react-start/server-entry",
+  "compatibility_date": "2026-11-23",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "send_metrics": false,
+  // Ids e nomes de recursos são placeholders: nada foi criado na Cloudflare (ADR 0002).
+  // Bindings não são herdados: todo ambiente declara os seus.
+  // Hyperdrive (PRD §11.3): criar cada configuração com o cache de consultas DESLIGADO
+  // (`--caching-disabled true`); o cache poderia devolver dados de outra organização.
+  "env": {
+    "dev": {
+      "hyperdrive": [
+        {
+          "binding": "HYPERDRIVE",
+          "id": "PLACEHOLDER_HYPERDRIVE_ID_DEV",
+          // Fictício. O banco real vem de DATABASE_URL (scripts/local-env.mjs).
+          "localConnectionString": "postgresql://sem-banco:sem-banco@127.0.0.1:1/sem-banco",
+        },
+      ],
+      "r2_buckets": [
+        { "binding": "MEDIA", "bucket_name": "imobiliary-dev-media" },
+        { "binding": "EXPORTS", "bucket_name": "imobiliary-dev-exports" },
+      ],
+      "queues": {
+        "producers": [
+          { "binding": "QUEUE_PHOTO_PROCESS", "queue": "imobiliary-dev-photo-process" },
+          { "binding": "QUEUE_PHOTO_READY", "queue": "imobiliary-dev-photo-ready" },
+          { "binding": "QUEUE_LISTING_CHANGED", "queue": "imobiliary-dev-listing-changed" },
+          { "binding": "QUEUE_LISTING_PUBLISHED", "queue": "imobiliary-dev-listing-published" },
+          { "binding": "QUEUE_AI_TEXT", "queue": "imobiliary-dev-ai-text" },
+          { "binding": "QUEUE_AI_PHOTOS", "queue": "imobiliary-dev-ai-photos" },
+          { "binding": "QUEUE_NOTIFY_SEND", "queue": "imobiliary-dev-notify-send" },
+          { "binding": "QUEUE_COVERAGE_EXPAND", "queue": "imobiliary-dev-coverage-expand" },
+          { "binding": "QUEUE_COVERAGE_PUBLISHED", "queue": "imobiliary-dev-coverage-published" },
+          { "binding": "QUEUE_POI_UPDATED", "queue": "imobiliary-dev-poi-updated" },
+          { "binding": "QUEUE_IMPORT_RUN", "queue": "imobiliary-dev-import-run" },
+        ],
+      },
+    },
+    "preview": {
+      "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "PLACEHOLDER_HYPERDRIVE_ID_PREVIEW" }],
+      "r2_buckets": [
+        { "binding": "MEDIA", "bucket_name": "imobiliary-preview-media" },
+        { "binding": "EXPORTS", "bucket_name": "imobiliary-preview-exports" },
+      ],
+      "queues": {
+        "producers": [
+          { "binding": "QUEUE_PHOTO_PROCESS", "queue": "imobiliary-preview-photo-process" },
+          { "binding": "QUEUE_PHOTO_READY", "queue": "imobiliary-preview-photo-ready" },
+          { "binding": "QUEUE_LISTING_CHANGED", "queue": "imobiliary-preview-listing-changed" },
+          { "binding": "QUEUE_LISTING_PUBLISHED", "queue": "imobiliary-preview-listing-published" },
+          { "binding": "QUEUE_AI_TEXT", "queue": "imobiliary-preview-ai-text" },
+          { "binding": "QUEUE_AI_PHOTOS", "queue": "imobiliary-preview-ai-photos" },
+          { "binding": "QUEUE_NOTIFY_SEND", "queue": "imobiliary-preview-notify-send" },
+          { "binding": "QUEUE_COVERAGE_EXPAND", "queue": "imobiliary-preview-coverage-expand" },
+          {
+            "binding": "QUEUE_COVERAGE_PUBLISHED",
+            "queue": "imobiliary-preview-coverage-published",
+          },
+          { "binding": "QUEUE_POI_UPDATED", "queue": "imobiliary-preview-poi-updated" },
+          { "binding": "QUEUE_IMPORT_RUN", "queue": "imobiliary-preview-import-run" },
+        ],
+      },
+    },
+    "prod": {
+      "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "PLACEHOLDER_HYPERDRIVE_ID_PROD" }],
+      "r2_buckets": [
+        { "binding": "MEDIA", "bucket_name": "imobiliary-prod-media" },
+        { "binding": "EXPORTS", "bucket_name": "imobiliary-prod-exports" },
+      ],
+      "queues": {
+        "producers": [
+          { "binding": "QUEUE_PHOTO_PROCESS", "queue": "imobiliary-prod-photo-process" },
+          { "binding": "QUEUE_PHOTO_READY", "queue": "imobiliary-prod-photo-ready" },
+          { "binding": "QUEUE_LISTING_CHANGED", "queue": "imobiliary-prod-listing-changed" },
+          { "binding": "QUEUE_LISTING_PUBLISHED", "queue": "imobiliary-prod-listing-published" },
+          { "binding": "QUEUE_AI_TEXT", "queue": "imobiliary-prod-ai-text" },
+          { "binding": "QUEUE_AI_PHOTOS", "queue": "imobiliary-prod-ai-photos" },
+          { "binding": "QUEUE_NOTIFY_SEND", "queue": "imobiliary-prod-notify-send" },
+          { "binding": "QUEUE_COVERAGE_EXPAND", "queue": "imobiliary-prod-coverage-expand" },
+          { "binding": "QUEUE_COVERAGE_PUBLISHED", "queue": "imobiliary-prod-coverage-published" },
+          { "binding": "QUEUE_POI_UPDATED", "queue": "imobiliary-prod-poi-updated" },
+          { "binding": "QUEUE_IMPORT_RUN", "queue": "imobiliary-prod-import-run" },
+        ],
+      },
+    },
+  },
+}
