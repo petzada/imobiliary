@@ -56,6 +56,10 @@ O executor faz, nesta ordem:
 
 - Toda rota de `(painel)` já exige sessão e organização (`-org/guarda.ts`); a conta está em
   `Route.useRouteContext().painel`. Tela pública ou sem organização entra nas listas da guarda.
+- A moldura (`(painel)/-layout`, E09-06) envolve toda rota com sessão e organização: a tela
+  desenha só o próprio `<main>`, sem navegação. Item novo: `-layout/itens.ts`. Fluxo de tela
+  cheia: `SEM_MOLDURA`, no mesmo arquivo. O que a rota importa fora do `component` vai para o
+  pacote principal (o da vitrine): `pendingComponent`/`errorComponent` com `lazyRouteComponent`.
 - `(admin)` só abre para o admin da plataforma com 2FA; para os outros é 404.
 - A guarda é conforto: quem protege os dados é o executor.
 

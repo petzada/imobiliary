@@ -44,6 +44,7 @@ describe.each([
   '/importar',
   '/plano',
   '/dominio',
+  '/ajuda',
   '/cadastro/organizacao',
   '/admin',
 ])('rota protegida %s', (path) => {
