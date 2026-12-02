@@ -1,0 +1,96 @@
+/* Estados e padrões de conteúdo (E03-04). */
+
+/* EmptyState, ErrorState, NoPermission */
+.ui-state {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-16);
+  min-width: 0;
+  padding: var(--space-36) var(--space-18);
+  text-align: center;
+}
+.ui-state-icon {
+  color: var(--color-text-secondary);
+}
+.ui-state[data-kind='error'] .ui-state-icon {
+  color: var(--color-danger);
+}
+.ui-state-title {
+  max-width: 22ch;
+  margin: 0;
+  font-size: var(--text-subheading);
+  font-weight: var(--font-weight-light);
+  line-height: var(--leading-subheading);
+  letter-spacing: var(--tracking-subheading);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.ui-state[data-size='page'] {
+  align-content: center;
+  min-height: 60dvh;
+  gap: var(--space-24);
+}
+.ui-state[data-size='page'] .ui-state-title {
+  font-size: clamp(var(--text-subheading), 7vw, var(--text-heading));
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
+}
+
+/* OfflineBanner */
+.ui-offline-region {
+  position: fixed;
+  z-index: 90;
+  top: calc(env(safe-area-inset-top, 0px) + var(--space-12));
+  right: var(--space-12);
+  left: var(--space-12);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.ui-offline {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-8) var(--space-16);
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  color: var(--color-bg);
+  box-shadow: var(--shadow-panel);
+  font-size: var(--text-caption);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-caption);
+  overflow-wrap: anywhere;
+  pointer-events: auto;
+  animation: ui-fade-in var(--duration-base) var(--ease-out);
+}
+
+/*
+ * Conteúdo longo (nomes e endereços).
+ * Padrão do sistema: quebrar linha (`overflow-wrap: anywhere` já vem nos componentes).
+ * Cortar com reticências só em listas e cards, com o texto inteiro acessível.
+ */
+.ui-break {
+  overflow-wrap: anywhere;
+}
+.ui-truncate {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ui-truncate[data-lines='2'],
+.ui-truncate[data-lines='3'] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.ui-truncate[data-lines='3'] {
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
