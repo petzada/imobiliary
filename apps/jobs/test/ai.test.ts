@@ -12,9 +12,10 @@ import {
   type RespostaDeIa,
   usdDeMicro,
 } from '@imobiliary/shared/ai';
-import { type FnOutput, SERVER_FUNCTIONS } from '@imobiliary/shared/contracts';
+import { type FnOutput, queueMessage, SERVER_FUNCTIONS } from '@imobiliary/shared/contracts';
 import { and, eq, sql } from 'drizzle-orm';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { onAiText } from '../src/ai';
 import { clienteGravado } from '../src/ai/gravado';
 import { executarTrabalho } from '../src/ai/executar';
 import { tarefaDeFotos, tarefaDeTexto } from '../src/ai/tarefas';
@@ -287,6 +288,23 @@ describe('teto de gasto (D27)', () => {
 });
 
 describe('falhas e reprocessamento', () => {
+  it('com outra tentativa em andamento, o consumidor reenvia a mensagem com espera', async () => {
+    const org = await criarOrganizacao(owner.db, 'reenvio');
+    const posseAte = new Date(Date.now() + 90_000).toISOString();
+    const ids = await criarTrabalho(owner.db, org, {
+      status: 'processando',
+      resultado: { tentativas: 1, posseAte },
+    });
+    const send = vi.fn(() => Promise.resolve());
+    const env = { HYPERDRIVE: { connectionString: jobs.url }, QUEUE_AI_TEXT: { send } };
+    const meta = { id: ids.jobId, ocorridoEm: new Date().toISOString() };
+    const message = queueMessage('ai.text', ids, meta);
+
+    await onAiText(message, { env: env as unknown as Env, messageId: 'm', attempts: 1 });
+
+    expect(send).toHaveBeenCalledWith(message, { delaySeconds: expect.any(Number) as unknown });
+  });
+
   it('erro temporário sem cobrança devolve a reserva e adia; na 3ª vira erro', async () => {
     const org = await criarOrganizacao(owner.db, 'instavel');
     const ids = await criarTrabalho(owner.db, org);

@@ -4,13 +4,15 @@ import { connectAs, connectTestDatabase } from '@imobiliary/db/testing';
 import { queueMessage } from '@imobiliary/shared/contracts';
 import { createTestHarness } from 'wrangler';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { HYPERDRIVE_VAR } from '../../../scripts/local-env.mjs';
 import { producer, EVENTS } from '../src/events';
 import { criarOrganizacao, criarTrabalho, lerTrabalho } from './ai-apoio';
 import { sample } from './samples';
 
 // Banco no Neon e workerd local: folga para máquina carregada.
 vi.setConfig({ testTimeout: 120_000, hookTimeout: 240_000 });
+
+/** A mesma variável de `scripts/local-env.mjs`: aponta o Hyperdrive local para o banco. */
+const HYPERDRIVE_VAR = 'CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE';
 
 const server = createTestHarness({
   root: join(import.meta.dirname, '..'),
