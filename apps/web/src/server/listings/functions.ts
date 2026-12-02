@@ -1,11 +1,12 @@
-// `listings.*` (E10). Carteira, detalhe, status, cópia e lixeira são reais (E10-01); o cadastro
-// em etapas, a publicação e a confirmação seguem como stubs até as issues deles.
+// `listings.*` (E10). Carteira, detalhe, status, cópia, lixeira (E10-01) e confirmação de
+// disponibilidade (E10-06) são reais; o cadastro em etapas e a publicação seguem como stubs.
 import type { FnInput } from '@imobiliary/shared/contracts';
 import { createServerFn } from '@tanstack/react-start';
 import { fnDaOrganizacao } from '../org/servidor';
 import { fnStub } from '../stubs/fn';
 import { listarImoveis, moverParaLixeira, mudarStatus, restaurar } from './carteira';
 import { detalhar, duplicarImovel } from './detalhe';
+import { confirmarDisponibilidade } from './disponibilidade';
 import { avisarMudanca } from './eventos';
 
 export const listingsList = createServerFn({ method: 'POST' })
@@ -32,7 +33,7 @@ export const listingsPublish = createServerFn({ method: 'POST' })
   .validator((data: FnInput<'listings.publish'>) => data)
   .handler(({ data }) => fnStub('listings.publish', data));
 
-// As três ações abaixo mudam o que a vitrine mostra: avisam depois de gravar (E10-06 reusa).
+// Status, lixeira e confirmação mudam o anúncio: avisam (`listing.changed`) depois de gravar.
 export const listingsSetStatus = createServerFn({ method: 'POST' })
   .validator((data: FnInput<'listings.setStatus'>) => data)
   .handler(({ data }) =>
@@ -69,4 +70,10 @@ export const listingsRestore = createServerFn({ method: 'POST' })
 
 export const listingsConfirmAvailable = createServerFn({ method: 'POST' })
   .validator((data: FnInput<'listings.confirmAvailable'>) => data)
-  .handler(({ data }) => fnStub('listings.confirmAvailable', data));
+  .handler(({ data }) =>
+    fnDaOrganizacao('listings.confirmAvailable', data, async (contexto, entrada) => {
+      const saida = await confirmarDisponibilidade(contexto, entrada);
+      await avisarMudanca(contexto.orgId, [entrada.listingId]);
+      return saida;
+    }),
+  );

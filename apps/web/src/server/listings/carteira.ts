@@ -15,11 +15,13 @@ import {
   type ListingSummary,
 } from '@imobiliary/shared/contracts';
 import { dayInSaoPaulo } from '@imobiliary/shared/format';
+import { diasAntes, ehConfirmavel, PRAZOS_DIAS } from '@imobiliary/shared/lifecycle';
 import {
   and,
   count,
   desc,
   eq,
+  gt,
   gte,
   inArray,
   isNotNull,
@@ -160,7 +162,8 @@ export function listarImoveis(
     const busca = entrada.busca?.trim();
     const onde = and(
       escopo,
-      entrada.lixeira ? isNotNull(listing.excluidoEm) : isNull(listing.excluidoEm),
+      // Passado o prazo, o que ainda está lá (tem lead) saiu da lixeira para a pessoa (RF-46).
+      entrada.lixeira ? gt(listing.excluidoEm, inicioDaLixeira(agora)) : isNull(listing.excluidoEm),
       entrada.status?.length ? inArray(listing.status, entrada.status) : undefined,
       entrada.finalidade ? eq(listing.finalidade, entrada.finalidade) : undefined,
       entrada.cidade
@@ -225,8 +228,11 @@ export function listarImoveis(
   });
 }
 
+/** Exclusão anterior a este instante já passou do prazo. */
+const inicioDaLixeira = (agora: Date) => diasAntes(agora, PRAZOS_DIAS.lixeira);
+
 /** Trava as linhas pedidas e confere que todas existem e são de quem pode alterá-las. */
-async function travar(tx: Transaction, quem: Quem, listingIds: string[]) {
+export async function travar(tx: Transaction, quem: Quem, listingIds: string[]) {
   const ids = [...new Set(listingIds)];
   const linhas = await tx
     .select({
@@ -267,8 +273,8 @@ export function mudarStatus(
           status,
           // O selo de 30 dias conta daqui (D21); voltar ao ar zera a contagem.
           vendidoEm: saiu ? agora : null,
-          // Quem recoloca no ar acabou de confirmar que o imóvel está disponível (RF-45).
-          ...(status === 'publicado' && { confirmadoEm: agora, alertaDisponibilidadeEm: null }),
+          // Quem põe no ar ou reserva acabou de confirmar a situação do imóvel (RF-45).
+          ...(ehConfirmavel(status) && { confirmadoEm: agora, alertaDisponibilidadeEm: null }),
         })
         .where(inArray(listing.id, mudam));
     }
@@ -276,6 +282,9 @@ export function mudarStatus(
     return { itens: await resumir(tx, quem, inArray(listing.id, ids), undefined, agora) };
   });
 }
+
+/** Excluir e restaurar não são notícia do anúncio: não reiniciam os 60 e 90 dias (RF-45). */
+const manterData = () => ({ atualizadoEm: sql`${listing.atualizadoEm}` });
 
 /** Lixeira por 30 dias (RF-46). O status fica como estava, para o desfazer ser exato. */
 export function moverParaLixeira(
@@ -287,7 +296,10 @@ export function moverParaLixeira(
     const linhas = await travar(tx, quem, listingIds);
     const ids = linhas.filter((linha) => !linha.excluidoEm).map((linha) => linha.id);
     if (ids.length) {
-      await tx.update(listing).set({ excluidoEm: agora }).where(inArray(listing.id, ids));
+      await tx
+        .update(listing)
+        .set({ excluidoEm: agora, ...manterData() })
+        .where(inArray(listing.id, ids));
     }
     return { ok: true };
   });
@@ -296,12 +308,20 @@ export function moverParaLixeira(
 export function restaurar(
   { noBanco, ...quem }: ContextoMembro,
   { listingIds }: FnParsed<'listings.restore'>,
+  agora = new Date(),
 ): Promise<FnOutput<'listings.restore'>> {
   return noBanco(async (tx) => {
     const linhas = await travar(tx, quem, listingIds);
-    const ids = linhas.filter((linha) => linha.excluidoEm).map((linha) => linha.id);
+    const excluidos = linhas.filter((linha) => linha.excluidoEm);
+    if (excluidos.some((linha) => linha.excluidoEm! <= inicioDaLixeira(agora))) {
+      throw new ApiException('conflito', 'O prazo da lixeira acabou');
+    }
+    const ids = excluidos.map((linha) => linha.id);
     if (ids.length) {
-      await tx.update(listing).set({ excluidoEm: null }).where(inArray(listing.id, ids));
+      await tx
+        .update(listing)
+        .set({ excluidoEm: null, ...manterData() })
+        .where(inArray(listing.id, ids));
     }
     return { ok: true };
   });

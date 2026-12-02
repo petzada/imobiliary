@@ -7,7 +7,9 @@ import {
   formatPrice,
   LISTING_STATUS_LABELS,
 } from '@imobiliary/shared/format';
+import { diasNaLixeira, precisaConfirmar } from '@imobiliary/shared/lifecycle';
 import {
+  alertIcon,
   Checkbox,
   ellipsisIcon,
   Icon,
@@ -55,6 +57,7 @@ const Linha = memo(function Linha({
   onAbrir,
 }: PropsDaLinha) {
   const nome = nomeDoImovel(item);
+  const parado = !naLixeira && precisaConfirmar(item);
   const local = [item.codigo, item.bairro, item.cidade].filter(Boolean).join(' · ');
   const preco =
     item.preco === null
@@ -117,9 +120,20 @@ const Linha = memo(function Linha({
       <div role="cell" className="imoveis-c-preco">
         {preco}
       </div>
-      <div role="cell" className="imoveis-c-atualizado">
-        <span className="imoveis-rotulo">{textos.atualizado} </span>
-        {formatDate(item.atualizadoEm)}
+      <div role="cell" className="imoveis-c-atualizado" data-parado={parado || undefined}>
+        <span className="imoveis-rotulo">
+          {item.excluidoEm ? textos.colunaSaiEm : textos.atualizado}{' '}
+        </span>
+        {item.excluidoEm
+          ? textos.dias(diasNaLixeira(item.excluidoEm))
+          : formatDate(item.atualizadoEm)}
+        {parado && (
+          <span className="imoveis-alerta">
+            <Icon icon={alertIcon} size="sm" />
+            {textos.confirmarCurto}
+            <Oculto>{` ${textos.disponibilidade}`}</Oculto>
+          </span>
+        )}
       </div>
       <div role="cell" className="imoveis-c-leads">
         {item.leads30d}
@@ -191,7 +205,7 @@ export function Tabela({
             {textos.colunaPreco}
           </div>
           <div role="columnheader" className="imoveis-c-atualizado">
-            {textos.colunaAtualizado}
+            {naLixeira ? textos.colunaSaiEm : textos.colunaAtualizado}
           </div>
           <div role="columnheader" className="imoveis-c-leads">
             {textos.colunaLeads}

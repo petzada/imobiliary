@@ -2,6 +2,7 @@
 // Os filtros moram na URL; cada ação grava no servidor e recarrega a lista.
 import type { ListingSummary } from '@imobiliary/shared/contracts';
 import { LISTING_STATUS_LABELS } from '@imobiliary/shared/format';
+import { ehConfirmavel } from '@imobiliary/shared/lifecycle';
 import {
   Button,
   Chip,
@@ -27,6 +28,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type
 
 import { isApiFailure } from '../../../../api-error';
 import {
+  listingsConfirmAvailable,
   listingsDuplicate,
   listingsRestore,
   listingsSetStatus,
@@ -251,6 +253,12 @@ function Lista() {
     );
   }
 
+  const confirmar = (item: ListingSummary) =>
+    void executar(
+      () => listingsConfirmAvailable({ data: { listingId: item.id } }),
+      textos.confirmada,
+    );
+
   const duplicar = (item: ListingSummary) =>
     void executar(() => listingsDuplicate({ data: { listingId: item.id } }), textos.copiaCriada);
 
@@ -367,6 +375,11 @@ function Lista() {
                 <a className="ui-button" href={rotaDoImovel(aberto.id)}>
                   {textos.editar}
                 </a>
+                {ehConfirmavel(aberto.status) && (
+                  <Button disabled={ocupada} onClick={() => confirmar(aberto)}>
+                    {textos.confirmar}
+                  </Button>
+                )}
                 <Button disabled={ocupada} onClick={() => duplicar(aberto)}>
                   {textos.duplicar}
                 </Button>

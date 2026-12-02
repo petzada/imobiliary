@@ -16,6 +16,7 @@ import {
   type FnParsed,
   type ListingPrivate,
 } from '@imobiliary/shared/contracts';
+import { estaNaVitrine } from '@imobiliary/shared/lifecycle';
 import { and, asc, eq, isNull } from 'drizzle-orm';
 
 import type { ContextoMembro } from '../org/acesso';
@@ -70,7 +71,6 @@ export async function detalhar(
   const [resumo] = await resumir(tx, quem, eq(listing.id, listingId));
 
   const registro = paraContrato(linha);
-  const naVitrine = !linha.excluidoEm && !['rascunho', 'pausado'].includes(linha.status);
   return {
     listing: registro,
     fotos: fotos.map((foto) => ({
@@ -97,7 +97,7 @@ export async function detalhar(
       contatos30d: resumo?.contatos30d ?? 0,
       leads30d: resumo?.leads30d ?? 0,
     },
-    urlPublica: naVitrine
+    urlPublica: estaNaVitrine(linha)
       ? `https://${org.slug}.${BASE_DOMAIN}/${linha.slug}-${linha.codigo}`
       : null,
   };
