@@ -2,6 +2,60 @@
 
 Scripts locais (sem CI nem Docker; ver `docs/adr/0002-execucao-local.md`). PRD §9.2.
 
+## Build completo (E04-07)
+
+```sh
+pnpm mapa:rodar --abc --rotulo v0          # do recorte à publicação, com o tempo de cada passo
+pnpm mapa:rodar --abc --offline --force    # refaz tudo só com os downloads em cache
+pnpm mapa:rodar 3550308 --vizinhos 3547809,3548807   # um município novo, ao lado dos publicados
+```
+
+Encadeia recorte, prédios, relevo, entorno, carga no banco, tiles e publicação, parando no
+primeiro erro; `--sem-banco` e `--sem-publicar` encurtam. O registro fica em
+`<cache>/execucoes/`.
+
+### v0 do ABC (2026-12-02, publicado no R2 local)
+
+Os 7 municípios na versão `2026-12-v0` (dados do OSM de 2026-12-01, Overture 2026-11-18.0,
+Copernicus GLO-30): qualidade provisória. Refeito inteiro a partir dos downloads em cache, em
+Windows 11 com 16 GB e outros processos: **22 min** (1.333 s).
+
+| Passo | Segundos |
+|---|---|
+| Recorte OSM | 216 |
+| Prédios | 39 |
+| Relevo | 319 |
+| Entorno | 258 |
+| Carga no banco | 4 |
+| Tiles vetoriais | 483 |
+| Publicação (28 arquivos) | 15 |
+
+Fora da conta, os downloads da primeira vez: extrato Brasil (2,1 GB, cerca de 70 min a
+0,5 MB/s), fontes do Planetiler e células do relevo (160 MB).
+
+| Município | Base | Prédios | Relevo | Árvores | Total (MB) |
+|---|---|---|---|---|---|
+| Santo André | 1,5 | 20,1 | 13,4 | 2,5 | 37,5 |
+| São Bernardo do Campo | 1,7 | 14,9 | 16,9 | 5,0 | 38,6 |
+| São Caetano do Sul | 0,4 | 5,7 | 2,1 | 0,3 | 8,6 |
+| Diadema | 0,6 | 11,0 | 3,5 | 0,7 | 15,9 |
+| Mauá | 0,8 | 14,5 | 4,7 | 1,3 | 21,4 |
+| Ribeirão Pires | 0,7 | 3,9 | 7,6 | 1,9 | 14,2 |
+| Rio Grande da Serra | 0,3 | 1,1 | 3,9 | 0,8 | 6,1 |
+| **ABC** | **6,2** | **71,4** | **52,2** | **12,5** | **142,3** |
+
+Tiles vetoriais dentro do orçamento em todos os zooms (maior: 445,4 KB, prédios); relevo com média
+de até 59,7 KB por zoom (orçamento 60). Conferido pelo Worker de tiles: os 28 arquivos respondem
+com cache imutável; no MapLibre 6.20 (Chromium com WebGL por software) sem erro, com o
+`feature-state` de um prédio achado pelo ID GERS
+([ABC](../docs/revisoes/capturas/E04-07/mapa-v0--abc-z11.webp),
+[Santo André](../docs/revisoes/capturas/E04-07/mapa-v0--santo-andre-foco.webp)).
+`municipality_coverage` e o entorno estão no `neondb`; rollback para o build do E04-00 e volta ao
+v0 conferidos.
+
+No MapLibre, leia `/coverage.json` e monte as fontes de cada município pelos TileJSON
+(`/{arquivo sem .pmtiles}.json`); o relevo leva `encoding: 'terrarium'` e `tileSize: 256`.
+
 ## Ambiente
 
 ```sh
@@ -371,8 +425,8 @@ implementação de `MapStore` (`publicacao/armazenamento.ts`).
 
 ## Santo André para a prova técnica (E04-00)
 
-Build manual e **descartável**: alimenta o E05-01 e sai quando o E04-07 publicar o ABC. Não
-reaproveitar em produção.
+Build manual e **descartável**, substituído no R2 local pelo v0 do ABC (E04-07); os arquivos dele
+saem na limpeza de 30 dias. Não reaproveitar em produção.
 
 ```sh
 node pipeline/python.mjs -m m0.build          # gera <cache>/m0/ (--offline, --force)

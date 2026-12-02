@@ -5,7 +5,7 @@ export default mergeConfig(
   shared,
   defineConfig({
     test: {
-      include: ['publicacao/**/*.test.ts'],
+      include: ['publicacao/**/*.test.ts', '*.test.mjs'],
       globalSetup: ['@imobiliary/db/testing/global-setup'],
       // R2 local, wrangler dev e Neon remoto.
       testTimeout: 90_000,
