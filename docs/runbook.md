@@ -108,3 +108,7 @@ Nada disto existe ainda; até lá não há backup de produção.
 - **Service worker** (`apps/web/public/sw-painel.js`): só no domínio raiz; guarda apenas `/assets/` e `/pwa/`. Ao mudar o que ele guarda, troque o nome do cache. Tela nova na raiz do grupo `(painel)` entra na lista `TELAS` (o teste `pwa.test.ts` cobra).
 - **Provas locais:** `pnpm --filter @imobiliary/web test:e2e` (instalabilidade pelo Chromium, inscrição e entrega com serviço de push falso).
 - **Conferência em aparelho (pendente do primeiro deploy, exige HTTPS):** no Android, abrir `/painel` no Chrome, instalar, ativar os avisos e receber um envio real; no iPhone (iOS 16.4+), Safari › Compartilhar › Adicionar à Tela de Início, abrir pelo ícone, entrar e ativar os avisos.
+
+## Segredo do `ip_hash` (E18-01)
+
+`IP_HASH_SALT` (32 caracteres ou mais, aleatório, um por ambiente) é o sal do `hashIp` (`@imobiliary/shared/consent`). Gere com `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"` e guarde como Wrangler secret (local: `.dev.vars`). Sem ele, a captura falha. Trocá-lo não apaga a prova, mas os hashes novos deixam de bater com os antigos (limite de taxa por IP).
