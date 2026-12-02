@@ -59,6 +59,24 @@ pbf = extract_path("3547809")
 
 Atribuição exigida na tela: © OpenStreetMap contributors (ODbL). Limites: IBGE.
 
+### Medições (2026-12-02, Windows 11, 16 GB; dados de 2026-12-01)
+
+Extrato Brasil: 2,11 GB, cerca de 70 min de download a ~0,5 MB/s. Os 7 do ABC em lote, com o
+extrato em cache: 162 a 208 s (118 a 150 s para a região, o resto para os 7 recortes), pico de
+2,4 GB de memória no processo principal e ~5 GB de disco temporário. Total: 29 MB.
+
+| Município | Código | Área com margem | `.osm.pbf` | Nós | Vias |
+|---|---|---|---|---|---|
+| Santo André | 3547809 | 397 km² | 9,7 MB | 1.112.421 | 176.284 |
+| São Bernardo do Campo | 3548708 | 643 km² | 5,6 MB | 516.995 | 75.758 |
+| São Caetano do Sul | 3548807 | 62 km² | 4,4 MB | 537.865 | 86.473 |
+| Diadema | 3513801 | 103 km² | 2,4 MB | 207.433 | 32.076 |
+| Mauá | 3529401 | 165 km² | 5,0 MB | 624.732 | 97.919 |
+| Ribeirão Pires | 3543303 | 223 km² | 1,6 MB | 173.980 | 19.631 |
+| Rio Grande da Serra | 3544103 | 115 km² | 0,7 MB | 83.919 | 7.070 |
+
+Os limites sem margem somam 828,5 km² (PRD §9.1: ~830 km²).
+
 ## Testes
 
 `pnpm --filter @imobiliary/pipeline test` (entra no `pnpm verify`). Só `unittest` com mapas

@@ -39,15 +39,14 @@ def _nodes_inside(source: str, area: BaseGeometry) -> list[int]:
             cwd=PIPELINE_DIR,
             check=True,
         )
-        records = np.memmap(index, RECORD, mode="r")
-        for start in range(0, len(records), BATCH):
-            batch = records[start : start + BATCH]
-            x, y = batch["x"], batch["y"]
-            # A caixa descarta quase o Brasil inteiro antes do teste exato.
-            boxed = batch[(x >= min_x) & (x <= max_x) & (y >= min_y) & (y <= max_y)]
-            inside = shapely.contains_xy(area, boxed["x"] / SCALE, boxed["y"] / SCALE)
-            found.extend(boxed["id"][inside].tolist())
-        del records, batch, x, y  # solta o arquivo antes de apagar a pasta
+        # Leitura em lotes, sem mapear o arquivo inteiro na memória deste processo.
+        with index.open("rb") as records:
+            while len(batch := np.fromfile(records, RECORD, count=BATCH)):
+                x, y = batch["x"], batch["y"]
+                # A caixa descarta quase o Brasil inteiro antes do teste exato.
+                boxed = batch[(x >= min_x) & (x <= max_x) & (y >= min_y) & (y <= max_y)]
+                inside = shapely.contains_xy(area, boxed["x"] / SCALE, boxed["y"] / SCALE)
+                found.extend(boxed["id"][inside].tolist())
     return found
 
 
