@@ -1,7 +1,8 @@
 // Textos das telas de organização (PRD §19.6, item 6).
+import { titulosOrg } from '../-titulos';
+
 export const textosOrg = {
-  inicio: 'Início',
-  criarTitulo: 'Sua organização',
+  ...titulosOrg,
   tipo: 'Tipo de conta',
   autonomo: 'Corretor autônomo',
   imobiliaria: 'Imobiliária',
