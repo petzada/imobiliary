@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "lint": "eslint .",
-    "typecheck": "node python.mjs -m compileall -q ibge lib m0 osm predios relevo tests",
+    "typecheck": "node python.mjs -m compileall -q ibge lib m0 osm predios relevo vetor tests",
     "test": "node python.mjs -m unittest discover -s tests -t . -q"
   }
 }

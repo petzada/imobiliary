@@ -213,6 +213,70 @@ entre pixels vizinhos no z14 igual dentro dos tiles e nas emendas (1,060 e 1,059
 arredondamento no z14 de no máximo 0,031 m. As baixadas (até −11 m) são da Serra do Mar, junto a
 Cubatão, e vêm da fonte.
 
+## Tiles vetoriais (E04-04)
+
+```sh
+pipeline/vetor/build.sh 3547809            # um município (--vizinhos 3548708,... se já publicados)
+pipeline/vetor/build.sh --abc              # os 7 do ABC
+```
+
+No PowerShell: `node pipeline/python.mjs -m vetor.build --abc`. Antes: recorte OSM e prédios.
+
+- Planetiler 0.10.2 (última em Java 21; jar das releases do GitHub conferido por SHA-256), perfis
+  próprios em `vetor/perfil/*.java`, rodados pelo lançador de arquivo único do Java. `-Xmx3g`,
+  4 threads. O log de cada execução fica ao lado da saída (`.log`).
+- Mar: polígonos do osmdata.openstreetmap.de (fonte padrão do Planetiler, baixada uma vez para
+  `<cache>/planetiler/sources`); `--sem-mar` dispensa. No ABC não aparece mar.
+- Idempotente por recorte, prédios, vizinhos, versão do Planetiler e texto do perfil.
+- Orçamento (PRD §9.7 e §9.9): tile médio ≤ 150 KB em cada zoom e nenhum tile > 500 KB,
+  comprimidos. Estourar não interrompe: o relatório marca `dentroDoOrcamento` e o log avisa.
+
+| Caminho no cache | Conteúdo |
+|---|---|
+| `vetor/{ibge}-base.pmtiles` | z8–z14 |
+| `vetor/{ibge}-predios.pmtiles` | z14–z15 |
+| `vetor/{ibge}-vetor.json` | Tamanhos por zoom, orçamento, `atribuicoes`, release e vizinhos |
+
+### Camadas (para o estilo, E05)
+
+| Arquivo | Camada | Atributos |
+|---|---|---|
+| base | `roads` | `class` (motorway, trunk, primary, secondary, tertiary, residential, pedestrian, service, track, path), `name`, `link`, `bridge`, `tunnel` (booleanos, só quando verdadeiros) |
+| base | `rail` | `class` (rail, subway, light_rail, monorail, tram, narrow_gauge), `bridge`, `tunnel` |
+| base | `water` | áreas: `class` ocean, lake, river, reservoir; linhas: river, canal, stream (canalizados ficam fora) |
+| base | `green` | `class` wood, park, grass |
+| base | `landuse` | `class` residential, commercial, industrial, institutional, cemetery |
+| base | `place_labels` | pontos: `class` (city, town, village, suburb, quarter, neighbourhood, hamlet), `name` |
+| predios | `buildings` | `render_height` (m), `class` (`BuildingClass`); `id` (ID GERS) só no z15 |
+
+**Id dos prédios.** Cada prédio é uma feição, com id numérico nos dois zooms:
+`parseInt(gers.replaceAll('-', '').slice(-13), 16)` (52 bits, inteiro seguro). É ele que o
+`feature-state` usa, sem `promoteId`; para destacar o prédio de um `buildingRef` (ID GERS), o
+cliente faz a mesma conta. O texto `id` entra no z15 (que vale por sobrezoom dali em diante),
+onde o seletor de local lê o `buildingRef`. No z14 ele não cabe: com ele, o tile mais denso do
+ABC ia a 927 KB. Também no z14 saem os contornos com menos de 40 m² (menores que um pixel).
+
+**Vizinhos.** O pacote leva os prédios de dentro do limite e os da margem que não estejam em outro
+município publicado; onde duas margens se sobrepõem fora deles, fica no de menor código. Assim
+nenhum prédio aparece em dois pacotes. A base cobre o recorte inteiro (limite + 2 km): no estilo,
+desenhe os contornos de rua de todos os pacotes antes dos preenchimentos.
+
+### Medições do ABC (2026-12-02)
+
+Os 7 em lote levaram cerca de 10 min com a máquina ocupada (perto de 1 min por município, a maior
+parte lendo os polígonos de mar). Base: 6 MB; prédios: 71 MB. Nenhum prédio repetido entre os
+pacotes (1.078.838 no total, com a margem). KB = 1000 bytes, tiles comprimidos.
+
+| Município | Base: MB / maior média por zoom / máximo | Prédios: MB | z14: média / máximo | z15: média / máximo |
+|---|---|---|---|---|
+| Santo André | 1,5 / 9,7 / 49,9 KB | 20,1 | 67,1 / 404,2 KB | 81,7 / 445,4 KB |
+| São Bernardo do Campo | 1,7 / 8,2 / 44,5 KB | 14,9 | 26,6 / 244,9 KB | 31,0 / 265,3 KB |
+| São Caetano do Sul | 0,4 / 12,0 / 24,3 KB | 5,7 | 93,1 / 279,1 KB | 107,4 / 351,9 KB |
+| Diadema | 0,6 / 9,4 / 38,1 KB | 11,0 | 90,6 / 294,1 KB | 110,9 / 369,9 KB |
+| Mauá | 0,8 / 11,6 / 39,4 KB | 14,5 | 96,2 / 396,2 KB | 103,0 / 368,3 KB |
+| Ribeirão Pires | 0,7 / 9,0 / 25,8 KB | 3,9 | 21,2 / 135,2 KB | 23,7 / 121,9 KB |
+| Rio Grande da Serra | 0,3 / 6,9 / 12,7 KB | 1,1 | 15,3 / 60,8 KB | 17,2 / 99,6 KB |
+
 ## Santo André para a prova técnica (E04-00)
 
 Build manual e **descartável**: alimenta o E05-01 e sai quando o E04-07 publicar o ABC. Não

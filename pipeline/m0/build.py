@@ -9,9 +9,10 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from ibge.municipios import ensure_municipality
+from lib import planetiler
 from lib.cache import cache_dir, read_json, write_json
 from lib.tiles import measure
-from m0 import planetiler, terrain
+from m0 import terrain
 from osm.extract import extract, extract_path
 
 CODE = "3547809"
@@ -82,7 +83,8 @@ def build(*, offline: bool = False, force: bool = False, log=print) -> Path:
         if kind == "dem":
             details = terrain.build(dest, town["bbox"], offline=offline, log=log)
         else:
-            seconds = planetiler.run(osm, dest, LAYERS[kind], offline=offline, log=log)
+            options = [f"--osm-path={osm}", *LAYERS[kind]]
+            seconds = planetiler.run(dest, options, offline=offline, log=log)
             details = {"segundos": seconds}
         report["arquivos"][kind] = {"nome": dest.name, **details, **measure(dest)}
         write_json(report_path, report)
