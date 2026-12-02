@@ -90,7 +90,7 @@ Erros vão ao Sentry e eventos de página ao PostHog, sempre a partir dos Worker
 | `POSTHOG_KEY` | Liga o envio ao PostHog. `POSTHOG_HOST` muda a região (padrão: `https://us.i.posthog.com`) |
 | `ERRO_FORCADO=on` | Faz `/api/erro-forcado` lançar um erro, para conferir o Sentry. Deixe desligada |
 
-No servidor, escreva logs com `log` de `@imobiliary/observability`, que remove e-mail, telefone, coordenada e string de conexão. Não detecta nome de pessoa: não ponha dado pessoal em mensagem de erro. Teste no navegador: `pnpm turbo build && pnpm --filter @imobiliary/web test:e2e`.
+No servidor, escreva logs com `log` de `@imobiliary/observability`, que remove e-mail, telefone, coordenada e string de conexão. Não detecta nome de pessoa: não ponha dado pessoal em mensagem de erro. Prova no navegador: `pnpm e2e e2e/e01`.
 
 ## Estrutura
 
