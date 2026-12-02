@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { areaFeatures, areaRadius, listingFeatures, pinKind, pinLabel } from './data';
 import { matchesFilters } from './filters';
-import { AREA, listingColors, listingLayers, LISTINGS } from './style';
+import { AREA, listingColors, listingLayers, LISTINGS, LOT } from './style';
 
 const cards = demoListings.map(toListingCard);
 const byId = (id: string) => cards.find((card) => card.id === id)!;
@@ -77,6 +77,7 @@ describe('pins e áreas', () => {
           clusterProperties: { chaves: ['concat', ['get', 'chave']] },
         },
         [AREA]: empty,
+        [LOT]: empty,
       },
       layers: listingLayers(listingColors(element)),
     });

@@ -4,6 +4,9 @@ import type { ExpressionSpecification, LayerSpecification } from 'maplibre-gl';
 
 export const LISTINGS = 'imoveis';
 export const AREA = 'imoveis-area';
+export const LOT = 'imoveis-lote';
+/** De longe o lote some sob o pino. */
+const LOT_MIN_ZOOM = 15;
 export const LAYERS = {
   pin: 'imoveis.pino',
   cluster: 'imoveis.grupo',
@@ -57,6 +60,23 @@ export function listingLayers(colors: ReturnType<typeof listingColors>): LayerSp
       type: 'line',
       source: AREA,
       paint: { 'line-color': colors.action, 'line-width': 2 },
+    },
+    {
+      id: 'imoveis.lote',
+      type: 'fill',
+      source: LOT,
+      minzoom: LOT_MIN_ZOOM,
+      paint: { 'fill-color': colors.action, 'fill-opacity': 0.3 },
+    },
+    {
+      id: 'imoveis.lote-borda',
+      type: 'line',
+      source: LOT,
+      minzoom: LOT_MIN_ZOOM,
+      paint: {
+        'line-color': colors.action,
+        'line-width': ['case', ['==', ['get', 'selecionado'], 1], 4, 2],
+      },
     },
     {
       id: 'imoveis.destaque',

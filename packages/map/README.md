@@ -51,6 +51,10 @@ extensão da imersão (E06). Chamadas antes de o mapa ficar pronto esperam na fi
 
 `buildingFeatureId(gers)` faz a conta do E04-04: os 13 últimos dígitos hexadecimais do ID GERS.
 
+A imersão não edita o estilo. Para desenhar o imóvel em destaque na própria malha, leia
+`map.getFeatureState({ source, sourceLayer, id })`: `destaque`, `selecionado` e `altura` (m) são do
+mapa; `foco` é o que `setFocusBuildings` grava.
+
 ## Imóveis no mapa
 
 | Propriedade            | Efeito                                                                                                        |
@@ -64,6 +68,24 @@ extensão da imersão (E06). Chamadas antes de o mapa ficar pronto esperam na fi
 | `spriteUrl`            | URL base do sprite de `@imobiliary/ui/pins`; o app serve os quatro arquivos em `/sprites` (padrão)            |
 
 `matchesFilters(card, filters)` é a mesma regra para a lista.
+
+### Destaque do imóvel exato (RF-24)
+
+- **Só no nível exato.** Rua e aproximado nunca destacam prédio, mesmo que o objeto recebido traga
+  um `buildingRef` (RNF-20).
+- **Com prédio** (`buildingRef` = ID GERS do Overture): volume azul claro (o selecionado, um passo
+  mais forte), contorno azul no chão e altura = `pavimentos` × 3,1 m; sem pavimentos, a do tile.
+  Quem não passa no filtro volta ao normal, a não ser o selecionado.
+- **Sem prédio** (sem `buildingRef`, ou um que não é ID do Overture): lote de 14 m marcado no
+  ponto, a partir do z15. Um ID válido que não exista mais nos tiles não destaca nada.
+- O marcador HTML do selecionado, no nível exato, fica logo abaixo do ponto para não tapar o
+  volume.
+- **Clique** no prédio destacado abre o imóvel (`onSelect`). Com relevo, a consulta de volumes do
+  MapLibre 6.20 só acerta perto da base; o clique desce a coluna da tela até ela. O cursor e o
+  `onHover` respondem só na base.
+- O `buildingRef` dos imóveis de demonstração do `@imobiliary/shared` (`demo-…`) não existe nos
+  tiles: lá eles aparecem como lote. Os prédios reais sob os dois exatos estão em
+  `src/test/demo-buildings.ts`.
 
 ## Câmera
 
@@ -115,7 +137,9 @@ node tests/lab/medir.mjs http://127.0.0.1:8797/     # fps, tempo até interativo
 node packages/map/lab/memory.mjs                    # 20× montar/desmontar
 node packages/map/lab/listings.mjs                  # pins, hover, grupo, filtro (2.000 imóveis)
 node packages/map/lab/camera.mjs                    # link direto, voo, giro, limites, relevo
+node packages/map/lab/highlight.mjs                 # destaque nos 8 de demonstração, clique, lote
 node packages/map/lab/estilo.mjs                    # capturas de referência do estilo
 ```
 
-A página aceita `?n=2000` (imóveis de fixture), `imovel=a2`, `ficha=400`, `quality=` e `transport=`.
+A página aceita `?n=2000` (imóveis de fixture), `imovel=a2`, `ficha=400`, `semPredio=1` (os
+`buildingRef` como no seed), `quality=` e `transport=`.

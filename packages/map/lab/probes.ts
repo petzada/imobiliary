@@ -204,6 +204,30 @@ export function probes(lab: Lab, cards: readonly ListingCard[]) {
       return count;
     },
     renderedArea: () => map.queryRenderedFeatures({ layers: ['imoveis.area'] }).length > 0,
+    renderedLots: () =>
+      new Set(
+        map
+          .queryRenderedFeatures({ layers: ['imoveis.lote'] })
+          .map((f) => JSON.stringify(f.geometry)),
+      ).size,
+    /** Prédios desenhados na tela com destaque: id, altura pedida e se é o selecionado. */
+    highlightedBuildings() {
+      const layers = map.getLayersOrder().filter((id) => id.startsWith('predio.volume.'));
+      const found = new globalThis.Map<number, { altura: number | null; selecionado: boolean }>();
+      for (const feature of map.queryRenderedFeatures({ layers })) {
+        const state = feature.state as {
+          destaque?: boolean;
+          altura?: number;
+          selecionado?: boolean;
+        };
+        if (!state.destaque) continue;
+        found.set(Number(feature.id), {
+          altura: state.altura === undefined ? null : Math.round(state.altura * 10) / 10,
+          selecionado: !!state.selecionado,
+        });
+      }
+      return [...found].map(([id, state]) => ({ id, ...state }));
+    },
   };
   return api;
 }

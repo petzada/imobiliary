@@ -136,7 +136,10 @@ export async function createEngine({
   }
 
   const immersion = immersionApi(map, { buildings, trees });
-  const pins = createListingsLayer(map, props);
+  const pins = createListingsLayer(map, props, {
+    towns: () => [...included.values()].map(townPackage),
+    sourceLayer: theme.buildingSourceLayer,
+  });
   const qualityListeners = new Set<(profile: QualityProfile) => void>();
 
   function addTown(town: Municipality) {
@@ -149,6 +152,7 @@ export async function createEngine({
       map.addLayer(layer, insertionPoint(map.getLayersOrder(), layer.id));
     }
     immersion.applyHidden(buildings().slice(-1));
+    pins.refreshBuildings();
   }
 
   function setQuality(profile: QualityProfile) {
@@ -166,6 +170,8 @@ export async function createEngine({
       map.setLayerZoomRange(layer.id, layer.minzoom ?? 0, layer.maxzoom ?? 24);
       if ('filter' in layer) map.setFilter(layer.id, layer.filter);
     }
+    // O tema devolve o contorno do destaque vazio: o filtro dele vem dos imóveis.
+    pins.refreshBuildings();
     for (const listener of qualityListeners) listener(profile);
   }
 

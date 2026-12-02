@@ -51,7 +51,7 @@ describe('estilo por pacote', () => {
     expect(extrusions).toHaveLength(2);
     for (const layer of extrusions) {
       expect(JSON.stringify(layer.paint?.['fill-extrusion-opacity'])).toContain('feature-state');
-      expect(JSON.stringify(layer.paint?.['fill-extrusion-height'])).not.toContain('feature-state');
+      expect(JSON.stringify(layer.paint?.['fill-extrusion-height'])).not.toContain('foco');
     }
   });
 
@@ -93,7 +93,11 @@ describe('estilo por pacote', () => {
 
   it('prédios quase brancos, com a casa em tom cerâmico suave', () => {
     const [layer] = composeStyle(input()).layers.filter((l) => l.type === 'fill-extrusion');
-    const color = JSON.stringify(layer!.paint?.['fill-extrusion-color']);
+    // O último braço do `case` é a cor de quem não é imóvel em destaque.
+    const paint = layer!.paint?.['fill-extrusion-color'] as unknown[];
+    expect(paint).toContain(PALETTE.listing);
+    expect(paint).toContain(PALETTE.listingSelected);
+    const color = JSON.stringify(paint.at(-1));
     expect(color).toContain('"casa"');
     for (const hex of color.match(/#[0-9a-f]{6}/g)!) {
       expect(contrast(hex, TOKENS.surface), hex).toBeLessThan(1.35);

@@ -4,8 +4,16 @@
 import type { ExpressionSpecification, FilterSpecification, LayerSpecification } from 'maplibre-gl';
 
 import type { QualitySettings } from '../quality';
-import { PALETTE, POI_DOT, TEXT, tone } from './palette';
-import { DEFAULT_SUN, type MapTheme, type PackageRef, type Slot } from './theme';
+import { PALETTE, POI_DOT, TEXT, TOKENS, tone } from './palette';
+import {
+  DEFAULT_SUN,
+  type MapTheme,
+  outlineFilter,
+  outlineLayer,
+  type PackageRef,
+  type Slot,
+  volumeLayer,
+} from './theme';
 
 /** Camada de prédios nos pacotes (E04-04). As da base estão no `pipeline/README.md`. */
 const BUILDINGS = 'buildings';
@@ -83,6 +91,12 @@ const BUILDING_COLOR: ExpressionSpecification = [
   'industrial',
   PALETTE.plant,
   varied([tone('danger', 0.96, 0.2), tone('danger', 0.95, 0.2), tone('danger', 0.97, 0.18)]),
+];
+
+const flag = (key: 'foco' | 'destaque' | 'selecionado'): ExpressionSpecification => [
+  'boolean',
+  ['feature-state', key],
+  false,
 ];
 
 const halo = { 'text-halo-color': PALETTE.halo, 'text-halo-width': 1.6 };
@@ -306,20 +320,49 @@ function packageLayers(pkg: PackageRef, settings: QualitySettings): LayerSpecifi
       (layer) => 'source-layer' in layer && COUNTRY.includes(layer['source-layer']!),
     );
   }
+  const building = {
+    source: pkg.buildingSource,
+    'source-layer': BUILDINGS,
+    minzoom: settings.buildingMinZoom,
+  };
   return [
     ...layers,
     {
-      id: id('predio', 'volume'),
-      type: 'fill-extrusion',
-      source: pkg.buildingSource,
-      'source-layer': BUILDINGS,
-      minzoom: settings.buildingMinZoom,
+      // Contorno do imóvel exato (RF-24), no chão: o MapLibre não eleva linhas.
+      id: outlineLayer(pkg.id),
+      type: 'line',
+      ...building,
+      filter: outlineFilter([]),
+      layout: { 'line-join': 'round' },
       paint: {
-        'fill-extrusion-color': BUILDING_COLOR,
-        'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 6],
-        // Esconder o prédio sob a imersão ou o destaque é pela opacidade: com altura 0 sobra
-        // uma placa plana na encosta (ADR 0001).
-        'fill-extrusion-opacity': ['case', ['boolean', ['feature-state', 'foco'], false], 0, 1],
+        'line-color': TOKENS.action,
+        'line-width': ['case', flag('selecionado'), 8, 5],
+        'line-opacity': ['case', flag('destaque'), 1, 0],
+      },
+    },
+    {
+      id: volumeLayer(pkg.id),
+      type: 'fill-extrusion',
+      ...building,
+      paint: {
+        'fill-extrusion-color': [
+          'case',
+          flag('selecionado'),
+          PALETTE.listingSelected,
+          flag('destaque'),
+          PALETTE.listing,
+          BUILDING_COLOR,
+        ],
+        // No imóvel exato, a altura dos pavimentos informados (RF-24).
+        'fill-extrusion-height': [
+          'coalesce',
+          ['feature-state', 'altura'],
+          ['get', 'render_height'],
+          6,
+        ],
+        // Esconder o prédio sob a imersão é pela opacidade: com altura 0 sobra uma placa plana
+        // na encosta (ADR 0001).
+        'fill-extrusion-opacity': ['case', flag('foco'), 0, 1],
         'fill-extrusion-vertical-gradient': true,
       },
     },

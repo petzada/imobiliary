@@ -72,6 +72,9 @@ export const SURFACES = {
 
 export const PALETTE = {
   ...SURFACES,
+  /** Volume do imóvel exato: o azul de ação, claro; o selecionado, um passo mais forte (RF-24). */
+  listing: tone('action', 0.74, 0.95),
+  listingSelected: tone('action', 0.64, 0.95),
   roadCasing: tone('danger', 0.76, 0.1),
   rail: tone('danger', 0.66, 0.06),
   waterLine: tone('action', 0.76, 0.55),
