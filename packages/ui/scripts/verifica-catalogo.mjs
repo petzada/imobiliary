@@ -1,4 +1,4 @@
-// Abre cada página do catálogo já construído (dist/) num navegador real, roda o axe
+// Abre cada página do catálogo já construído (dist/catalogo/) num navegador real, roda o axe
 // (WCAG 2.2 AA, com contraste), confere que nada é pedido a outro domínio e, com
 // --capturas <pasta>, salva imagens em 1280 px e 375 px.
 // Uso: pnpm catalog:check [--capturas <pasta>] [--filtro <trecho do id>]
@@ -22,7 +22,7 @@ const arg = (name) => {
   const index = process.argv.indexOf(name);
   return index > 0 ? process.argv[index + 1] : undefined;
 };
-const buildDir = resolve(import.meta.dirname, '..', 'dist');
+const buildDir = resolve(import.meta.dirname, '..', 'dist', 'catalogo');
 const shotsDir = arg('--capturas') && resolve(arg('--capturas'));
 const filter = arg('--filtro') ?? '';
 
