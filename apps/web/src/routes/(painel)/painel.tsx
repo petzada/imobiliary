@@ -1,48 +1,29 @@
-// Início provisório: mostra a organização selecionada. Layout e números são da E09-06.
-import { createFileRoute, Link } from '@tanstack/react-router';
+// Início do painel (T9). As telas ficam em `-layout/Inicio`. Só o `component` é separado do
+// pacote principal (o mesmo da vitrine) pelo roteador; os outros dois são carregados sob demanda.
+import { createFileRoute, lazyRouteComponent } from '@tanstack/react-router';
 
-import { cabecalho } from './-auth/cabecalho';
-import { titulosOrg } from './-titulos';
-import { useHidratado } from './-auth/Tela';
-import { SeletorDeOrganizacao } from './-org/SeletorDeOrganizacao';
-import { textosOrg } from './-org/textos';
-import { NesteAparelho } from './-pwa/NesteAparelho';
+import authCss from './-auth/auth.css?url';
+import { Inicio } from './-layout/Inicio';
 import pwaCss from './-pwa/pwa.css?url';
-
-const base = cabecalho(titulosOrg.inicio);
+import { titulos, titulosOrg } from './-titulos';
 
 export const Route = createFileRoute('/(painel)/painel')({
-  loader: async () => (await import('../../server/org/functions')).orgGet({ data: {} }),
-  head: () => {
-    const { meta, links } = base();
-    return { meta, links: [...links, { rel: 'stylesheet', href: pwaCss }] };
+  loader: async () => {
+    const conta = await (await import('../../server/org/functions')).orgGet({ data: {} });
+    if (conta.organizacao.creciValidadoEm) return { ...conta, creci: null };
+    const { buscarSituacaoDoCreci } = await import('../../server/org/onboarding-funcoes');
+    return { ...conta, creci: await buscarSituacaoDoCreci() };
   },
+  head: () => ({
+    meta: [{ title: `${titulosOrg.inicio} · ${titulos.marca}` }],
+    // A folha da moldura (com a do início) vem do layout.
+    links: [
+      { rel: 'stylesheet', href: authCss },
+      { rel: 'stylesheet', href: pwaCss },
+    ],
+  }),
+  pendingMs: 300,
+  pendingComponent: lazyRouteComponent(() => import('./-layout/Inicio'), 'Carregando'),
+  errorComponent: lazyRouteComponent(() => import('./-layout/Inicio'), 'Falha'),
   component: Inicio,
 });
-
-function Inicio() {
-  const { organizacao, vitrineUrl, membros } = Route.useLoaderData();
-  const { org, painel } = Route.useRouteContext();
-  const hidratado = useHidratado();
-
-  return (
-    <main className="auth" data-ok="painel" data-pronto={hidratado || undefined}>
-      <div className="auth-cartao">
-        <h1 className="ui-text-subheading auth-destaque">{organizacao.nomeVitrine}</h1>
-        <p className="auth-destaque">{new URL(vitrineUrl).host}</p>
-        {painel && <SeletorDeOrganizacao {...painel} />}
-        <ul className="auth-pessoas">
-          {membros.map((m) => (
-            <li key={m.vinculo.userId}>{m.nome}</li>
-          ))}
-        </ul>
-        {/* Na vitrine não há app instalável nem service worker. */}
-        {!org && <NesteAparelho />}
-        <nav className="auth-links">
-          <Link to="/cadastro/organizacao">{textosOrg.novaOrganizacao}</Link>
-          <Link to="/entrar/duas-etapas">Segurança</Link>
-        </nav>
-      </div>
-    </main>
-  );
-}

@@ -6,7 +6,7 @@ import { Field, Input, SegmentedControl, Select } from '@imobiliary/ui';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 
-import { destinoSeguro } from '../../../server/auth/regras';
+import { DESTINOS, destinoSeguro } from '../../../server/auth/regras';
 import { NovaOrganizacao } from '../../../server/org/entradas';
 import { criarMinhaOrganizacao } from '../../../server/org/funcoes';
 import { cabecalho } from '../-auth/cabecalho';
@@ -46,9 +46,10 @@ function CriarOrganizacao() {
   const tipo = useWatch({ control, name: 'tipo' });
   const { errors } = formState;
 
-  const criar = handleSubmit((data) =>
-    chamar(() => criarMinhaOrganizacao({ data }), destinoSeguro(redirecionar)),
-  );
+  // Conta nova segue para o onboarding (E09-03); quem vinha de um endereço específico volta a ele.
+  const pedido = destinoSeguro(redirecionar);
+  const destino = pedido === DESTINOS.painel ? '/onboarding' : pedido;
+  const criar = handleSubmit((data) => chamar(() => criarMinhaOrganizacao({ data }), destino));
 
   return (
     <Tela titulo={textosOrg.criarTitulo}>

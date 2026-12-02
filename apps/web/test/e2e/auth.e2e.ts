@@ -208,7 +208,9 @@ describe('telas de entrada', () => {
     await escolher('UF', 'SP');
     await conferir('20-organizacao', 'Sua organização');
     await botao('Continuar').click();
-    await painel();
+    // Conta nova segue para o onboarding (E09-03; fluxo em onboarding.e2e.ts).
+    await titulo('Seus dados').waitFor();
+    await abrir('/painel');
     await titulo('Marina Toledo').waitFor();
     expect(await page.getByRole('combobox', { name: 'Organização' }).count()).toBe(0);
 
@@ -220,6 +222,8 @@ describe('telas de entrada', () => {
     await campo('CRECI').fill('54321');
     await escolher('UF', 'SP');
     await botao('Continuar').click();
+    await titulo('Seus dados').waitFor();
+    await abrir('/painel');
     await titulo(agencia).waitFor();
     await conferir('21-painel-duas-organizacoes', agencia);
 

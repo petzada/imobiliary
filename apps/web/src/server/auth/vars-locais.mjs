@@ -1,6 +1,6 @@
 // Só para os servidores locais (nunca entra no build): leva ao Worker os logins de banco e as
 // variáveis de autenticação do `.dev.vars` da raiz. Sem segredo no arquivo, um é gerado a cada
-// subida e as sessões caem.
+// subida: as sessões caem e o `ip_hash` dos aceites deixa de ser comparável.
 import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -38,6 +38,8 @@ const NOMES = [
   'EMAIL_REMETENTE',
   'TURNSTILE_SITE_KEY',
   'TURNSTILE_SECRET_KEY',
+  // Sal do `ip_hash` dos aceites (E18-01).
+  'IP_HASH_SALT',
   // Web Push (`pnpm --filter @imobiliary/web vapid`).
   'VAPID_PUBLIC_KEY',
   'VAPID_PRIVATE_KEY',
@@ -55,6 +57,7 @@ export function varsLocais(arquivo = RAIZ) {
   return {
     AUTH_MODO: 'local',
     BETTER_AUTH_SECRET: randomBytes(32).toString('base64url'),
+    IP_HASH_SALT: randomBytes(32).toString('base64url'),
     ...presentes,
   };
 }

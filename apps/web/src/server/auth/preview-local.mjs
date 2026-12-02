@@ -22,6 +22,8 @@ const argumentos = [
   '--var',
   // Descartável: vale só enquanto este servidor local está de pé.
   `BETTER_AUTH_SECRET:${randomBytes(32).toString('base64url')}`,
+  '--var',
+  `IP_HASH_SALT:${randomBytes(32).toString('base64url')}`,
   ...vapid,
   ...process.argv.slice(2),
 ];
