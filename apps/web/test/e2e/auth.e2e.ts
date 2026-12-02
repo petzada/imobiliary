@@ -8,7 +8,7 @@ import { join, resolve } from 'node:path';
 
 import { AxeBuilder } from '@axe-core/playwright';
 import { rateLimit, user } from '@imobiliary/db';
-import { createTestDatabase, type TestDatabase } from '@imobiliary/db/testing';
+import { connectAs, createTestDatabase, type TestDatabase } from '@imobiliary/db/testing';
 import { eq } from 'drizzle-orm';
 import { chromium, type Browser, type Page } from 'playwright';
 import { createTestHarness } from 'wrangler';
@@ -27,6 +27,7 @@ const novaSenha = randomBytes(18).toString('base64url');
 const email = 'marina@exemplo.test';
 
 let database: TestDatabase;
+let login: Awaited<ReturnType<typeof connectAs>>;
 let correio: Server;
 let browser: Browser;
 let page: Page;
@@ -45,7 +46,8 @@ beforeAll(async () => {
     });
   });
   await new Promise<void>((pronto) => correio.listen(0, '127.0.0.1', pronto));
-  process.env.CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE = database.url;
+  login = await connectAs(database.url, 'auth');
+  process.env.CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_AUTH = login.url;
   await server.update({
     root: raiz,
     workers: [
@@ -75,6 +77,7 @@ afterAll(async () => {
   await browser?.close();
   await server.close();
   correio?.close();
+  await login?.close();
   await database?.drop();
 });
 

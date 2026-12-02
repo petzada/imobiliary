@@ -15,8 +15,9 @@ export const variaveis = () => env as unknown as VariaveisAuth;
 export async function comAuth<T>(request: Request, usar: (auth: Auth) => Promise<T>): Promise<T> {
   const vars = variaveis();
   const { local, segredo, baseURL } = enderecos(vars, new URL(request.url));
-  const { HYPERDRIVE } = env as unknown as { HYPERDRIVE: { connectionString: string } };
-  const pool = new Pool({ connectionString: HYPERDRIVE.connectionString, max: 5 });
+  // Login do papel `imobiliary_auth`: contas e sessões, e nada das organizações (E02-02).
+  const { HYPERDRIVE_AUTH } = env as unknown as { HYPERDRIVE_AUTH: { connectionString: string } };
+  const pool = new Pool({ connectionString: HYPERDRIVE_AUTH.connectionString, max: 5 });
   pool.on('error', () => undefined);
   try {
     return await usar(

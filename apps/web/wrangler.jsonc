@@ -19,6 +19,12 @@
           // Fictício. O banco real vem de DATABASE_URL (scripts/local-env.mjs).
           "localConnectionString": "postgresql://sem-banco:sem-banco@127.0.0.1:1/sem-banco",
         },
+        // Login do papel `imobiliary_auth` (docs/db.md): só o Better Auth. Local: DATABASE_AUTH_URL.
+        {
+          "binding": "HYPERDRIVE_AUTH",
+          "id": "PLACEHOLDER_HYPERDRIVE_AUTH_ID_DEV",
+          "localConnectionString": "postgresql://sem-banco:sem-banco@127.0.0.1:1/sem-banco",
+        },
       ],
       "r2_buckets": [
         { "binding": "MEDIA", "bucket_name": "imobiliary-dev-media" },
@@ -41,7 +47,10 @@
       },
     },
     "preview": {
-      "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "PLACEHOLDER_HYPERDRIVE_ID_PREVIEW" }],
+      "hyperdrive": [
+        { "binding": "HYPERDRIVE", "id": "PLACEHOLDER_HYPERDRIVE_ID_PREVIEW" },
+        { "binding": "HYPERDRIVE_AUTH", "id": "PLACEHOLDER_HYPERDRIVE_AUTH_ID_PREVIEW" },
+      ],
       "r2_buckets": [
         { "binding": "MEDIA", "bucket_name": "imobiliary-preview-media" },
         { "binding": "EXPORTS", "bucket_name": "imobiliary-preview-exports" },
@@ -66,7 +75,10 @@
       },
     },
     "prod": {
-      "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "PLACEHOLDER_HYPERDRIVE_ID_PROD" }],
+      "hyperdrive": [
+        { "binding": "HYPERDRIVE", "id": "PLACEHOLDER_HYPERDRIVE_ID_PROD" },
+        { "binding": "HYPERDRIVE_AUTH", "id": "PLACEHOLDER_HYPERDRIVE_AUTH_ID_PROD" },
+      ],
       "r2_buckets": [
         { "binding": "MEDIA", "bucket_name": "imobiliary-prod-media" },
         { "binding": "EXPORTS", "bucket_name": "imobiliary-prod-exports" },

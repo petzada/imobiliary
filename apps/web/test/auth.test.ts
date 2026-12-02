@@ -1,6 +1,6 @@
 // Fluxos de entrada, recuperação, bloqueio e 2FA sobre um banco temporário (E09-01).
 import { account, rateLimit, session, user } from '@imobiliary/db';
-import { createTestDatabase, type TestDatabase } from '@imobiliary/db/testing';
+import { connectAs, createTestDatabase, type TestDatabase } from '@imobiliary/db/testing';
 import { eq, like } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
@@ -19,12 +19,18 @@ for (const nivel of ['log', 'info', 'warn', 'error'] as const) {
 }
 
 let database: TestDatabase;
+/** O Better Auth conecta com o papel próprio; o dono (`database`) só prepara e confere. */
+let login: Awaited<ReturnType<typeof connectAs>>;
 let ambiente: ReturnType<typeof montarAuth>;
 beforeAll(async () => {
   database = await createTestDatabase();
-  ambiente = montarAuth(database.db);
+  login = await connectAs(database.url, 'auth');
+  ambiente = montarAuth(login.db);
 });
-afterAll(() => database?.drop());
+afterAll(async () => {
+  await login?.close();
+  await database?.drop();
+});
 afterEach(() => vi.unstubAllGlobals());
 
 const donoDe = async (email: string) => {
@@ -426,14 +432,14 @@ describe('Google (provedor falso)', () => {
   });
 
   it('cria a conta e abre a sessão', async () => {
-    const comGoogle = montarAuth(database.db, { google: true });
+    const comGoogle = montarAuth(login.db, { google: true });
     const { nav, destino } = await entrarComGoogle(comGoogle, 'quim@exemplo.test');
     expect(destino).toContain('/painel');
     expect(await nav.sessao()).toMatchObject({ user: { email: 'quim@exemplo.test' } });
   });
 
   it('não pula o segundo fator', async () => {
-    const comGoogle = montarAuth(database.db, { google: true });
+    const comGoogle = montarAuth(login.db, { google: true });
     const email = 'rosa@exemplo.test';
     await database.db
       .insert(user)

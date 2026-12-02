@@ -9,7 +9,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { captchaFalso, captchaFechado, criarCaptcha, turnstile } from '../src/server/auth/captcha';
 import { configPublica, ehModoLocal, enderecos } from '../src/server/auth/config';
 import { criarMailer, modelos, resend } from '../src/server/auth/email';
-import { varsLocais } from '../src/server/auth/vars-locais.mjs';
+import { aplicarBancoDeAuth, varsLocais } from '../src/server/auth/vars-locais.mjs';
 
 const segredo = randomBytes(32).toString('base64url');
 const local = new URL('http://localhost:3000/api/auth/ok');
@@ -53,7 +53,12 @@ describe('configuração', () => {
     const pasta = mkdtempSync(join(tmpdir(), 'auth-vars-'));
     try {
       const arquivo = join(pasta, '.dev.vars');
-      writeFileSync(arquivo, 'DATABASE_URL=ficticia\nGOOGLE_CLIENT_ID=id\n');
+      writeFileSync(arquivo, 'DATABASE_URL=dono\nDATABASE_AUTH_URL=auth\nGOOGLE_CLIENT_ID=id\n');
+      const env: Record<string, string | undefined> = {};
+      aplicarBancoDeAuth(env, arquivo);
+      expect(env).toEqual({
+        CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_AUTH: 'auth',
+      });
       const vars = varsLocais(arquivo);
       expect(Object.keys(vars).sort()).toEqual([
         'AUTH_MODO',
